@@ -481,7 +481,6 @@ def test_bsfw_algorithm():
     assert np.allclose(va_nr, va_alg)
 
 
-@pytest.mark.xfail(reason="unknown")
 def test_bsfw_algorithm_multi_net():
     net = example_simple()
     add_grid_connection(net, vn_kv=110., zone="second")
@@ -603,7 +602,7 @@ def test_recycle():
     assert np.allclose(net.res_gen.vm_pu.iloc[0], u_set)
 
 
-@pytest.mark.xfail
+@pytest.mark.xfail(reason="GridCal ZIP voltage results differ with the same 100 MVA base")
 def test_zip_loads_gridcal():
     # Tests newton power flow considering zip loads against GridCal's pf result
 
@@ -690,6 +689,7 @@ def test_zip_loads_gridcal():
     abs_path = os.path.join(pp.pp_dir, 'networks', 'power_system_test_case_jsons',
                             'case5_demo_gridcal.json')
     net = pp.from_json(abs_path)
+    net.sn_mva = 100.0  # base used by the GridCal admittance reference
 
     pp.runpp(net, voltage_depend_loads=True,
              recycle=dict(_is_elements=False, ppc=False, Ybus=True, bfsw=False))
@@ -707,7 +707,7 @@ def test_zip_loads_gridcal():
 
     # Test losses
     losses_pp = net.res_bus.p_mw.sum() + 1.j * net.res_bus.q_mvar.sum()
-    assert np.isclose(losses_gridcal, - losses_pp / 1.e3)
+    assert np.isclose(losses_gridcal, -losses_pp)
 
     # Test bfsw algorithm
     pp.runpp(net, voltage_depend_loads=True, algorithm='bfsw')
@@ -1022,7 +1022,7 @@ def test_ext_grid_and_gen_at_one_bus():
     assert np.allclose(net.res_gen.q_mvar.values, net.gen.max_q_mvar.values)
 
 
-def two_ext_grids_at_one_bus():
+def test_two_ext_grids_at_one_bus():
     net = pp.create_empty_network()
     b1 = pp.create_bus(net, vn_kv=110, index=3)
     b2 = pp.create_bus(net, vn_kv=110, index=5)

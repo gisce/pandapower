@@ -71,6 +71,7 @@ def _make_bibc_bcbv(bus, branch, graph):
     data_BIBC = []
     data_BCBV = []
 
+    loop_column = nobus
     buses_ordered_bfs_nets = []
     for ref in refs:
         # ordering buses according to breadth-first-search (bfs)
@@ -112,7 +113,7 @@ def _make_bibc_bcbv(bus, branch, graph):
             data_BIBC += [1] * len(tree_down)
 
         # branches from loops
-        for loop_i, brch_loop in enumerate(branches_loops):
+        for brch_loop in sorted(branches_loops):
             path_lens, path_preds = csgraph.shortest_path(G_tree, directed=False,
                                                           indices=brch_loop, return_predecessors=True)
             init, end = brch_loop
@@ -122,7 +123,8 @@ def _make_bibc_bcbv(bus, branch, graph):
                 loop.append(end)
 
             loop_size = len(loop)
-            coli_BIBC += [nobus + loop_i] * loop_size
+            coli_BIBC += [loop_column] * loop_size
+            loop_column += 1
             for i in range(len(loop)):
                 brch = (loop[i - 1], loop[i])
                 if np.argwhere(buses_ordered_bfs == brch[0]) < np.argwhere(buses_ordered_bfs == brch[1]):
@@ -144,19 +146,23 @@ def _make_bibc_bcbv(bus, branch, graph):
                 brchi += 1
 
     # construction of the BIBC matrix
-    # column indices correspond to buses: assuming root bus is always 0 after ordering indices are subtracted by 1
-    BIBC = csr_matrix((data_BIBC, (rowi_BIBC, np.array(coli_BIBC) - norefs)),
-                      shape=(nobranch, nobranch))
-    BCBV = csr_matrix((data_BCBV, (rowi_BIBC, np.array(coli_BIBC) - norefs)),
-                      shape=(nobranch, nobranch)).transpose()
+    # Compress bus indices after removing each island's reference bus.
+    non_reference = np.flatnonzero(bus[:, BUS_TYPE] != 3)
+    columns = np.empty(loop_column, dtype=int)
+    columns[non_reference] = np.arange(len(non_reference))
+    columns[nobus:] = np.arange(len(non_reference), loop_column - norefs)
+    indices = (rowi_BIBC, columns[np.asarray(coli_BIBC, dtype=int)])
+    shape = (nobranch, loop_column - norefs)
+    BIBC = csr_matrix((data_BIBC, indices), shape=shape)
+    BCBV = csr_matrix((data_BCBV, indices), shape=shape).transpose()
 
-    if BCBV.shape[0] > nobus - 1:  # if nbrch > nobus - 1 -> network has loops
+    if BCBV.shape[0] > len(non_reference):  # if nbrch > len(non_reference) -> network has loops
         DLF_loop = BCBV * BIBC
         # DLF = [A  M.T ]
         #       [M  N   ]
-        A = DLF_loop[0:nobus - 1, 0:nobus - 1]
-        M = DLF_loop[nobus - 1:, 0:nobus - 1]
-        N = DLF_loop[nobus - 1:, nobus - 1:].A
+        A = DLF_loop[0:len(non_reference), 0:len(non_reference)]
+        M = DLF_loop[len(non_reference):, 0:len(non_reference)]
+        N = DLF_loop[len(non_reference):, len(non_reference):].A
         # considering the fact that number of loops is relatively small, N matrix is expected to be small and dense
         # ...in that case dense version is more efficient, i.e. N is transformed to dense and
         # inverted using sp.linalg.inv(N)
@@ -255,7 +261,6 @@ def _bfswpf(DLF, bus, gen, branch, baseMVA, Ybus, Sbus, V0, ref, pv, pq, buses_o
     ngen = gen.shape[0]
 
     mask_root = ~ (bus[:, BUS_TYPE] == 3)  # mask for eliminating root bus
-    norefs = len(ref)
 
     Ysh = _makeYsh_bfsw(bus, branch, baseMVA)
 
@@ -289,7 +294,7 @@ def _bfswpf(DLF, bus, gen, branch, baseMVA, Ybus, Sbus, V0, ref, pv, pq, buses_o
         inner_loop_converged = False
         while not inner_loop_converged and len(pv) > 0:
 
-            pvi = pv - norefs  # internal PV buses indices, assuming reference node is always 0
+            pvi = np.searchsorted(np.flatnonzero(mask_root), pv)
 
             Vmis = (np.abs(gen[gen_pv, VG])) ** 2 - (np.abs(V[pv])) ** 2
             # TODO improve getting values from sparse DLF matrix - DLF[pvi, pvi] is unefficient

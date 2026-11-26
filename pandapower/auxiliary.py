@@ -659,13 +659,9 @@ def _init_runpp_options(net, algorithm, calculate_voltage_angles, init,
     ac = True
     mode = "pf"
     if calculate_voltage_angles == "auto":
-        calculate_voltage_angles = False
-        is_hv_bus = np.where(net.bus.vn_kv.values > 70)[0]
-        if any(is_hv_bus) > 0:
-            line_buses = set(net.line.from_bus.values) & set(net.line.to_bus.values)
-            hv_buses = net.bus.index[is_hv_bus]
-            if any(a in line_buses for a in hv_buses):
-                calculate_voltage_angles = True
+        line_buses = set(net.line.from_bus.values) | set(net.line.to_bus.values)
+        hv_buses = net.bus.index[net.bus.vn_kv.values > 70]
+        calculate_voltage_angles = any(bus in line_buses for bus in hv_buses)
 
     default_max_iteration = {"nr": 10, "iwamoto_nr": 10, "bfsw": 100, "gs": 10000, "fdxb": 30, "fdbx": 30}
     if max_iteration == "auto":

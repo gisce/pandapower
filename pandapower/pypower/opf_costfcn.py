@@ -5,8 +5,8 @@
 """Evaluates objective function, gradient and Hessian for OPF.
 """
 
-from numpy import array, ones, zeros, arange, r_, dot, flatnonzero as find
-from scipy.sparse import issparse, csr_matrix as sparse
+from numpy import ones, zeros, arange, r_, dot, flatnonzero as find
+from scipy.sparse import csr_matrix as sparse
 
 from pandapower.pypower.idx_cost import MODEL, POLYNOMIAL
 
@@ -38,9 +38,8 @@ def opf_costfcn(x, om, return_hessian=False):
     ## unpack data
     ppc = om.get_ppc()
     baseMVA, gen, gencost = ppc["baseMVA"], ppc["gen"], ppc["gencost"]
-    cp = om.get_cost_params()
-    N, Cw, H, dd, rh, kk, mm = \
-        cp["N"], cp["Cw"], cp["H"], cp["dd"], cp["rh"], cp["kk"], cp["mm"]
+    if om.get_cost_params()["N"].shape[0]:
+        raise NotImplementedError("Generalized OPF costs are unavailable in this model")
     vv, _, _, _ = om.get_idx()
 
     ## problem dimensions
@@ -58,7 +57,7 @@ def opf_costfcn(x, om, return_hessian=False):
     # formulation, pwl cost is the sum of the y variables.
     ipol = find(gencost[:, MODEL] == POLYNOMIAL)   ## poly MW and MVAr costs
     xx = r_[ Pg, Qg ] * baseMVA
-    if any(ipol):
+    if ipol.size:
         f = sum( totcost(gencost[ipol, :], xx[ipol]) )  ## cost of poly P or Q
     else:
         f = 0
@@ -92,28 +91,9 @@ def opf_costfcn(x, om, return_hessian=False):
         return f, df
 
     ## ---- evaluate cost Hessian -----
-    pcost = gencost[range(ng), :]
-    if gencost.shape[0] > ng:
-        qcost = gencost[ng + 1:2 * ng, :]
-    else:
-        qcost = array([])
-
-    ## polynomial generator costs
-    d2f_dPg2 = zeros(ng)               ## w.r.t. p.u. Pg
-    d2f_dQg2 = zeros(ng)               ## w.r.t. p.u. Qg
-    ipolp = find(pcost[:, MODEL] == POLYNOMIAL)
-    d2f_dPg2[ipolp] = \
-            baseMVA**2 * polycost(pcost[ipolp, :], Pg[ipolp]*baseMVA, 2)
-    if any(qcost):          ## Qg is not free
-        ipolq = find(qcost[:, MODEL] == POLYNOMIAL)
-        d2f_dQg2[ipolq] = \
-                baseMVA**2 * polycost(qcost[ipolq, :], Qg[ipolq] * baseMVA, 2)
-    i = r_[iPg, iQg].T
-    d2f = sparse((r_[d2f_dPg2, d2f_dQg2], (i, i)), (nxyz, nxyz))
-
-    ## generalized cost
-    if N is not None and issparse(N):
-        d2f = d2f + AA * H * AA.T + 2 * N.T * M * QQ * \
-                sparse((HwC, (range(nw), range(nw))), (nw, nw)) * N
-
+    curvature = zeros(2 * ng)
+    if ipol.size:
+        curvature[ipol] = baseMVA**2 * polycost(gencost[ipol], xx[ipol], 2)
+    i = r_[iPg, iQg]
+    d2f = sparse((curvature, (i, i)), (nxyz, nxyz))
     return f, df, d2f
