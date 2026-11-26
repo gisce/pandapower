@@ -1,52 +1,51 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2016-2019 by University of Kassel and Fraunhofer IEE.
+from io import open
+from runpy import run_path
 
-# Copyright (c) 2016-2019 by University of Kassel and Fraunhofer Institute for Energy Economics
-# and Energy System Technology (IEE), Kassel. All rights reserved.
+from setuptools import find_packages, setup
 
-from setuptools import setup, find_packages
-import re
 
-with open('README.rst', 'rb') as f:
-    install = f.read().decode('utf-8')
-    
-with open('CHANGELOG.rst', 'rb') as f:
-    changelog = f.read().decode('utf-8')
+def split_versions(legacy, modern):
+    return ([dep + "; python_version < '3'" for dep in legacy] +
+            [dep + "; python_version >= '3'" for dep in modern])
 
-classifiers=[
-        'Development Status :: 5 - Production/Stable',
-        'Environment :: Console',
-        'Intended Audience :: Developers',
-        'Intended Audience :: Education',
-        'Intended Audience :: Science/Research',
-        'License :: OSI Approved :: BSD License',
-        'Natural Language :: English',
-        'Operating System :: OS Independent',
-        'Programming Language :: Python',
-        'Programming Language :: Python :: 3']
-with open('.travis.yml', 'rb') as f:
-    lines = f.read().decode('utf-8')
-    for version in re.findall('python: 3.[0-9]', lines):
-        classifiers.append('Programming Language :: Python :: 3.%s'%version[-1])
 
-long_description = '\n\n'.join((install, changelog))
+excel = split_versions(["xlrd==1.2.0", "XlsxWriter==2.0.0"],
+                       ["openpyxl>=3.1,<3.2", "XlsxWriter>=3.2,<4"])
+plot = split_versions(["matplotlib==2.2.5"], ["matplotlib>=3.7,<3.8"])
+tests = split_versions(["pytest==4.6.11", "coverage==5.5", "pytest-cov==2.12.1"],
+                       ["pytest>=9.0.3,<10", "coverage>=7.6,<8", "pytest-cov==5.0.0"])
+
+with open("README.rst", encoding="utf-8") as readme:
+    description = readme.read()
 
 setup(
-    name='pandapower',
-    version='2.0.1',
-    author='Leon Thurner, Alexander Scheidler',
-    author_email='leon.thurner@uni-kassel.de, alexander.scheidler@iee.fraunhofer.de',
-    description='Convenient Power System Modelling and Analysis based on PYPOWER and pandas',
-    long_description=long_description,
-    url='http://www.pandapower.org',
-    license='BSD',
-    install_requires=["pandas>=0.17",
-                      "networkx",
-                      "scipy",
-                      "numpy>=0.11",
-                      "packaging"],
-    extras_require = {":python_version<'3.0'": ["future"],
-                      "docs": ["numpydoc", "sphinx", "sphinx_rtd_theme"]},
+    name="gisce-pandapower",
+    version=run_path("pandapower/_version.py")["__version__"],
+    author="Leon Thurner, Alexander Scheidler",
+    maintainer="GISCE",
+    url="https://github.com/gisce/pandapower",
+    description="GISCE distribution of the pandapower electric network analysis library",
+    long_description=description,
+    long_description_content_type="text/x-rst",
+    license="BSD-3-Clause",
     packages=find_packages(),
     include_package_data=True,
-    classifiers = classifiers
+    python_requires=">=2.7.18,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,!=3.7.*,!=3.8.*,!=3.9.*,<3.12",
+    install_requires=["six>=1.14,<2"] + split_versions(
+        ["numpy==1.16.6", "scipy==1.2.3", "pandas==0.24.2", "networkx==2.2",
+         "packaging==20.9", "singledispatch==3.7.0"],
+        ["numpy>=1.26.4,<1.27", "scipy>=1.11.4,<1.12", "pandas==1.5.3",
+         "networkx==2.8.8", "packaging>=24.2,<25"]),
+    extras_require={"acceleration": split_versions(["numba==0.47.0", "llvmlite==0.31.0"],
+                                                  ["numba==0.59.1", "llvmlite==0.42.0"]),
+                    "excel": excel, "plot": plot, "test": tests + excel + plot,
+                    "docs": ["sphinx==7.4.7; python_version >= '3.11'",
+                             "numpydoc; python_version >= '3.11'",
+                             "sphinx-rtd-theme; python_version >= '3.11'"]},
+    classifiers=["Programming Language :: Python :: 2.7",
+                 "Programming Language :: Python :: 3.10",
+                 "Programming Language :: Python :: 3.11",
+                 "License :: OSI Approved :: BSD License", "Topic :: Scientific/Engineering"],
 )

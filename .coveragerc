@@ -1,4 +1,9 @@
 [run]
-omit = 
-    pandapower/test/*
-    pandapower/plotting/*
+branch = True
+source = pandapower
+omit =
+    */pandapower/test/*
+
+[report]
+precision = 2
+show_missing = True
