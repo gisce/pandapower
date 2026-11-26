@@ -552,9 +552,9 @@ def _add_motor_impedances_ppc(net, ppc):
     motor_buses = motor.bus.values
     motor_buses_ppc = bus_lookup[motor_buses]
 
-    z_motor = 1 / (motor.sn_mva.values * 1e-3) / motor.k  # vn_kv**2 becomes 1**2=1 in per unit
-    x_motor = z_motor / np.sqrt(motor.rx ** 2 + 1)
-    r_motor = motor.rx * x_motor
+    z_motor = 1 / (motor.sn_mva.values * 1e-3) / motor.k.values  # vn_kv**2 becomes 1**2=1 in per unit
+    x_motor = z_motor / np.sqrt(motor.rx.values ** 2 + 1)
+    r_motor = motor.rx.values * x_motor
     y_motor = 1 / (r_motor + x_motor * 1j)
 
     buses, gs, bs = _sum_by_group(motor_buses_ppc, y_motor.real, y_motor.imag)

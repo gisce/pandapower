@@ -6,16 +6,18 @@
 import pandas as pd
 import numpy as np
 import copy
+import six
 from packaging import version
 from pandapower.create import create_empty_network, create_poly_cost
 from pandapower.results import reset_results
-from pandapower import __version__
+from pandapower._version import FORMAT_VERSION
 
 def convert_format(net):
     """
     Converts old nets to new format to ensure consistency. The converted net is returned.
     """
-    if isinstance(net.version, str) and version.parse(__version__) < version.parse(__version__):
+    stored_version = net.get("version")
+    if isinstance(stored_version, six.string_types) and version.parse(stored_version) > version.parse(FORMAT_VERSION):
         return net
     _add_nominal_power(net)
     _add_missing_tables(net)
@@ -29,7 +31,7 @@ def convert_format(net):
         _update_trafo_parameter_names(net)
         reset_results(net)
     _set_data_type_of_columns(net)
-    net.version = __version__
+    net.version = FORMAT_VERSION
     return net
 
 
@@ -72,7 +74,7 @@ def _convert_costs(net):
         del net.piecewise_linear_cost
 
 def _add_nominal_power(net):
-    if "sn_kva" not in net:
+    if "sn_kva" not in net and "sn_mva" not in net:
         net.sn_kva = 1e3
     if "sn_kva" in net.keys():
         net.sn_mva = net.pop("sn_kva") * 1e-3
@@ -88,34 +90,34 @@ def _add_missing_tables(net):
     
 def _create_seperate_cost_tables(net):
     if "cost_per_kw" in net.gen:
-        for index, cost in net.gen.cost_per_kw.iteritems():
+        for index, cost in net.gen.cost_per_kw.items():
             if not np.isnan(cost):
                 create_poly_cost(net, index, "gen", cp1_eur_per_mw=cost*1e3)
 
     if "cost_per_kw" in net.sgen:
-        for index, cost in net.sgen.cost_per_kw.iteritems():
+        for index, cost in net.sgen.cost_per_kw.items():
             if not np.isnan(cost):
                 create_poly_cost(net, index, "sgen", cp1_eur_per_kw=cost)
 
     if "cost_per_kw" in net.ext_grid:
-        for index, cost in net.ext_grid.cost_per_kw.iteritems():
+        for index, cost in net.ext_grid.cost_per_kw.items():
             if not np.isnan(cost):
                 create_poly_cost(net, index, "ext_grid", cp1_eur_per_kw=cost)
 
     if "cost_per_kvar" in net.gen:
-        for index, cost in net.gen.cost_per_kvar.iteritems():
+        for index, cost in net.gen.cost_per_kvar.items():
             if not np.isnan(cost):
                 create_poly_cost(net, index, "ext_grid", cp1_eur_per_mw=0,
                                  cq1_eur_per_mvar=cost*1e3)
 
     if "cost_per_kvar" in net.sgen:
-        for index, cost in net.sgen.cost_per_kvar.iteritems():
+        for index, cost in net.sgen.cost_per_kvar.items():
             if not np.isnan(cost):
                 create_poly_cost(net, index, "sgen", cp1_eur_per_mw=0,
                                  cq1_eur_per_mvar=cost*1e3)
 
     if "cost_per_kvar" in net.ext_grid:
-        for index, cost in net.ext_grid.cost_per_kvar.iteritems():
+        for index, cost in net.ext_grid.cost_per_kvar.items():
             if not np.isnan(cost):
                 create_poly_cost(net, index, "ext_grid", cp1_eur_per_mw=0,
                                  cq1_eur_per_mvar=cost*1e3)
@@ -251,7 +253,7 @@ def _convert_to_mw(net):
 
     for element, std_types in net.std_types.items():
         for std_type, parameters in std_types.items():
-            for parameter, value in parameters.items():
+            for parameter, value in list(parameters.items()):
                 for old, new in replace:
                     if old in parameter and parameter != "pfe_kw":
                         parameters[parameter.replace(old, new)] = value*1e-3

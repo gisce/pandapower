@@ -105,7 +105,7 @@ def collect_all_dtypes_df(net):
     for element, table in net.items():
         if not hasattr(table, "dtypes"):
             continue
-        for item, dtype in table.dtypes.iteritems():
+        for item, dtype in table.dtypes.items():
             dtypes.append((element, item, str(dtype)))
     return pd.DataFrame(dtypes, columns=["element", "column", "dtype"])
 

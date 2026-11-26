@@ -13,7 +13,7 @@ from pandapower.estimation.ppc_conversions import _build_measurement_vectors
 from pandapower.estimation.estimator.wls_matrix_ops import WLSAlgebra, WLSAlgebraZeroInjectionConstraints
 
 
-class WLSEstimator:
+class WLSEstimator(object):
     def __init__(self, net, tolerance, maximum_iterations, logger):
         self.net = net
         self.tolerance = tolerance

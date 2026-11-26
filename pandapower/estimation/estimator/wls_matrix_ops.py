@@ -16,7 +16,7 @@ except ImportError:
     from pandapower.pypower.makeYbus import makeYbus
 
 
-class WLSAlgebra:
+class WLSAlgebra(object):
     def __init__(self, ppc, slack_buses, non_slack_buses):
         np.seterr(divide='ignore', invalid='ignore')
         self.ppc = ppc

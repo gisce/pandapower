@@ -1,0 +1,48 @@
+# -*- coding: utf-8 -*-
+from __future__ import division
+
+import json
+from io import StringIO
+
+import numpy as np
+import pytest
+from six import text_type
+
+import pandapower as pp
+import pandapower.networks as nw
+
+
+@pytest.mark.parametrize("factory,voltage,slack,angle", [
+    (nw.simple_four_bus_system, 0.9020003723768255, 0.028255688944687, -150.8130736212867),
+    (nw.case14, 1.01, 232.3932723516124, -17.188287570293603),
+    (nw.case118, 0.943, 513.907462805029, 10.199830669122612),
+])
+def test_original_electrical_results(factory, voltage, slack, angle):
+    net = factory()
+    pp.runpp(net, numba=False)
+    assert net.converged
+    # Absolute MW residual follows the default power-flow convergence criterion.
+    np.testing.assert_allclose(net.res_ext_grid.p_mw.sum(), slack, rtol=1e-10, atol=1e-8)
+    np.testing.assert_allclose(net.res_bus.vm_pu.min(), voltage, rtol=0, atol=1e-9)
+    pp.rundcpp(net)
+    np.testing.assert_allclose(net.res_bus.va_degree.min(), angle, rtol=0, atol=1e-8)
+
+
+def test_legacy_stream_and_preserved_base():
+    net = pp.create_empty_network(name=u"Estació", sn_mva=25)
+    net[u'label"'] = u"Tensió"
+    data = json.loads(pp.to_json_string(net))
+    del data["version"]
+    restored = pp.from_json(StringIO(text_type(json.dumps(data))))
+    assert restored.name == net.name
+    assert restored[u'label"'] == u"Tensió"
+    assert restored.sn_mva == 25
+    assert pp.convert_format(restored).sn_mva == 25
+
+
+def test_future_format_is_preserved():
+    net = pp.create_empty_network(sn_mva=20)
+    net.version = u"99.1"
+    pp.convert_format(net)
+    assert net.version == u"99.1"
+    assert net.sn_mva == 20

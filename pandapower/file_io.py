@@ -4,6 +4,7 @@
 # and Energy System Technology (IEE), Kassel. All rights reserved.
 
 
+from collections import OrderedDict
 import copy
 import json
 import os
@@ -94,7 +95,7 @@ def to_excel(net, filename, include_empty_tables=False, include_results=True):
     dict_net = to_dict_of_dfs(net, include_results=include_results)
     for item, table in dict_net.items():
         table.to_excel(writer, sheet_name=item)
-    writer.save()
+    writer.close()
 
 
 def to_json_string(net):
@@ -113,13 +114,9 @@ def to_json_string(net):
              >>> json = pp.to_json_string(net)
 
     """
-    json_string = "{"
-    for k in sorted(net.keys()):
-        if k[0] == "_":
-            continue
-        json_string += '"%s":%s,' % (k, json.dumps(net[k], cls=PPJSONEncoder, indent=4))
-    json_string = json_string[:-1] + "}\n"
-    return json_string
+    data = OrderedDict((key, net[key]) for key in sorted(net) if not key.startswith("_"))
+    return json.dumps(data, cls=PPJSONEncoder, indent=4)
+
 
 
 def to_json(net, filename=None):
@@ -201,7 +198,7 @@ def from_pickle(filename, convert=True):
             if "columns" in df_dict:
                 # make sure the index is Int64Index
                 try:
-                    df_index = pd.Int64Index(df_dict['index'])
+                    df_index = pd.Index(df_dict['index'], dtype='int64')
                 except TypeError:
                     df_index = df_dict['index']
                 if GEOPANDAS_INSTALLED and "geometry" in df_dict["columns"] \
@@ -331,15 +328,9 @@ def from_json(filename, convert=True):
     else:
         with open(filename) as fp:
             net = json.load(fp, cls=PPJSONDecoder)
-            # this can be removed in the future
-            # now net is saved with "_module", "_class", "_object"..., so json.load already returns
-            # pandapowerNet. Older files don't have it yet, and are loaded as dict.
-            # After some time, this part can be removed.
-            if not isinstance(net, pandapowerNet):
-                warn("This net is saved in older format, which will not be supported in future.\r\n"
-                     "Please resave your grid using the current pandapower version.",
-                     DeprecationWarning)
-                net = from_json_dict(net)
+    if not isinstance(net, pandapowerNet):
+        warn("Reading a legacy network. Resave it in the current JSON format.", DeprecationWarning)
+        net = from_json_dict(net)
     if convert:
         convert_format(net)
     return net

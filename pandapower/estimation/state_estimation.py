@@ -54,21 +54,28 @@ def estimate(net, algorithm='wls', init='flat', tolerance=1e-6, maximum_iteratio
         **zero_injection** - (str, iterable, None) - Defines which buses are zero injection bus or the method
         to identify zero injection bus, with 'wls_estimator' virtual measurements will be added, with 
         'wls_estimator with zero constraints' the buses will be handled as constraints
-        "auto": all bus without p,q measurement, without p, q value (load, sgen...) and aux buses will be
+
+        - "auto": all bus without p,q measurement, without p, q value (load, sgen...) and aux buses will be
             identified as zero injection bus  
-        "aux_bus": only aux bus will be identified as zero injection bus
-        None: no bus will be identified as zero injection bus
-        iterable: the iterable should contain index of the zero injection bus and also aux bus will be identified
+
+        - "aux_bus": only aux bus will be identified as zero injection bus
+
+        - None: no bus will be identified as zero injection bus
+
+        - iterable: the iterable should contain index of the zero injection bus and also aux bus will be identified
             as zero-injection bus
 
         **fuse_buses_with_bb_switch** - (str, iterable, None) - Defines how buses with closed bb switches should 
         be handled, if fuse buses will only fused to one for calculation, if not fuse, an auxiliary bus and 
         auxiliary line will be automatically added to the network to make the buses with different p,q injection
         measurements identifieble
-        "all": all buses with bb-switches will be fused, the same as the default behaviour in load flow
-        None: buses with bb-switches and individual p,q measurements will be reconfigurated
+
+        - "all": all buses with bb-switches will be fused, the same as the default behaviour in load flow
+
+        - None: buses with bb-switches and individual p,q measurements will be reconfigurated
             by auxiliary elements
-        iterable: the iterable should contain the index of buses to be fused, the behaviour is contigous e.g.
+
+        - iterable: the iterable should contain the index of buses to be fused, the behaviour is contigous e.g.
             if one of the bus among the buses connected through bb switch is given, then all of them will still
             be fused
 
@@ -237,21 +244,28 @@ class StateEstimation(object):
             **zero_injection** - (str, iterable, None) - Defines which buses are zero injection bus or the method
             to identify zero injection bus, with 'wls_estimator' virtual measurements will be added, with 
             'wls_estimator with zero constraints' the buses will be handled as constraints
-            "auto": all bus without p,q measurement, without p, q value (load, sgen...) and aux buses will be
+
+            - "auto": all bus without p,q measurement, without p, q value (load, sgen...) and aux buses will be
                 identified as zero injection bus  
-            "aux_bus": only aux bus will be identified as zero injection bus
-            None: no bus will be identified as zero injection bus
-            iterable: the iterable should contain index of the zero injection bus and also aux bus will be identified
+
+            - "aux_bus": only aux bus will be identified as zero injection bus
+
+            - None: no bus will be identified as zero injection bus
+
+            - iterable: the iterable should contain index of the zero injection bus and also aux bus will be identified
                 as zero-injection bus
     
             **fuse_buses_with_bb_switch** - (str, iterable, None) - Defines how buses with closed bb switches should 
             be handled, if fuse buses will only fused to one for calculation, if not fuse, an auxiliary bus and 
             auxiliary line will be automatically added to the network to make the buses with different p,q injection
             measurements identifieble
-            "all": all buses with bb-switches will be fused, the same as the default behaviour in load flow
-            None: buses with bb-switches and individual p,q measurements will be reconfigurated
+
+            - "all": all buses with bb-switches will be fused, the same as the default behaviour in load flow
+
+            - None: buses with bb-switches and individual p,q measurements will be reconfigurated
                 by auxiliary elements
-            iterable: the iterable should contain the index of buses to be fused, the behaviour is contigous e.g.
+
+            - iterable: the iterable should contain the index of buses to be fused, the behaviour is contigous e.g.
                 if one of the bus among the buses connected through bb switch is given, then all of them will still
                 be fused
         OUTPUT:

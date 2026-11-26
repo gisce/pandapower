@@ -11,7 +11,7 @@ from packaging import version
 from pandapower.auxiliary import pandapowerNet, get_free_id, _preserve_dtypes
 from pandapower.results import reset_results
 from pandapower.std_types import add_basic_std_types, load_std_type
-from pandapower import __version__
+from pandapower._version import FORMAT_VERSION
 
 
 def create_empty_network(name="", f_hz=50., sn_mva=1, add_stdtypes=True):
@@ -332,7 +332,7 @@ def create_empty_network(name="", f_hz=50., sn_mva=1, add_stdtypes=True):
         "_pd2ppc_lookups": {"bus": None,
                             "ext_grid": None,
                             "gen": None},
-        "version": __version__,
+        "version": FORMAT_VERSION,
         "converged": False,
         "name": name,
         "f_hz": f_hz,
@@ -340,7 +340,7 @@ def create_empty_network(name="", f_hz=50., sn_mva=1, add_stdtypes=True):
     })
     for s in net:
         if isinstance(net[s], list):
-            net[s] = pd.DataFrame(zeros(0, dtype=net[s]), index=pd.Int64Index([]))
+            net[s] = pd.DataFrame(zeros(0, dtype=net[s]), index=pd.Index([], dtype="int64"))
     if add_stdtypes:
         add_basic_std_types(net)
     else:
@@ -650,7 +650,7 @@ def create_load_from_cosphi(net, bus, sn_mva, cos_phi, mode, **kwargs):
 
         **mode** (str) - "ind" for inductive or "cap" for capacitive behaviour
 
-        **kwargs are passed on to the create_load function
+        **kwargs** are passed on to the create_load function
 
     OUTPUT:
         **index** (int) - The unique ID of the created load
@@ -2077,7 +2077,7 @@ def create_shunt_as_capacitor(net, bus, q_mvar, loss_factor, **kwargs):
 
         **loss_factor** (float) - loss factor tan(delta) of the capacitor bank
 
-        **kwargs are passed to the create_shunt function
+        **kwargs** are passed to the create_shunt function
 
 
     OUTPUT:
@@ -2306,7 +2306,7 @@ def create_dcline(net, from_bus, to_bus, p_mw, loss_percent, loss_mw, vm_from_pu
 
         **max_q_from_mvar** - Maximum reactive power at from bus. Necessary for OPF
 
-        **max_q_to_mvar ** - Maximum reactive power at to bus. Necessary for OPF
+        **max_q_to_mvar** - Maximum reactive power at to bus. Necessary for OPF
 
     OUTPUT:
         **index** (int) - The unique ID of the created element

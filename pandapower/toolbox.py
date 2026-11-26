@@ -4,7 +4,8 @@
 # and Energy System Technology (IEE), Kassel. All rights reserved.
 
 import copy
-from collections import Iterable, defaultdict
+from collections import defaultdict
+from six.moves.collections_abc import Iterable
 
 import numpy as np
 import pandas as pd
@@ -1101,8 +1102,7 @@ def get_element_index(net, element, name, exact_match=True):
 
     OPTIONAL:
       **exact_match** (boolean, True) - True: Expects exactly one match, raises
-                                                UserWarning otherwise.
-                                        False: returns all indices containing the name
+                                                UserWarning otherwise. False: returns all indices containing the name
 
     OUTPUT:
       **index** - The indices of matching element(s).
@@ -1133,8 +1133,7 @@ def get_element_indices(net, element, name, exact_match=True):
 
     OPTIONAL:
       **exact_match** (boolean, True) - True: Expects exactly one match, raises
-                                                UserWarning otherwise.
-                                        False: returns all indices containing the name
+                                                UserWarning otherwise. False: returns all indices containing the name
 
     OUTPUT:
       **index** (list) - List of the indices of matching element(s).
@@ -1195,8 +1194,7 @@ def get_connected_elements(net, element, buses, respect_switches=True, respect_i
         **respect_switches** (boolean, True)    - True: open switches will be respected
                                                   False: open switches will be ignored
         **respect_in_service** (boolean, False) - True: in_service status of connected lines will be
-                                                        respected
-                                                  False: in_service status will be ignored
+                                                        respected False: in_service status will be ignored
      OUTPUT:
         **connected_elements** (set) - Returns connected elements.
 
@@ -1267,8 +1265,7 @@ def get_connected_buses(net, buses, consider=("l", "s", "t", "t3"), respect_swit
         **respect_switches** (boolean, True)        - True: open switches will be respected
                                                       False: open switches will be ignored
         **respect_in_service** (boolean, False)     - True: in_service status of connected buses
-                                                            will be respected
-                                                            False: in_service status will be
+                                                            will be respected False: in_service status will be
                                                             ignored
         **consider** (iterable, ("l", "s", "t"))    - Determines, which types of connections will
                                                       be will be considered.
@@ -1349,8 +1346,7 @@ def get_connected_buses_at_element(net, element, et, respect_in_service=False):
 
      OPTIONAL:
         **respect_in_service** (boolean, False)     - True: in_service status of connected buses
-                                                            will be respected
-                                                      False: in_service status will be ignored
+                                                            will be respected False: in_service status will be ignored
      OUTPUT:
         **cl** (set) - Returns connected switches.
 

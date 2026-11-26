@@ -1,4 +1,4 @@
-__version__ = "2.0.1"
+from pandapower._version import __version__
 
 import os
 pp_dir = os.path.dirname(os.path.realpath(__file__))

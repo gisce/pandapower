@@ -94,7 +94,7 @@ def _add_aux_elements_for_bb_switch(net, bus_to_be_fused):
 #    net.switch = net.switch.append(aux_switch, ignore_index=True, sort=False)
 
     # create auxiliary lines as small impedance
-    for bus_ori, bus_aux in bus_aux_mapping.iteritems():
+    for bus_ori, bus_aux in bus_aux_mapping.items():
         create_line_from_parameters(net, bus_ori, bus_aux, length_km=1, name=AUX_LINE_NAME,
                                     r_ohm_per_km=0.15, x_ohm_per_km=0.2, c_nf_per_km=0, max_i_ka=1)
 
@@ -113,13 +113,13 @@ def _drop_aux_elements_for_bb_switch(net):
         net.switch.drop('original_closed', axis=1, inplace=True)
     
     # Remove auxiliary buses, lines in net and result
-    for key in net.keys():
-        if key.startswith('res_bus'):
-            net[key] = net[key].loc[(net.bus.name != AUX_BUS_NAME).values, :]
-        if key.startswith('res_line'):
-            net[key] = net[key].loc[(net.line.name != AUX_LINE_NAME).values, :]
-    net.bus = net.bus.loc[(net.bus.name != AUX_BUS_NAME).values, :]
-    net.line = net.line.loc[(net.line.name != AUX_LINE_NAME).values, :]
+    for element, name in (("bus", AUX_BUS_NAME), ("line", AUX_LINE_NAME)):
+        auxiliary = net[element].index[net[element].name == name]
+        net[element] = net[element].drop(auxiliary)
+        for key in net:
+            if key.startswith("res_" + element):
+                net[key] = net[key].drop(net[key].index.intersection(auxiliary))
+
 
 
 def _init_ppc(net, v_start, delta_start, calculate_voltage_angles):

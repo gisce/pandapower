@@ -26,7 +26,7 @@
 # THE SOFTWARE.
 # (https://github.com/bcj/AttrDict/blob/master/LICENSE.txt)
 
-from collections import MutableMapping
+from six.moves.collections_abc import MutableMapping
 
 import numpy as np
 import numpy.core.numeric as ncn
@@ -41,7 +41,7 @@ from pandapower.pypower.idx_gen import PMIN, PMAX, QMIN, QMAX
 
 try:
     from numba import jit
-    from numba._version import version_version as numba_version
+    from numba import __version__ as numba_version
 except ImportError:
     from .pf.no_numba import jit
 
@@ -206,7 +206,7 @@ class pandapowerNet(ADict):
 
 
 def _preserve_dtypes(df, dtypes):
-    for item, dtype in list(dtypes.iteritems()):
+    for item, dtype in list(dtypes.items()):
         if df.dtypes.at[item] != dtype:
             try:
                 df[item] = df[item].astype(dtype)
@@ -274,7 +274,7 @@ def _get_values(source, selection, lookup):
     """
     v = np.zeros(len(selection))
     for i, k in enumerate(selection):
-        v[i] = source[lookup[np.int(k)]]
+        v[i] = source[lookup[int(k)]]
     return v
 
 
