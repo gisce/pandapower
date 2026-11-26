@@ -46,3 +46,10 @@ def test_future_format_is_preserved():
     pp.convert_format(net)
     assert net.version == u"99.1"
     assert net.sn_mva == 20
+
+
+def test_unrecognised_json_type_is_rejected():
+    from pandapower.io_utils import PPJSONDecoder
+    data = {"_module": "unknown_extension", "_class": "Unknown", "_object": []}
+    with pytest.raises(ValueError):
+        json.loads(json.dumps(data), cls=PPJSONDecoder)

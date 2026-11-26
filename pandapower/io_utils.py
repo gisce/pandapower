@@ -13,7 +13,8 @@ import json
 import copy
 import networkx
 from networkx.readwrite import json_graph
-import importlib
+from io import StringIO
+from six import string_types, text_type
 from numpy import ndarray
 from warnings import warn
 
@@ -83,7 +84,7 @@ def to_dict_of_dfs(net, include_results=False, fallback_to_pickle=True):
         elif item == "user_pf_options":
             if len(value) > 0:
                 dodfs["user_pf_options"] = pd.DataFrame(value, index=[0])
-        elif isinstance(value, (int, float, bool, str)):
+        elif isinstance(value, (int, float, bool) + string_types):
             # attributes of primitive types are just stored in a DataFrame "parameters"
             dodfs["parameters"].loc[item] = net[item]
         elif not isinstance(value, pd.DataFrame) and \
@@ -267,16 +268,16 @@ def pp_hook(d):
                 d[key] = pp_hook(d[key])
 
         if class_name == 'Series':
-            return pd.read_json(obj, precise_float=True, **d)
+            return pd.read_json(StringIO(text_type(obj)), precise_float=True, **d)
         elif class_name == "DataFrame":
-            df = pd.read_json(obj, precise_float=True, **d)
+            df = pd.read_json(StringIO(text_type(obj)), precise_float=True, **d)
             try:
                 df.set_index(df.index.astype(numpy.int64), inplace=True)
             except (ValueError, TypeError, AttributeError):
                 logger.debug("failed setting int64 index")
             return df
         elif GEOPANDAS_INSTALLED and class_name == 'GeoDataFrame':
-            df = gpd.GeoDataFrame.from_features(fiona.Collection(obj), crs=d['crs'])
+            df = gpd.GeoDataFrame.from_features(json.loads(obj)["features"], crs=d['crs'])
             if "id" in df:
                 df.set_index(df['id'].values.astype(numpy.int64), inplace=True)
             # coords column is not handled properly when using from_features
@@ -293,10 +294,15 @@ def pp_hook(d):
             return from_json_string(obj)
         elif module_name == "networkx":
             return json_graph.adjacency_graph(obj, attrs={'id': 'json_id', 'key': 'json_key'})
-        else:
-            module = importlib.import_module(module_name)
-            class_ = getattr(module, class_name)
-            return class_(obj, **d)
+        elif module_name in ("builtins", "__builtin__") and class_name in ("tuple", "set", "frozenset"):
+            return {"tuple": tuple, "set": set, "frozenset": frozenset}[class_name](obj)
+        elif (module_name, class_name) == ("numpy", "array"):
+            return numpy.array(obj, **d)
+        elif module_name == "pandas":
+            index_type = getattr(pd, class_name, None)
+            if isinstance(index_type, type) and issubclass(index_type, pd.Index):
+                return index_type(obj, **d)
+        raise ValueError("Unsupported network JSON type: %s.%s" % (module_name, class_name))
     else:
         return d
 

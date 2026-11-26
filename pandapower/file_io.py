@@ -47,10 +47,7 @@ def to_pickle(net, filename):
         >>> pp.to_pickle(net, "example2.p")  # relative path
 
     """
-    if hasattr(filename, 'write'):
-        pickle.dump(dict(net), filename, protocol=2)
-        return
-    if not filename.endswith(".p"):
+    if not hasattr(filename, 'write') and not filename.endswith(".p"):
         raise Exception("Please use .p to save pandapower networks!")
     save_net = dict()
     for key, item in net.items():
@@ -67,8 +64,11 @@ def to_pickle(net, filename):
                                                                  zip(item.columns, item.dtypes)}} \
             if isinstance(item, pd.DataFrame) else item
 
-    with open(filename, "wb") as f:
-        pickle.dump(save_net, f, protocol=2)  # use protocol 2 for py2 / py3 compatibility
+    if hasattr(filename, 'write'):
+        pickle.dump(save_net, filename, protocol=2)
+    else:
+        with open(filename, "wb") as f:
+            pickle.dump(save_net, f, protocol=2)
 
 
 def to_excel(net, filename, include_empty_tables=False, include_results=True):
@@ -155,6 +155,14 @@ def to_sqlite(net, filename, include_results=True):
     conn.close()
 
 
+class _NetworkUnpickler(pickle.Unpickler):
+    def find_class(self, module, name):
+        # SciPy moved sparse matrix classes to private submodules after 1.2.
+        if module in ("scipy.sparse._csc", "scipy.sparse._csr", "scipy.sparse._coo"):
+            module = "scipy.sparse"
+        return pickle.Unpickler.find_class(self, module, name)
+
+
 def from_pickle(filename, convert=True):
     """
     Load a pandapower format Network from pickle file
@@ -174,9 +182,9 @@ def from_pickle(filename, convert=True):
 
     def read(f):
         if sys.version_info >= (3, 0):
-            return pickle.load(f, encoding='latin1')
+            return _NetworkUnpickler(f, encoding='latin1').load()
         else:
-            return pickle.load(f)
+            return _NetworkUnpickler(f).load()
 
     if hasattr(filename, 'read'):
         net = read(filename)
