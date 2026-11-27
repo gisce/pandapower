@@ -36,13 +36,29 @@ CPython 2.7.18 solved all three cases. CPython 3.11.18 failed before collection
 on the removed collections.MutableMapping import. Its baseline coverage and
 numerical results are unavailable.
 
-## Work in progress
+## Current qualification
 
-Reconcile the GISCE JSON fix, check data conversion and solver results,
-exercise both full suites, and measure branch-inclusive coverage including
-plotting. Packaging, clean installations, benchmarks with JIT, CI, release
-validation, documentation in en/ca/es and additional interpreters remain
-open until their results are recorded below.
+Revision dda53624 completed 18 clean installations (wheel, source archive and
+Git on six interpreters). In each native environment, the pure-Python engine
+passed 403 tests with seven skips and three expected failures. With Numba,
+404 passed with six skips and three expected failures. The report includes
+both backends. The two skips specific to optional tooling are the graph-tool
+integration and the absence of Julia (five tests). A further pure-backend
+test requires Numba. A separate run in the pinned Docker image exposed an
+exact floating-point equality in the mixed P/Q objective test.
+
+A comparison using the same branch-inclusive configuration on original
+develop, including plotting, yielded 77.42% on Python 2.7 (10,595/13,115
+statements and 3,192/4,693 branches). With PYPOWER and Numba present, the
+baseline had 366 passes, six failures, five skips, six expected failures and
+one unexpected pass. The earlier, narrower configuration is recorded below.
+
+The manual now builds with three passing Sphinx examples per language, 250
+HTML pages and 2,172 verified internal link targets. Auditing the full pinned
+environments reported 23 advisories across eight Python 2 packages, 42 for
+Pillow on Python 3.10, and zero known findings on 3.11 through 3.14.
+The 90% release threshold, the complete translation of historical API text
+and validation on hosted runners remain open.
 
 ## Implementation checkpoints
 
@@ -83,3 +99,86 @@ PV correction uses the network MVA base. Reactive limits are applied after PV
 convergence to avoid classifying a generator by a transient iterate. Seven
 focused tests passed on all three interpreters, including a closed-form
 parallel-transformer check on 1 MVA and 10 MVA bases.
+
+Eight independent finite-difference tests validate the Jacobians of complex
+terminal powers and currents and the Hessians of weighted complex power and
+squared apparent power. They exercise both dense and sparse PYPOWER paths on a
+three-bus model with a complex tap. All eight passed on 2.7, 3.10 and 3.11.
+The optional Plotly tests render all three public exporters to standalone HTML
+and recover the coordinates, number of branches and voltage colours. All four
+Plotly tests passed on each interpreter.
+
+Two consecutive builds from the same revision produced identical wheels and
+source archives. Twine accepted both metadata records. The Sphinx builders
+compiled the three languages and ran two electrical examples per language.
+The internal-link check resolved 2,172 distinct targets across 249 pages.
+The GISCE guide, operations chapter and OPF formulation have Catalan and
+Spanish catalogs. The historical manual and generated API prose still have
+untranslated strings. HTML generation alone does not validate translation
+completeness.
+
+The baseline-to-develop diff spans 39 files. Changes after v2.0.1 include the
+generator sign conventions, state-estimation initialization, plotting and
+graph-tool integration. On the committed qualification build at 610b2741, each
+of the two mandatory interpreters and 3.10 installed the wheel, sdist and Git
+revision in three separate fresh environments. All nine environments passed
+pip check and solved case14 from the installed copy outside the checkout.
+The wheel and sdist were built twice and compared byte for byte.
+
+The additional interpreter probes used CPython 3.12.8, 3.13.15 and 3.14.8.
+Initial runs stopped after 25 failures per interpreter. Fixes cover pandas
+batch insertion, set-based indexers, the numeric dtype of optional electrical
+parameters, sparse conjugate transposes, JSON indentation and scalar extraction.
+The partial-observability test now verifies that a missing feeder measurement
+prevents state estimation and that restoring the neighbouring bus measurements
+recovers the reference voltages. Both mandatory interpreters passed it.
+
+A solved network containing a Unicode name, NumPy arrays, pandas indices and
+SciPy sparse matrices was written in JSON and protocol-2 pickle on each of six
+interpreters. All 36 writer/reader combinations solved the restored network
+within 1e-9 pu of the reference minimum. The legacy pandas numeric-index
+classes and NumPy 2 reconstruction module needed explicit compatibility handling.
+
+
+The GridCal five-bus ZIP comparison now reproduces the stored admittance,
+voltages, angles and losses with the original tolerances. GridCal stamps the
+impedance term into its Y matrix and holds the current phasor fixed. In the
+native ZIP model the load current follows the bus voltage angle. Comparing
+the same physical model removed the expected failure. A separate experiment
+at fused buses exposed an actual power-balance error: demand used the mean
+of the ZIP fractions and applied that fraction to static generation as well.
+Accumulating the complex demand of the individual loads restores line-terminal
+balance. The tests also cover cancelling nominal active power, different
+power factors, scaling, an inactive load, a non-unit slack setpoint and reuse
+of the previous conversion. Eleven focused checks passed on each interpreter.
+
+On dda53624 the aggregate coverage for both backends was 82.78% on 2.7,
+82.69% on 3.10 and 3.11, and 82.70% on 3.12–3.14. CI now enforces 82.6%.
+The release gate continues to require 90% separately on each interpreter.
+Local checks in clean environments exposed two workflow issues. The Docker
+image ships virtualenv 20.0.18, whose plugin entry points conflicted with a
+user-site upgrade. CI now upgrades its tools inside an isolated environment.
+The clean-install script now passes an absolute Python executable to
+virtualenv and checks the version inside each created environment.
+
+The 1.6.1 OPF code and the 1.1.1 inline cost builder use different
+conventions. Inline costs and paired polynomial P/Q rows are converted
+separately, preserving the historical solver objective in EUR. Fourteen
+focused IO and OPF checks passed on each interpreter. Candidate preparation
+checks package name and version inside both archives, selects the matching
+changelog entry and generates checksums. A local test checks repeat runs,
+mismatched tags, incomplete changelogs and the wrong distribution name.
+
+For Iwamoto Newton power flow, an all-PV network reduces the cubic step
+equation to a linear equation. The original solver unconditionally indexed
+the third root and raised IndexError. The updated solver evaluates the
+positive stationary points of the squared mismatch. The lossless two-bus
+angle and reactive power match the analytic transfer equations, and the
+meshed IEEE 14-bus reference passed on all six interpreters.
+
+The three documentation builds now enable strict Sphinx cross-reference
+checking. All three languages passed the feeder, topology, JSON exchange,
+short-circuit and OPF examples. The generated site contains 250 HTML pages
+and 2,175 distinct internal link targets, with zero broken targets. The AC
+power flow API parameters, initialisation and solver choices have reviewed
+Catalan and Spanish messages. The older manual still requires translation.
