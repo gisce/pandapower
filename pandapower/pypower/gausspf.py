@@ -7,7 +7,7 @@
 
 import sys
 
-from numpy import linalg, conj, r_, Inf
+from numpy import linalg, conj, r_, inf as Inf
 
 from pandapower.pypower.ppoption import ppoption
 

@@ -82,8 +82,8 @@ def _make_bibc_bcbv(bus, branch, graph):
 
         # if multiple networks get subnetwork branches
         if norefs > 1:
-            branches_sub_mask = (np.in1d(branches_arr[:, 0], buses_ordered_bfs) &
-                                 np.in1d(branches_arr[:, 1], buses_ordered_bfs))
+            branches_sub_mask = (np.isin(branches_arr[:, 0], buses_ordered_bfs) &
+                                 np.isin(branches_arr[:, 1], buses_ordered_bfs))
             branches = np.sort(branches_arr[branches_sub_mask, :], axis=1)
         else:
             branches = np.sort(branches_arr, axis=1)
@@ -237,7 +237,7 @@ def _bfswpf(sweep, V_ref, pv_reactance, Ysh, bus, gen, baseMVA, Ybus, Sbus, V0, 
     mask_root = ~ (bus[:, BUS_TYPE] == 3)  # mask for eliminating root bus
 
     # detect generators on PV buses which have status ON
-    gen_pv = np.in1d(gen[:, GEN_BUS], pv) & (gen[:, GEN_STATUS] > 0)
+    gen_pv = np.isin(gen[:, GEN_BUS], pv) & (gen[:, GEN_STATUS] > 0)
 
     Iinj = np.conj(Sbus / V0) - Ysh * V0   # Initial current injections
 
@@ -298,7 +298,7 @@ def _bfswpf(sweep, V_ref, pv_reactance, Ysh, bus, gen, baseMVA, Ybus, Sbus, V0, 
                 gen[limited, QG] = np.clip(gen[limited, QG], gen[limited, QMIN], gen[limited, QMAX])
                 bus[gen[limited, GEN_BUS].astype(int), BUS_TYPE] = 1
                 _, pv, pq = bustypes(bus, gen)
-                gen_pv = np.in1d(gen[:, GEN_BUS], pv) & (gen[:, GEN_STATUS] > 0)
+                gen_pv = np.isin(gen[:, GEN_BUS], pv) & (gen[:, GEN_STATUS] > 0)
                 Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V) if voltage_depend_loads else None)
                 converged = False
 
