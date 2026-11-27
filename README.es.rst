@@ -9,11 +9,11 @@ GISCE pandapower
    :target: https://github.com/gisce/pandapower/actions/workflows/docs.yml
    :alt: Sphinx
 
-.. image:: https://img.shields.io/badge/coverage-reports-blue
-   :target: https://github.com/gisce/pandapower/actions/workflows/ci.yml
-   :alt: Coverage reports
+.. image:: https://img.shields.io/badge/coverage-82.69%25-yellowgreen
+   :target: MIGRATION_STATUS.md
+   :alt: Branch-inclusive coverage
 
-.. image:: https://img.shields.io/github/v/tag/gisce/pandapower
+.. image:: https://img.shields.io/github/v/tag/gisce/pandapower?filter=gisce-v*
    :target: https://github.com/gisce/pandapower/tags
    :alt: Git tags
 
@@ -32,6 +32,8 @@ Instalación
 
 Utilice un entorno virtual propio. Ambas distribuciones instalan el mismo módulo de Python. Desde este repositorio, seleccione el archivo de restricciones que corresponde al intérprete.
 
+Las versiones de CPython verificadas en Linux x86-64 son la 2.7.18, la 3.10, la 3.11, la 3.12, la 3.13 y la 3.14.
+
 .. code-block:: console
 
    # CPython 2.7.18
@@ -40,6 +42,8 @@ Utilice un entorno virtual propio. Ambas distribuciones instalan el mismo módul
    python -m pip install -c constraints/py310.txt .
    # CPython 3.11
    python -m pip install -c constraints/py311.txt .
+
+Para Python 3.12, 3.13 o 3.14, seleccione el archivo py312.txt, py313.txt o py314.txt del directorio constraints. Los extras acceleration, excel e interactive instalan el soporte para Numba, hojas de cálculo y Plotly, respectivamente.
 
 Ejemplo
 -------

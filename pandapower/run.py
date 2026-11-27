@@ -110,7 +110,7 @@ def runpp(net, algorithm='nr', calculate_voltage_angles="auto", init="auto",
 
                 - 10 for "nr"
                 - 100 for "bfsw"
-                - 1000 for "gs"
+                - 10000 for "gs"
                 - 30 for "fdbx"
                 - 30 for "fdxb"
 
@@ -136,7 +136,7 @@ def runpp(net, algorithm='nr', calculate_voltage_angles="auto", init="auto",
             violated at any generator, so that the runtime for the loadflow will increase if reactive
             power has to be curtailed.
 
-            Note: enforce_q_lims only works if algorithm="nr"!
+            Newton and BFSW solvers support reactive power limits.
 
 
         **check_connectivity** (bool, True) - Perform an extra connectivity test after the conversion from pandapower to PYPOWER
@@ -161,7 +161,7 @@ def runpp(net, algorithm='nr', calculate_voltage_angles="auto", init="auto",
 
         **switch_rx_ratio** (float, 2) - rx_ratio of bus-bus-switches. If impedance is zero, buses connected by a closed bus-bus switch are fused to model an ideal bus. Otherwise, they are modelled as branches with resistance defined as z_ohm column in switch table and this parameter 
 
-        **delta_q** - Reactive power tolerance for option "enforce_q_lims" in kvar - helps convergence in some cases.
+        **delta_q** - margin applied to reactive power limits in MVAr.
 
         **trafo3w_losses** - defines where open loop losses of three-winding transformers are considered. Valid options are "hv", "mv", "lv" for HV/MV/LV side or "star" for the star point.
 

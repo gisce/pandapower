@@ -1,15 +1,24 @@
-##########################
 Topological Searches
-##########################
+====================
 
-pandapower provides the possibility of graph searches using the networkx package, which is "a Python language software package for the creation, manipulation, and study of the structure, dynamics,
-and function of complex networks." (see NetworkX documentation http:/networkx.github.io/documentation/networkx-1.10/index.html )
+Use NetworkX to study electrical connectivity. Each in-service bus becomes a graph node. Lines, transformers and closed bus switches connect the nodes. Parallel circuits can have the same end nodes and different edge keys.
 
-pandapower provides a function to translate pandapower networks into networkx graphs. Once the electric network is translated into an abstract networkx graph, all network operations that
-are available in networkx can be used to analyse the network. For example you can find the shortest path between two nodes, find out if two areas in a network are connected to each other or
-if there are cycles in a network.  For a complete list of all NetworkX algorithms see http:/networkx.github.io/documentation/networkx-1.10/reference/algorithms.html
+A switching study can identify which customers lose supply if a feeder opens. In this radial example the remote bus has a path to the source until the line switch opens.
 
-pandapower also provides some search algorithms specialiced for electric networks, such as finding all buses that are connected to a slack node.
+.. testcode::
+
+   import pandapower as pp
+   import pandapower.topology as top
+
+   grid = pp.create_empty_network()
+   source, end = pp.create_buses(grid, 2, vn_kv=20.)
+   pp.create_ext_grid(grid, source)
+   line = pp.create_line_from_parameters(grid, source, end, 2., 0.3, 0.4, 0., 0.25)
+   switch = pp.create_switch(grid, source, line, et="l")
+   assert top.calc_distance_to_bus(grid, source).at[end] == 2.
+   assert not top.unsupplied_buses(grid)
+   grid.switch.at[switch, "closed"] = False
+   assert top.unsupplied_buses(grid) == {end}
 
 .. toctree::
     :maxdepth: 1

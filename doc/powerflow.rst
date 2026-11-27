@@ -4,9 +4,8 @@ Power Flow
 
 .. _ppLoadflow:
 
-The power flow is the most import static network calculation operation. This section shows you how to run different power flows (AC/DC), what known problems and caveats there are and how you 
-can identify problems using the pandapower diagnostic function.
-        
+AC power flow determines bus voltages, branch currents and losses from a balanced network model. DC power flow gives a linear approximation to active power transfers and voltage angles. Choose the AC model when voltage magnitudes, reactive power or losses matter.
+
 .. toctree:: 
     :maxdepth: 2
 

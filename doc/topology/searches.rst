@@ -2,10 +2,7 @@
 Topological Searches
 ======================
 
-Once you converted your network into a MultiGraph there are several functions to perform topological searches and analyses at your disposal.
-You can either use the general-purpose functions that come with NetworkX (see http:/networkx.github.io/documentation/networkx-1.10/reference/algorithms.html)
-or topology's own ones which are specialized on electrical networks.
-
+Use the functions below for distance, connectivity and supply studies. Distances use the edge weights in the converted graph. A closed ideal bus switch adds no line length.
 
 calc_distance_to_bus
 ---------------------

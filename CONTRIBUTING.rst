@@ -10,7 +10,7 @@ functions and the network file formats used by GISCE installations.
 Local verification
 ------------------
 
-Use CPython 2.7.18, 3.10 and 3.11 with the constraints for each interpreter.
+Use CPython 2.7.18 and CPython 3.10 through 3.14 with the corresponding constraints.
 Install tox on a development interpreter that can discover these executables.
 Run the full matrix or select an environment and pass pytest a specific test.
 
@@ -52,6 +52,8 @@ revision in separate virtual environments.
    python tools/build_distributions.py
    python -m twine check --strict dist/*
    sh tools/check_installations.sh
+   python tools/prepare_release.py --artifacts dist
+   (cd dist && sha256sum -c SHA256SUMS)
 
 Use the manual Release workflow for a dry run. For a publication, maintainers
 update CHANGELOG.rst and pandapower/_version.py, qualify the commit on develop

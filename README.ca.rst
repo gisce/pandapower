@@ -9,11 +9,11 @@ GISCE pandapower
    :target: https://github.com/gisce/pandapower/actions/workflows/docs.yml
    :alt: Sphinx
 
-.. image:: https://img.shields.io/badge/coverage-reports-blue
-   :target: https://github.com/gisce/pandapower/actions/workflows/ci.yml
-   :alt: Coverage reports
+.. image:: https://img.shields.io/badge/coverage-82.69%25-yellowgreen
+   :target: MIGRATION_STATUS.md
+   :alt: Branch-inclusive coverage
 
-.. image:: https://img.shields.io/github/v/tag/gisce/pandapower
+.. image:: https://img.shields.io/github/v/tag/gisce/pandapower?filter=gisce-v*
    :target: https://github.com/gisce/pandapower/tags
    :alt: Git tags
 
@@ -32,6 +32,8 @@ Instal·lació
 
 Utilitzeu un entorn virtual propi. Totes dues distribucions instal·len el mateix mòdul de Python. Des d’aquest repositori, seleccioneu el fitxer de restriccions que correspon a l’intèrpret.
 
+Les versions de CPython verificades en Linux x86-64 són la 2.7.18, la 3.10, la 3.11, la 3.12, la 3.13 i la 3.14.
+
 .. code-block:: console
 
    # CPython 2.7.18
@@ -40,6 +42,8 @@ Utilitzeu un entorn virtual propi. Totes dues distribucions instal·len el matei
    python -m pip install -c constraints/py310.txt .
    # CPython 3.11
    python -m pip install -c constraints/py311.txt .
+
+Per a Python 3.12, 3.13 o 3.14, trieu el fitxer py312.txt, py313.txt o py314.txt del directori constraints. Els extres acceleration, excel i interactive instal·len el suport per a Numba, fulls de càlcul i Plotly, respectivament.
 
 Exemple
 -------

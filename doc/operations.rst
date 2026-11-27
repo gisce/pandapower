@@ -28,3 +28,8 @@ Electrical terminology
 
 A bus represents an electrical node. The slack bus supplies the power imbalance and fixes the phase reference. A per-unit voltage is the ratio of the measured voltage to the nominal voltage at the bus. Line loading is expressed relative to permissible current. A radial network has a single path between connected nodes, while a meshed network contains a closed path.
 
+
+Voltage-dependent loads
+-----------------------
+
+The ZIP model splits nominal complex power into impedance, current and constant-power shares. The three shares scale with squared voltage magnitude, voltage magnitude and unity, respectively. The current share follows the bus voltage angle and preserves its power factor. To compare with a fixed current phasor, evaluate its complex power at the actual complex bus voltage.

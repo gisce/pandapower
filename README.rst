@@ -9,11 +9,11 @@ GISCE pandapower
    :target: https://github.com/gisce/pandapower/actions/workflows/docs.yml
    :alt: Sphinx
 
-.. image:: https://img.shields.io/badge/coverage-reports-blue
-   :target: https://github.com/gisce/pandapower/actions/workflows/ci.yml
-   :alt: Coverage reports
+.. image:: https://img.shields.io/badge/coverage-82.69%25-yellowgreen
+   :target: MIGRATION_STATUS.md
+   :alt: Branch-inclusive coverage
 
-.. image:: https://img.shields.io/github/v/tag/gisce/pandapower
+.. image:: https://img.shields.io/github/v/tag/gisce/pandapower?filter=gisce-v*
    :target: https://github.com/gisce/pandapower/tags
    :alt: Git tags
 
@@ -32,6 +32,8 @@ Installation
 
 Use a separate virtual environment. Both distributions install the same Python module. From this checkout select the constraints matching your interpreter.
 
+Verified CPython versions are 2.7.18, 3.10, 3.11, 3.12, 3.13 and 3.14 on Linux x86-64.
+
 .. code-block:: console
 
    # CPython 2.7.18
@@ -40,6 +42,8 @@ Use a separate virtual environment. Both distributions install the same Python m
    python -m pip install -c constraints/py310.txt .
    # CPython 3.11
    python -m pip install -c constraints/py311.txt .
+
+For Python 3.12 through 3.14, use the matching constraints/py312.txt, py313.txt or py314.txt. Install the optional acceleration, excel or interactive extras for Numba, spreadsheets or Plotly.
 
 Example
 -------
