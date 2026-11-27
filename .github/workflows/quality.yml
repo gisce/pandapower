@@ -17,11 +17,11 @@ jobs:
           python -m pip install -c constraints/py311.txt '.[plot]' wheel twine
           python -m pip install -r requirements/quality.txt
           python -m compileall -q pandapower
-          docker run --rm -v "$PWD:/src:ro" python:2.7.18-buster sh -ec 'cp -r /src/pandapower /tmp/pkg && python -m compileall -q /tmp/pkg'
+          docker run --rm -v "$PWD:/src:ro" python:2.7.18-buster@sha256:d8fac68ebdc45b8d66d53f1ed6c1532da81109a8f5532a6ca0c951ed31107d70 sh -ec 'cp -r /src/pandapower /tmp/pkg && python -m compileall -q /tmp/pkg'
           python -c 'import pandapower, pandapower.networks, pandapower.shortcircuit, pandapower.plotting'
           ruff check --select E9,F63,F7,F82 pandapower
           yamllint -d '{extends: relaxed, rules: {line-length: disable}}' .github
-          detect-secrets scan --exclude-lines '^\s*"image/png": "iVBORw0KGgo[A-Za-z0-9+/=]+"[,]?\s*$' > "$RUNNER_TEMP/secrets.json"
+          detect-secrets scan --exclude-lines '^\s*"image/png": "iVBORw0KGgo[A-Za-z0-9+/=]+(?:\\n)?"[,]?\s*$' > "$RUNNER_TEMP/secrets.json"
           jq -e '.results | length == 0' "$RUNNER_TEMP/secrets.json"
           python tools/build_distributions.py
           twine check --strict dist/*
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lock: [py27, py310, py311]
+        lock: [py27, py310, py311, py312, py313, py314]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
