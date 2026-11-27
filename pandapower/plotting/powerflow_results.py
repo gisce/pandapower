@@ -92,7 +92,7 @@ def plot_loading(net, element="line", boxcolor="b", mediancolor="r", whiskercolo
         plt.figure(facecolor="white", dpi=80)
         ax = plt.gca()
     loadings = net["res_%s" % element].loading_percent.values
-    boxplot = ax.boxplot(loadings[~np.isnan(loadings)], whis="range")
+    boxplot = ax.boxplot(loadings[~np.isnan(loadings)], whis=(0, 100))
     for l in list(boxplot.keys()):
         plt.setp(boxplot[l], lw=3)
         if l == "medians":

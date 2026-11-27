@@ -91,7 +91,7 @@ def create_bus_collection(net, buses=None, size=5, patch_type="circle", colors=N
 
         **cbar_title** (str, "Bus Voltage [pu]") - colormap bar title in case of given cmap
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **pc** - patch collection
@@ -191,7 +191,7 @@ def create_line_collection(net, lines=None, line_geodata=None, bus_geodata=None,
 
         **clim** (tuple of floats, None) - setting the norm limits for image scaling
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **lc** - line collection
@@ -280,7 +280,7 @@ def create_trafo_connection_collection(net, trafos=None, bus_geodata=None, infof
 
          **infofunc** (function, None) - infofunction for the patch element
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **lc** - line collection
@@ -333,7 +333,7 @@ def create_trafo3w_connection_collection(net, trafos=None, bus_geodata=None, inf
 
          **infofunc** (function, None) - infofunction for the patch element
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **lc** - line collection
@@ -382,7 +382,7 @@ def create_trafo_collection(net, trafos=None, picker=False, size=None,
 
          **infofunc** (function, None) - infofunction for the patch element
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **lc** - line collection
@@ -445,7 +445,7 @@ def create_trafo3w_collection(net, trafo3ws=None, picker=False, infofunc=None, *
 
          **infofunc** (function, None) - infofunction for the patch element
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **lc** - line collection
@@ -532,7 +532,7 @@ def create_busbar_collection(net, buses=None, infofunc=None, cmap=None, norm=Non
 
         **clim** (tuple of floats, None) - setting the norm limits for image scaling
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **bbc** - busbar collection
@@ -568,7 +568,7 @@ def create_load_collection(net, loads=None, size=1., infofunc=None, orientation=
         **orientation** (float, np.pi) - orientation of load collection. pi is directed downwards,
             increasing values lead to clockwise direction changes.
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **load1** - patch collection
@@ -609,7 +609,7 @@ def create_gen_collection(net, size=1., infofunc=None, **kwargs):
 
         **infofunc** (function, None) - infofunction for the patch element
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **gen1** - patch collection
@@ -653,7 +653,7 @@ def create_sgen_collection(net, sgens=None, size=1., infofunc=None, orientation=
         **orientation** (float, np.pi) - orientation of load collection. pi is directed downwards,
             increasing values lead to clockwise direction changes.
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **sgen1** - patch collection
@@ -717,7 +717,7 @@ def create_ext_grid_collection(net, size=1., infofunc=None, orientation=0, picke
 
         **ext_grid_buses** (np.ndarray, None) - buses to be used as ext_grid locations
 
-        **kwargs - key word arguments are passed to the patch function
+        **kwargs** - key word arguments are passed to the patch function
 
     OUTPUT:
         **ext_grid1** - patch collection
@@ -769,7 +769,7 @@ def onBusbar(net, bus, line_coords):
     intersection = None
     bus_coords = net.bus_geodata.loc[bus, "coords"]
     # Checking if bus has "coords" - if it is a busbar
-    if bus_coords is not None and bus_coords is not np.NaN and line_coords is not None:
+    if bus_coords is not None and bus_coords is not np.nan and line_coords is not None:
         for i in range(len(bus_coords)-1):
             try:
                 # Calculating slope of busbar-line. If the busbar-line is vertical ZeroDivisionError occures
@@ -810,7 +810,7 @@ def onBusbar(net, bus, line_coords):
                         intersection = line_coords[-1]
                         break
     # If the bus has no "coords" it mus be a normal bus
-    elif bus_coords is np.NaN:
+    elif bus_coords is np.nan:
         busGeo = (net["bus_geodata"].loc[bus, "x"],
                   net["bus_geodata"].loc[bus, "y"])
         # Checking if the first end of the line is on the bus
@@ -838,7 +838,7 @@ def create_line_switch_collection(net, size=1, distance_to_bus=3, use_line_geoda
         **use_line_geodata** (bool, False) - If True, line coordinates are used to identify the
                                              switch position
 
-        **kwargs - Key word arguments are passed to the patch function
+        **kwargs** - Key word arguments are passed to the patch function
 
     OUTPUT:
         **switches** - patch collection
@@ -930,7 +930,7 @@ def create_bus_bus_switch_collection(net, size=1., helper_line_style=':', helper
 
         **helper_line_color** (string, "gray") - Line color of the "helper" line being plotted between two buses connected by a bus-bus switch
 
-        **kwargs - Key word arguments are passed to the patch function
+        **kwargs** - Key word arguments are passed to the patch function
 
     OUTPUT:
         **switches**, **helper_lines** - tuple of patch collections
