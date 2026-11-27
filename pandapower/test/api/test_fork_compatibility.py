@@ -2,6 +2,7 @@
 from __future__ import division
 
 import json
+import os
 from io import StringIO
 
 import numpy as np
@@ -53,3 +54,24 @@ def test_unrecognised_json_type_is_rejected():
     data = {"_module": "unknown_extension", "_class": "Unknown", "_object": []}
     with pytest.raises(ValueError):
         json.loads(json.dumps(data), cls=PPJSONDecoder)
+
+
+@pytest.mark.parametrize("revision", [None, u"1.6.1", 1.6])
+def test_gisce_legacy_units_and_signs(revision):
+    path = os.path.join(pp.pp_dir, "test", "test_files", "old_versions", "example_1.6.1.json")
+    with open(path) as source:
+        data = json.loads(json.load(source)["_object"])
+    if revision is None:
+        del data["version"]
+    else:
+        data["version"] = revision
+    grid = pp.from_json(StringIO(text_type(json.dumps(data))))
+    # The archived file stores 38000 kW demand and -100000 kW at the gas turbine.
+    assert grid.load.p_mw.iloc[0] == 38.
+    assert grid.gen.p_mw.iloc[0] == 100.
+    assert grid.sgen.q_mvar.iloc[0] == 4.
+    pp.convert_format(grid)
+    assert grid.gen.p_mw.iloc[0] == 100.
+    pp.runpp(grid, numba=False, calculate_voltage_angles=True)
+    np.testing.assert_allclose(grid.res_ext_grid.p_mw.iloc[0], 120.79201173400765,
+                               rtol=1e-7, atol=1e-8)

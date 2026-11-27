@@ -17,14 +17,24 @@ def convert_format(net):
     Converts old nets to new format to ensure consistency. The converted net is returned.
     """
     stored_version = net.get("version")
-    if isinstance(stored_version, six.string_types) and version.parse(stored_version) > version.parse(FORMAT_VERSION):
-        return net
+    if stored_version is None:
+        # Some GISCE exports omit the version but retain the original column
+        # names. Determine the unit system before filling missing tables.
+        legacy_units = any("p_kw" in net.get(table, {}) for table in ("load", "sgen", "gen"))
+    else:
+        revision = version.parse(six.text_type(stored_version))
+        if revision > version.parse(FORMAT_VERSION):
+            return net
+        legacy_units = revision < version.parse("2")
+
+    if legacy_units and len(net.get("piecewise_linear_cost", [])):
+        raise NotImplementedError("Legacy piecewise-linear costs need manual conversion")
     _add_nominal_power(net)
     _add_missing_tables(net)
     _rename_columns(net)
     _add_missing_columns(net)
     _create_seperate_cost_tables(net)
-    if isinstance(net.version, float) and net.version < 2:
+    if legacy_units:
         _convert_to_generation_system(net)
         _convert_costs(net)
         _convert_to_mw(net)
@@ -36,9 +46,9 @@ def convert_format(net):
 
 
 def _convert_to_generation_system(net):
-    net.sgen.p_kw *= -1
-    net.sgen.q_kvar *= -1
-    net.gen.p_kw *= -1
+    for element, column in (("sgen", "p_kw"), ("sgen", "q_kvar"), ("gen", "p_kw")):
+        if column in net[element]:
+            net[element][column] *= -1
     for element in ["gen", "sgen", "ext_grid"]:
         for suffix in ["p_kw", "q_kvar"]:
             constraints = {}

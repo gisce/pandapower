@@ -14,7 +14,7 @@ import copy
 import networkx
 from networkx.readwrite import json_graph
 from io import StringIO
-from six import string_types, text_type
+from six import PY3, integer_types, string_types, text_type
 from numpy import ndarray
 from warnings import warn
 
@@ -230,8 +230,12 @@ class PPJSONEncoder(json.JSONEncoder):
 
             return text
 
+        # CPython 3.13 expects indentation to be normalised by the caller.
+        indent = self.indent
+        if PY3 and isinstance(indent, integer_types):
+            indent = " " * indent
         _iterencode = _make_iterencode(
-            markers, self.default, _encoder, self.indent, floatstr,
+            markers, self.default, _encoder, indent, floatstr,
             self.key_separator, self.item_separator, self.sort_keys,
             self.skipkeys, _one_shot, isinstance=isinstance_partial)
         return _iterencode(o, 0)

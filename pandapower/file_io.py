@@ -157,7 +157,14 @@ def to_sqlite(net, filename, include_results=True):
 
 class _NetworkUnpickler(pickle.Unpickler):
     def find_class(self, module, name):
-        # SciPy moved sparse matrix classes to private submodules after 1.2.
+        # Restore references stored by the scientific stack that wrote the file.
+        if (module == "pandas.core.indexes.numeric" and name in
+                ("Int64Index", "UInt64Index", "Float64Index") and
+                version.parse(pd.__version__) >= version.parse("2")):
+            return pd.Index
+        if (module == "numpy._core.multiarray" and name in ("_reconstruct", "scalar")
+                and numpy.__version__.split(".")[0] == "1"):
+            module = "numpy.core.multiarray"
         if module in ("scipy.sparse._csc", "scipy.sparse._csr", "scipy.sparse._coo"):
             module = "scipy.sparse"
         return pickle.Unpickler.find_class(self, module, name)
@@ -406,6 +413,10 @@ def from_json_dict(json_dict):
             net[key].set_index(net[key].index.astype(numpy.int64), inplace=True)
         else:
             net[key] = json_dict[key]
+    if ("version" not in json_dict and
+            "version" not in json_dict.get("parameters", {}).get("parameter", {}) and
+            any("p_kw" in net[t] for t in ("load", "sgen", "gen"))):
+        net.pop("version", None)
     return net
 
 
