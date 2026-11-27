@@ -1,0 +1,604 @@
+# Catalan translations for GISCE pandapower.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the GISCE pandapower project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GISCE pandapower 2.0.2.dev0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-27 00:00+0000\n"
+"PO-Revision-Date: 2026-11-27 00:00+0000\n"
+"Last-Translator: GISCE\n"
+"Language: ca\n"
+"Language-Team: ca\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "**Datatype**"
+msgstr "**Tipus de dada**"
+
+msgid "**Explanation**"
+msgstr "**Descripció**"
+
+msgid "**Parameter**"
+msgstr "**Paràmetre**"
+
+msgid "**Value Range**"
+msgstr "**Interval de valors**"
+
+msgid "**in_service** (boolean) - True for in_service or False for out of service"
+msgstr "**in_service** (boolean) - True si l’element està en servei i False si està fora de servei"
+
+msgid "**in_service** (boolean, True) - True for in_service or False for out of service"
+msgstr ""
+"**in_service** (boolean, True) - True si l’element està en servei i False si està fora de"
+" servei"
+
+msgid "**index** (int) - The unique ID of the created element"
+msgstr "**index** (int) - Identificador únic de l’element creat"
+
+msgid "**max_loading_percent (float)** - maximum current loading (only needed for OPF)"
+msgstr ""
+"**max_loading_percent (float)** - límit de càrrega per intensitat, en percentatge (només "
+"per a l’OPF)"
+
+msgid "**net** (pandapowerNet) - The pandapower network in which the element is created"
+msgstr "**net** (pandapowerNet) - Xarxa de pandapower on es crea l’element"
+
+msgid "**net** - The pandapower format network"
+msgstr "**net** - Xarxa en format pandapower"
+
+msgid "**net** - pandapower network"
+msgstr "**net** - Xarxa de pandapower"
+
+msgid ""
+"A bus represents an electrical node. The slack bus supplies the power imbalance and fixes"
+" the phase reference. A per-unit voltage is the ratio of the measured voltage to the "
+"nominal voltage at the bus. Line loading is expressed relative to permissible current. A "
+"radial network has a single path between connected nodes, while a meshed network contains"
+" a closed path."
+msgstr ""
+"Un nus representa un punt de connexió elèctrica. El nus de referència compensa el "
+"desequilibri de potència i fixa la referència de fase. La tensió per unitat és el "
+"quocient entre la tensió mesurada i la nominal del nus. La càrrega d’una línia s’expressa"
+" respecte de la intensitat admissible. En una xarxa radial hi ha un únic camí entre dos "
+"nusos connectats. Una xarxa mallada conté algun camí tancat."
+
+msgid ""
+"A positive marginal cost penalises generation. A negative marginal cost favours "
+"production up to the specified maximum. For controllable demand, a negative cost per MW "
+"rewards consumption. Choose finite operating limits so the objective has a physical "
+"meaning."
+msgstr ""
+"Un cost marginal positiu penalitza la generació. Si és negatiu, afavoreix la producció "
+"fins al màxim especificat. En el cas d’una demanda regulable, un cost negatiu per MW "
+"incentiva el consum. Trieu límits d’explotació finits perquè l’objectiu tingui sentit "
+"físic."
+
+msgid "About pandapower"
+msgstr "Quant a pandapower"
+
+msgid "Authors"
+msgstr "Autoria"
+
+msgid "Basic Standard Types"
+msgstr "Tipus estàndard bàsics"
+
+msgid "Branch Elements"
+msgstr "Elements de branca"
+
+msgid ""
+"Build each language using ``sphinx-build -b html -D language=ca doc build/docs/ca``, "
+"replacing both language codes for English or Spanish. Extract messages using the gettext "
+"builder, then update the PO files under ``doc/locale``. Keep code blocks and cross-"
+"reference targets consistent across languages."
+msgstr ""
+"Genereu la documentació amb ``sphinx-build -b html -D language=ca doc build/docs/ca``. "
+"Per a l’anglès o el castellà, canvieu els dos codis d’idioma. Extraieu els missatges amb "
+"el constructor gettext i actualitzeu els fitxers PO de ``doc/locale``. Mantingueu els "
+"blocs de codi i les destinacions de les referències coherents en tots els idiomes."
+
+msgid "Built-in plot functions"
+msgstr "Funcions de dibuix disponibles"
+
+msgid "Bus"
+msgstr "Nus"
+
+msgid "CIGRE Networks"
+msgstr "Xarxes CIGRE"
+
+msgid "Change Log"
+msgstr "Historial de canvis"
+
+msgid ""
+"Check whether the bus is in service, whether its switches are closed and whether it has a"
+" path to an external grid. A successful calculation may leave disconnected buses without "
+"results. For a connected network that fails to converge, check the transformer ratio, the"
+" impedance units and the reactive power limits."
+msgstr ""
+"Comproveu si el nus està en servei, si els interruptors estan tancats i si hi ha un camí "
+"fins a una xarxa externa. El càlcul pot convergir i deixar sense resultats els nusos "
+"desconnectats. Si una xarxa connectada no convergeix, reviseu la relació de "
+"transformació, les unitats de la impedància i els límits de potència reactiva."
+
+msgid "Choosing a calculation"
+msgstr "Elecció del càlcul"
+
+msgid "Converter"
+msgstr "Conversió de models"
+
+msgid "Costs and dispatch"
+msgstr "Costos i repartiment de la generació"
+
+msgid "Create & Draw Traces"
+msgstr "Creació i dibuix de traçats"
+
+msgid "Create Collections"
+msgstr "Creació de col·leccions"
+
+msgid "Create Colormaps"
+msgstr "Creació de mapes de colors"
+
+msgid "Create Function"
+msgstr "Funció de creació"
+
+msgid "Create networkx graph"
+msgstr "Creació d’un graf de NetworkX"
+
+msgid "Current Source Elements"
+msgstr "Elements que actuen com a fonts de corrent"
+
+msgid "DC Line"
+msgstr "Línia de corrent continu"
+
+msgid "DC Power flow"
+msgstr "Flux de potència en corrent continu"
+
+msgid "Datastructure and Elements"
+msgstr "Estructura de dades i elements"
+
+msgid ""
+"Define piecewise linear costs as consecutive intervals with a marginal price for each "
+"interval. Use a polynomial to add fixed, linear and quadratic terms. The implementation "
+"supports a separate cost for reactive power. Mixing quadratic and piecewise linear terms "
+"in one network raises an error."
+msgstr ""
+"Definiu els costos lineals a trams mitjançant intervals consecutius amb un preu marginal "
+"per interval. Un polinomi permet combinar termes fixos, lineals i quadràtics. Es pot "
+"establir un cost separat per a la potència reactiva. Combinar termes quadràtics i lineals"
+" a trams en una mateixa xarxa provoca un error."
+
+msgid "Development and verification"
+msgstr "Desenvolupament i verificació"
+
+msgid "Diagnostic Function"
+msgstr "Funció de diagnosi"
+
+msgid "Dickert LV Networks"
+msgstr "Xarxes de baixa tensió de Dickert"
+
+msgid "Draw Collections"
+msgstr "Dibuix de col·leccions"
+
+msgid "EXAMPLE:"
+msgstr "EXEMPLE"
+
+msgid "Electric Model"
+msgstr "Model elèctric"
+
+msgid "Electrical terminology"
+msgstr "Terminologia elèctrica"
+
+msgid "Empty Network"
+msgstr "Xarxa buida"
+
+msgid "Example Networks"
+msgstr "Xarxes d’exemple"
+
+msgid "Examples"
+msgstr "Exemples"
+
+msgid "Extended Ward"
+msgstr "Equivalent de Ward ampliat"
+
+msgid "External Grid"
+msgstr "Xarxa externa"
+
+msgid ""
+"For fault currents, configure the external grid short-circuit power and impedance ratio "
+"and follow :doc:`shortcircuit`. For switching studies, build a graph with :doc:`topology`"
+" and identify buses disconnected from a source. Specify transformer taps and line lengths"
+" in the units of the :doc:`elements` reference."
+msgstr ""
+"Per calcular corrents de defecte, configureu la potència de curtcircuit i la relació "
+"d’impedàncies de la xarxa externa i seguiu :doc:`shortcircuit`. Per estudiar maniobres, "
+"construïu un graf amb :doc:`topology` i identifiqueu els nusos desconnectats de "
+"l’alimentació. Indiqueu les preses dels transformadors i les longituds de les línies en "
+"les unitats de la referència :doc:`elements`."
+
+msgid "Generator"
+msgstr "Generador"
+
+msgid "Generic Coordinates"
+msgstr "Coordenades genèriques"
+
+msgid "How do I reproduce a discrepancy?"
+msgstr "Com puc reproduir una discrepància?"
+
+msgid "INPUT:"
+msgstr "ENTRADA"
+
+msgid ""
+"If Newton iteration fails, inspect inputs with ``pp.diagnostic(net)``, check the voltage "
+"levels and initialisation, and confirm each energised island has a reference. Use the "
+"same network and parameters when comparing solver algorithms. See :doc:`networks` for "
+"radial and meshed examples."
+msgstr ""
+"Si el mètode de Newton no convergeix, reviseu les entrades amb ``pp.diagnostic(net)``, "
+"comproveu els nivells de tensió i la inicialització, i verifiqueu que cada illa en tensió"
+" tingui una referència. Compareu els algoritmes amb la mateixa xarxa i els mateixos "
+"paràmetres. Trobareu exemples de xarxes radials i mallades a :doc:`networks`."
+
+msgid "Impedance"
+msgstr "Impedància"
+
+msgid "Initial Short-Circuit Current"
+msgstr "Corrent inicial de curtcircuit"
+
+msgid "Input Parameters"
+msgstr "Paràmetres d’entrada"
+
+msgid "Input:"
+msgstr "Entrada"
+
+msgid "Installation"
+msgstr "Instal·lació"
+
+msgid "Kerber Networks"
+msgstr "Xarxes de Kerber"
+
+msgid "Known Problems and Caveats"
+msgstr "Problemes coneguts i limitacions"
+
+msgid "License"
+msgstr "Llicència"
+
+msgid "Line"
+msgstr "Línia"
+
+msgid "Load"
+msgstr "Càrrega"
+
+msgid "Manage Standard Types"
+msgstr "Gestió dels tipus estàndard"
+
+msgid "Matplotlib Network Plots"
+msgstr "Representació de xarxes amb Matplotlib"
+
+msgid "Maximum active power"
+msgstr "Potència activa màxima"
+
+msgid "Maximum reactive power"
+msgstr "Potència reactiva màxima"
+
+msgid "Measurement"
+msgstr "Mesura"
+
+msgid "Minimum active power"
+msgstr "Potència activa mínima"
+
+msgid "Minimum reactive power"
+msgstr "Potència reactiva mínima"
+
+msgid "Modelling a distribution feeder"
+msgstr "Modelització d’una línia de distribució"
+
+msgid "Network Elements"
+msgstr "Elements de xarxa"
+
+msgid "Networks"
+msgstr "Xarxes"
+
+msgid "OPTIONAL:"
+msgstr "PARÀMETRES OPCIONALS"
+
+msgid "OUTPUT:"
+msgstr "RESULTAT"
+
+msgid "Operating limits"
+msgstr "Límits d’explotació"
+
+msgid "Operation and maintenance"
+msgstr "Explotació i manteniment"
+
+msgid "Optimal Power Flow"
+msgstr "Flux òptim de potència"
+
+msgid ""
+"Optimal power flow (OPF) finds a feasible dispatch that minimises the sum of the element "
+"costs. An AC solution enforces active and reactive power balance, voltage bounds and "
+"branch loading limits. A DC solution uses a linear active-power balance and fixed voltage"
+" magnitudes."
+msgstr ""
+"El flux òptim de potència (OPF) troba un repartiment viable de la generació que minimitza"
+" la suma dels costos dels elements. En corrent altern s’imposen el balanç de potència "
+"activa i reactiva, els límits de tensió i els de càrrega de les branques. En corrent "
+"continu s’utilitza un balanç lineal de potència activa i es fixen els mòduls de tensió."
+
+msgid "Optimisation problem"
+msgstr "Problema d’optimització"
+
+msgid "Optimization with PYPOWER"
+msgstr "Optimització amb PYPOWER"
+
+msgid "Optimization with PowerModels.jl"
+msgstr "Optimització amb PowerModels.jl"
+
+msgid "Peak Short-Circuit Current"
+msgstr "Corrent de cresta de curtcircuit"
+
+msgid "Plotly Network Plots"
+msgstr "Representació de xarxes amb Plotly"
+
+msgid "Plotting Networks"
+msgstr "Representació de xarxes"
+
+msgid "Power Flow"
+msgstr "Flux de potència"
+
+msgid "Power System Test Cases"
+msgstr "Casos de prova de sistemes elèctrics"
+
+msgid "Result Parameters"
+msgstr "Paràmetres de resultat"
+
+msgid ""
+"Run ``tox -e py27,py311`` from the checkout with both interpreters available. To inspect "
+"performance, run ``OPENBLAS_NUM_THREADS=1 python tools/benchmark.py case118`` with the "
+"package installed. Compare cold imports separately from solver time. The migration ledger"
+" records measured versions and outstanding qualification work."
+msgstr ""
+"Amb tots dos intèrprets disponibles, executeu ``tox -e py27,py311`` des de l’arrel del "
+"repositori. Per mesurar el rendiment, instal·leu el paquet i executeu "
+"``OPENBLAS_NUM_THREADS=1 python tools/benchmark.py case118``. Mesureu per separat la "
+"primera importació i el temps de càlcul. El registre de migració recull les versions "
+"mesurades i les validacions pendents."
+
+msgid "Run a Power Flow"
+msgstr "Càlcul d’un flux de potència"
+
+msgid ""
+"Run the release workflow manually for a dry run. A release requires a matching version "
+"and tag, clean artifact installations, passing tests and at least 90 percent coverage. "
+"The changelog records changes to the distribution. The migration ledger records "
+"qualification results and known limitations."
+msgstr ""
+"Executeu manualment el flux de publicació per fer una simulació. Per publicar, la versió "
+"ha de coincidir amb l’etiqueta, els paquets s’han d’instal·lar en entorns nets, les "
+"proves han de passar i la cobertura ha d’arribar al 90 per cent. L’historial de canvis "
+"descriu les novetats de la distribució. El registre de migració recull els resultats de "
+"la validació i les limitacions conegudes."
+
+msgid "Running a Short-Circuit Calculation"
+msgstr "Execució d’un càlcul de curtcircuit"
+
+msgid "Save and Load Networks"
+msgstr "Desar i carregar xarxes"
+
+msgid ""
+"Save the network before running the calculation. Record the package revision, Python and "
+"dependency versions, solver, MVA base, transformer model, switch states, tolerance and "
+"use of Numba. Compare bus results by index and include both the unit and the reference "
+"value. Report security issues privately to the maintainers."
+msgstr ""
+"Deseu la xarxa abans de fer el càlcul. Anoteu la revisió del paquet, les versions de "
+"Python i de les dependències, l’algorisme, la potència base en MVA, el model del "
+"transformador, l’estat dels interruptors, la tolerància i si feu servir Numba. Compareu "
+"els resultats dels nusos pel seu índex i indiqueu la unitat i el valor de referència. "
+"Comuniqueu en privat els problemes de seguretat a l’equip de manteniment."
+
+msgid "Saving and maintaining networks"
+msgstr "Desament i manteniment de xarxes"
+
+msgid ""
+"Set the lower and upper limits on each controllable element. Use MW for active power and "
+"MVAr for reactive power. Positive generator output supplies the network. Positive load "
+"consumes power. Specify the current limit of a line in kA and its allowed loading as a "
+"percentage of the rated current."
+msgstr ""
+"Establiu els límits inferior i superior de cada element regulable. Expresseu la potència "
+"activa en MW i la reactiva en MVAr. La potència positiva d’un generador correspon a una "
+"injecció a la xarxa i la d’una càrrega, a un consum. Indiqueu la intensitat admissible "
+"d’una línia en kA i el límit de càrrega com a percentatge de la intensitat nominal."
+
+msgid "Short-Circuit"
+msgstr "Curtcircuit"
+
+msgid "Short-Circuit Currents"
+msgstr "Corrents de curtcircuit"
+
+msgid "Shunt"
+msgstr "Element en derivació"
+
+msgid "Simple Plotting"
+msgstr "Representació bàsica"
+
+msgid "Simple pandapower Test Networks"
+msgstr "Xarxes de prova senzilles de pandapower"
+
+msgid "Standard Type Libraries"
+msgstr "Catàlegs de tipus estàndard"
+
+msgid "State Estimation"
+msgstr "Estimació d’estat"
+
+msgid "Static Generator"
+msgstr "Generador estàtic"
+
+msgid "Storage"
+msgstr "Emmagatzematge"
+
+msgid "Support and releases"
+msgstr "Suport i publicació de versions"
+
+msgid "Switch"
+msgstr "Interruptor"
+
+msgid "Synthetic Voltage Control LV Networks"
+msgstr "Xarxes sintètiques de baixa tensió per estudiar el control de tensió"
+
+msgid ""
+"The GISCE distribution uses the import name ``pandapower``. Keep the upstream "
+"distribution in a separate environment. Python 2.7 reached the end of upstream support in"
+" 2020. Isolate legacy workers and use trusted input files. Each supported interpreter has"
+" its own dependency constraints and test reports."
+msgstr ""
+"La distribució de GISCE s’importa amb el nom ``pandapower``. Instal·leu la distribució "
+"original en un entorn separat. El suport oficial de Python 2.7 va acabar el 2020. Aïlleu "
+"els processos que encara el necessitin i utilitzeu fitxers d’entrada de confiança. Cada "
+"intèrpret admès té les seves restriccions de dependències i els seus informes de proves."
+
+msgid ""
+"The difference between the external grid injection and 0.015 MW accounts for network "
+"losses. Read line loading from ``res_line.loading_percent`` and transformer loading from "
+"``res_trafo.loading_percent``. Check open switches and islands before interpreting "
+"missing voltages."
+msgstr ""
+"La diferència entre la potència injectada per la xarxa externa i els 0,015 MW correspon a"
+" les pèrdues. Consulteu el percentatge de càrrega de les línies a "
+"``res_line.loading_percent`` i el dels transformadors a ``res_trafo.loading_percent``. Si"
+" falten valors de tensió, comproveu si hi ha interruptors oberts o illes sense "
+"alimentació."
+
+msgid ""
+"The example supplies a fixed 10 MW demand from a local generator and an external grid. "
+"The cheaper generator reaches its 6 MW limit. The slack supplies the remaining 4 MW. Both"
+" sources are on the same bus so there are no branch losses."
+msgstr ""
+"En aquest exemple, un generador local i una xarxa externa alimenten una demanda fixa de "
+"10 MW. El generador més econòmic arriba al límit de 6 MW i la xarxa externa aporta els 4 "
+"MW restants. Les dues fonts estan connectades al mateix nus i, per tant, no hi ha pèrdues"
+" a les branques."
+
+msgid ""
+"The external grid sets the voltage reference. A transformer supplies a low-voltage line "
+"with a load and a static generator at its far end. Positive load power denotes "
+"consumption and positive generator power denotes injection. Bus voltages are expressed "
+"relative to the nominal voltage."
+msgstr ""
+"La xarxa externa fixa la tensió de referència. Un transformador alimenta una línia de "
+"baixa tensió amb una càrrega i un generador estàtic a l’extrem. Una potència positiva "
+"indica consum en una càrrega i injecció en un generador. Les tensions dels nusos "
+"s’expressen en relació amb la tensió nominal."
+
+msgid ""
+"The public creation functions populate element tables such as ``net.trafo``. The "
+"converter builds the bus, branch and generator arrays used by the solver. The result "
+"mapper writes voltages and powers back to tables such as ``net.res_bus``, using the "
+"original element indices. Run the calculation again after editing a table."
+msgstr ""
+"Les funcions públiques de creació omplen taules d’elements com ara ``net.trafo``. El "
+"convertidor crea les matrius de nusos, branques i generadors que utilitza el mètode de "
+"càlcul. Les tensions i les potències calculades es desen en taules com ara "
+"``net.res_bus``, amb els índexs originals dels elements. Torneu a executar el càlcul "
+"després de modificar una taula."
+
+msgid "The short-circuit impedance is calculated as:"
+msgstr "La impedància de curtcircuit es calcula amb l’expressió següent."
+
+msgid "Thermal Short-Circuit Current"
+msgstr "Corrent tèrmic equivalent de curtcircuit"
+
+msgid ""
+"This fork maintains the balanced network model from pandapower 2.0.1. Its public module "
+"is called ``pandapower``. Install the GISCE distribution in a dedicated environment "
+"because both distributions provide this module."
+msgstr ""
+"Aquest fork manté el model de xarxa equilibrada de pandapower 2.0.1. El mòdul públic "
+"s’anomena ``pandapower``. Instal·leu la distribució de GISCE en un entorn propi, ja que "
+"totes dues distribucions proporcionen el mateix mòdul."
+
+msgid "Three Winding Transformer"
+msgstr "Transformador de tres debanats"
+
+msgid "Toolbox"
+msgstr "Funcions auxiliars"
+
+msgid "Topological Searches"
+msgstr "Cerques topològiques"
+
+msgid "Transformer"
+msgstr "Transformador"
+
+msgid "Transforming network geodata from any projection to lat/long"
+msgstr "Transformació de les coordenades projectades de la xarxa a latitud i longitud"
+
+msgid "Unit System and Conventions"
+msgstr "Sistema d’unitats i convencions"
+
+msgid "Update to pandapower 2.0"
+msgstr "Migració a pandapower 2.0"
+
+msgid ""
+"Use :doc:`powerflow` for AC or DC steady-state calculations and :doc:`opf` to optimise "
+"dispatch with explicit costs and operating limits. DC load flow estimates active power "
+"and voltage angles. Use the AC model to study reactive power and voltage magnitudes."
+msgstr ""
+"Consulteu :doc:`powerflow` per al règim permanent amb models AC o DC i :doc:`opf` per "
+"optimitzar el despatx amb costos i límits d’operació explícits. El flux DC estima la "
+"potència activa i els angles de tensió. Per estudiar la potència reactiva i els mòduls de"
+" tensió, utilitzeu el model AC."
+
+msgid ""
+"Use CPython 2.7.18 with virtualenv or CPython 3.11 with venv. From the repository root "
+"run the matching installation command inside the activated environment."
+msgstr ""
+"Utilitzeu CPython 2.7.18 amb virtualenv o CPython 3.11 amb venv. Activeu l’entorn i "
+"executeu l’ordre d’instal·lació corresponent des de l’arrel del repositori."
+
+msgid ""
+"Use the JSON reader for legacy GISCE files and preserve a copy before conversion. Network"
+" format version 2.0.1 uses MW and MVAr. The distribution version is tracked separately. "
+"Only load pickle files and legacy object serialisations from trusted producers. See "
+":doc:`file_io` for supported formats."
+msgstr ""
+"Per obrir fitxers antics de GISCE, utilitzeu el lector JSON i conserveu-ne una còpia "
+"abans de la conversió. El format de xarxa 2.0.1 utilitza MW i MVAr. La distribució té una"
+" versió pròpia. Carregueu fitxers pickle i objectes serialitzats antics només si coneixeu"
+" i confieu en l’origen. Consulteu els formats admesos a :doc:`file_io`."
+
+msgid ""
+"Use the extra ``excel`` for spreadsheets, ``plot`` for Matplotlib and ``test`` for the "
+"test suite. To install a specific revision from Git, replace the final dot with "
+"``git+https://github.com/gisce/pandapower.git@COMMIT`` and supply the full commit hash."
+msgstr ""
+"Afegiu l’extra ``excel`` per treballar amb fulls de càlcul, ``plot`` per utilitzar "
+"Matplotlib i ``test`` per executar les proves. Per instal·lar una revisió concreta des de"
+" Git, substituïu el punt final per ``git+https://github.com/gisce/pandapower.git@COMMIT``"
+" i indiqueu-hi l’identificador complet del commit."
+
+msgid "Using the GISCE distribution"
+msgstr "Ús de la distribució de GISCE"
+
+msgid "Voltage Source Elements"
+msgstr "Elements que actuen com a fonts de tensió"
+
+msgid "Where are the inputs and results?"
+msgstr "On són les dades d’entrada i els resultats?"
+
+msgid "Why is a bus voltage missing?"
+msgstr "Per què falta la tensió d’un nus?"
+
+msgid "index of connected bus"
+msgstr "índex del nus de connexió"
+
+msgid "naming conventions:"
+msgstr "Convencions de nomenclatura"
+
+msgid "specifies if the generator is in service."
+msgstr "indica si el generador està en servei."
+
