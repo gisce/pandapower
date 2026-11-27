@@ -3,7 +3,7 @@
 # Copyright (c) 2016-2019 by University of Kassel and Fraunhofer Institute for Energy Economics
 # and Energy System Technology (IEE), Kassel. All rights reserved.
 
-from pandapower.pypower.idx_bus import VM
+from pandapower.build_bus import _get_zip_power
 from pandapower.auxiliary import ppException, _clean_up, _add_auxiliary_elements
 from pandapower.pd2ppc import _pd2ppc, _update_ppc
 from pandapower.pf.run_bfswpf import _run_bfswpf
@@ -63,6 +63,11 @@ def _powerflow(net, **kwargs):
         # convert pandapower net to ppc
         ppc, ppci = _pd2ppc(net)
 
+    if net["_options"]["voltage_depend_loads"]:
+        ppci["internal"]["zip_power"] = _get_zip_power(net, len(ppci["bus"]))
+    else:
+        ppci["internal"].pop("zip_power", None)
+
     # store variables
     net["_ppc"] = ppc
 
@@ -113,8 +118,8 @@ def _run_pf_algorithm(ppci, options, **kwargs):
 def _pf_without_branches(ppci, options):
     Ybus, Yf, Yt = makeYbus_pypower(ppci["baseMVA"], ppci["bus"], ppci["branch"])
     baseMVA, bus, gen, branch, ref, _, pq, _, _, V0, ref_gens = _get_pf_variables_from_ppci(ppci)
-    V = ppci["bus"][:,VM]
-    bus, gen, branch = pfsoln_pypower(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V, ref, ref_gens)
+    bus, gen, branch = pfsoln_pypower(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V0, ref, ref_gens,
+                                     zip_power=ppci["internal"].get("zip_power"))
     ppci["bus"], ppci["gen"], ppci["branch"] = bus, gen, branch
     ppci["success"] = True
     ppci["iterations"] = 1

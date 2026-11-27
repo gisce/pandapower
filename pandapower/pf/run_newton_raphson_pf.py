@@ -85,14 +85,16 @@ def _run_ac_pf_without_qlims_enforced(ppci, options):
     ppci, Ybus, Yf, Yt = _get_Y_bus(ppci, options, makeYbus, baseMVA, bus, branch)
 
     ## compute complex bus power injections [generation - load]
-    Sbus = makeSbus(baseMVA, bus, gen)
+    zip_power = ppci["internal"].get("zip_power")
+    Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V0) if zip_power is not None else None,
+                    zip_power=zip_power)
 
     ## run the newton power  flow
 
     V, success, iterations, ppci["internal"]["J"], ppci["internal"]["Vm_it"], ppci["internal"]["Va_it"] = newtonpf(Ybus, Sbus, V0, pv, pq, ppci, options)
 
     ## update data matrices with solution
-    bus, gen, branch = pfsoln(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V, ref, ref_gens)
+    bus, gen, branch = pfsoln(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V, ref, ref_gens, zip_power=zip_power)
 
     return ppci, success, iterations, bus, gen, branch
 

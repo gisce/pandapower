@@ -219,7 +219,7 @@ def _makeYsh_bfsw(bus, branch, baseMVA):
 
 
 def _bfswpf(sweep, V_ref, pv_reactance, Ysh, bus, gen, baseMVA, Ybus, Sbus, V0, pv, pq,
-            options, **kwargs):
+            options, zip_power=None, **kwargs):
     """
     distribution power flow solution according to [1]
     The sweep maps current injections at non-reference buses to voltage
@@ -268,7 +268,7 @@ def _bfswpf(sweep, V_ref, pv_reactance, Ysh, bus, gen, baseMVA, Ybus, Sbus, V0, 
             gen[gen_pv, QG] += dQ
 
             # avoid calling makeSbus, update only Sbus for pv nodes
-            Sbus = (makeSbus(baseMVA, bus, gen, vm=abs(V))
+            Sbus = (makeSbus(baseMVA, bus, gen, vm=abs(V), zip_power=zip_power)
                     if voltage_depend_loads else
                     makeSbus(baseMVA, bus, gen))
             Iinj = np.conj(Sbus / V) - Ysh * V
@@ -287,7 +287,7 @@ def _bfswpf(sweep, V_ref, pv_reactance, Ysh, bus, gen, baseMVA, Ybus, Sbus, V0, 
 
         # testing termination criterion -
         if voltage_depend_loads:
-            Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V))
+            Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V), zip_power=zip_power)
         F = _evaluate_Fx(Ybus, V, Sbus, pv, pq)
         # check tolerance
         converged = _check_for_convergence(F, tolerance_pu)
@@ -299,7 +299,8 @@ def _bfswpf(sweep, V_ref, pv_reactance, Ysh, bus, gen, baseMVA, Ybus, Sbus, V0, 
                 bus[gen[limited, GEN_BUS].astype(int), BUS_TYPE] = 1
                 _, pv, pq = bustypes(bus, gen)
                 gen_pv = np.isin(gen[:, GEN_BUS], pv) & (gen[:, GEN_STATUS] > 0)
-                Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V) if voltage_depend_loads else None)
+                Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V) if voltage_depend_loads else None,
+                                zip_power=zip_power)
                 converged = False
 
         if converged and verbose:
@@ -333,7 +334,9 @@ def _run_bfswpf(ppci, options, **kwargs):
     nobranch = branch.shape[0]
 
     # generate Sbus
-    Sbus = makeSbus(baseMVA, bus, gen)
+    zip_power = ppci["internal"].get("zip_power")
+    Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V0) if zip_power is not None else None,
+                    zip_power=zip_power)
     # generate results for original bus ordering
     # Ybus, Yf, Yt = makeYbus(baseMVA, bus, branch)
     ppci, Ybus, Yf, Yt = _get_Y_bus(ppci, options, makeYbus, baseMVA, bus, branch)
@@ -369,12 +372,14 @@ def _run_bfswpf(ppci, options, **kwargs):
             V_ref[island] = V0[ref_bus]
 
     V_final, success = _bfswpf(sweep, V_ref, pv_reactance, Ysh, bus, gen,
-                               baseMVA, Ybus, Sbus, V0, pv, pq, options, **kwargs)
+                               baseMVA, Ybus, Sbus, V0, pv, pq, options,
+                               zip_power=zip_power, **kwargs)
 
     # #----- output results to ppc ------
     ppci["et"] = time() - time_start  # pf time end
 
-    bus, gen, branch = pfsoln(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V_final, ref, ref_gens)
+    bus, gen, branch = pfsoln(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V_final, ref, ref_gens,
+                              zip_power=zip_power)
     # bus, gen, branch = pfsoln_bfsw(baseMVA, bus, gen, branch, V_final, ref, pv, pq, BIBC, ysh_f,ysh_t,Iinj, Sbus)
 
     ppci["success"] = success

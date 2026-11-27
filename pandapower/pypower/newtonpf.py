@@ -120,7 +120,7 @@ def newtonpf(Ybus, Sbus, V0, pv, pq, ppci, options):
             Va_it=column_stack((Va_it,Va))
 
         if voltage_depend_loads:
-            Sbus = makeSbus(baseMVA, bus, gen, vm=Vm)
+            Sbus = makeSbus(baseMVA, bus, gen, vm=Vm, zip_power=ppci["internal"].get("zip_power"))
 
         F = _evaluate_Fx(Ybus, V, Sbus, pv, pq)
 

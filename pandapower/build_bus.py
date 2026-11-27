@@ -350,6 +350,18 @@ def set_reference_buses(net, ppc, bus_lookup):
         ppc["bus"][bus_lookup[slack_buses], BUS_TYPE] = REF
 
 
+def _get_zip_power(net, nbus):
+    """Complex current and impedance shares in MVA, in internal solver order."""
+    loads = net.load.loc[net._is_elements["load"]]
+    buses = net._pd2ppc_lookups["bus"][loads.bus.values]
+    connected = (buses >= 0) & (buses < nbus)
+    power = (loads.p_mw.values + 1j * loads.q_mvar.values) * loads.scaling.values
+    shares = np.zeros((2, nbus), dtype=complex)
+    for row, fraction in zip(shares, (loads.const_i_percent, loads.const_z_percent)):
+        np.add.at(row, buses[connected], power[connected] * fraction.values[connected] / 100.)
+    return shares
+
+
 def _calc_pq_elements_and_add_on_ppc(net, ppc):
     # init values
     b, p, q = np.array([], dtype=int), np.array([]), np.array([])
