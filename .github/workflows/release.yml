@@ -18,11 +18,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: |
-          version=$(python -c 'from runpy import run_path; print(run_path("pandapower/_version.py")["__version__"])')
           if [ "$GITHUB_EVENT_NAME" = push ]; then
-            test "$GITHUB_REF_NAME" = "gisce-v$version"
-            [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+            python tools/prepare_release.py --tag "$GITHUB_REF_NAME"
             git merge-base --is-ancestor HEAD origin/develop
+          else
+            python tools/prepare_release.py
           fi
   qualify:
     needs: version
@@ -57,8 +57,8 @@ jobs:
           name: distributions
           path: dist
       - run: |
+          python tools/prepare_release.py --artifacts dist
           cd dist
-          sha256sum *.whl *.tar.gz > SHA256SUMS
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -91,10 +91,11 @@ jobs:
               gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/published"
               (cd "$RUNNER_TEMP/published" && sha256sum -c SHA256SUMS)
               cmp SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+              cmp RELEASE_NOTES.md "$RUNNER_TEMP/published/RELEASE_NOTES.md"
               exit
             fi
           else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes --notes-file ../CHANGELOG.rst
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes --notes-file RELEASE_NOTES.md
           fi
           gh release upload "$GITHUB_REF_NAME" ./* --clobber
           gh release edit "$GITHUB_REF_NAME" --draft=false

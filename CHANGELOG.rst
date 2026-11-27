@@ -3,7 +3,12 @@ Change Log
 GISCE 2.0.2.dev0 (unreleased)
 -----------------------------
 
-- Preserve the network MVA base during legacy import.
+- Load legacy GISCE JSON exports with missing version metadata and preserve
+  the MVA base. Exchange solved networks across Python 2 and Python 3.
+- Correct the backward/forward sweep for meshed phase-shifting transformers
+  and the optimal power flow derivatives and reactive piecewise-linear costs.
+- Preserve numerical data types, non-consecutive element indices and plotting
+  coordinates across the tested NumPy, pandas and Matplotlib versions.
 - Qualify AC and DC results on the legacy and modern scientific stacks.
 - Package the fork as gisce-pandapower with the pandapower import name.
 
