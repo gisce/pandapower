@@ -21,15 +21,12 @@ jobs:
           cache-dependency-path: constraints/py311.txt
       - run: |
           python -m pip install -c constraints/py311.txt '.[docs,plot]'
-          for lang in en ca es; do
-            sphinx-build -W --keep-going -b html -D language="$lang" doc "build/docs/$lang"
-            sphinx-build -W -b doctest -D doctest_test_doctest_blocks='' -D language="$lang" doc "build/examples/$lang"
-          done
+          sh tools/build_docs.sh
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: build/docs
   publish:
-    if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10

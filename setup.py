@@ -14,6 +14,7 @@ def split_versions(legacy, modern):
 excel = split_versions(["xlrd==1.2.0", "XlsxWriter==2.0.0"],
                        ["openpyxl>=3.1,<3.2", "XlsxWriter>=3.2,<4"])
 plot = split_versions(["matplotlib==2.2.5"], ["matplotlib>=3.7,<3.8"])
+interactive = plot + ["plotly==4.14.3"]
 tests = split_versions(["pytest==4.6.11", "coverage==5.5", "pytest-cov==2.12.1"],
                        ["pytest>=9.0.3,<10", "coverage>=7.6,<8", "pytest-cov==5.0.0"])
 
@@ -38,9 +39,10 @@ setup(
          "packaging==20.9", "singledispatch==3.7.0"],
         ["numpy>=1.26.4,<1.27", "scipy>=1.11.4,<1.12", "pandas==1.5.3",
          "networkx==2.8.8", "packaging>=24.2,<25"]),
-    extras_require={"acceleration": split_versions(["numba==0.47.0", "llvmlite==0.31.0"],
+    extras_require={"acceleration": split_versions(["numba==0.47.0", "llvmlite==0.31.0", "enum34==1.1.10"],
                                                   ["numba==0.59.1", "llvmlite==0.42.0"]),
-                    "excel": excel, "plot": plot, "test": tests + excel + plot,
+                    "excel": excel, "plot": plot, "interactive": interactive,
+                    "test": tests + excel + interactive + ["PYPOWER==5.1.15"],
                     "docs": ["sphinx==7.4.7; python_version >= '3.11'",
                              "numpydoc; python_version >= '3.11'",
                              "sphinx-rtd-theme; python_version >= '3.11'"]},
