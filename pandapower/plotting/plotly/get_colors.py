@@ -6,9 +6,7 @@
 
 import sys
 
-import matplotlib as mpl
 import matplotlib.pyplot as plt
-import matplotlib.cm as cm
 import matplotlib.colors as mplc
 
 import numpy as np
@@ -66,7 +64,7 @@ def _to_plotly_color(scl, transparence=None):
 
 
 def get_plotly_cmap(values, cmap_name='jet', cmin=None, cmax=None):
-    cmap = cm.get_cmap(cmap_name)
+    cmap = plt.get_cmap(cmap_name)
     if cmin is None:
         cmin = values.min()
     if cmax is None:

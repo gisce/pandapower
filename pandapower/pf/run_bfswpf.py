@@ -162,7 +162,7 @@ def _make_bibc_bcbv(bus, branch, graph):
         #       [M  N   ]
         A = DLF_loop[0:len(non_reference), 0:len(non_reference)]
         M = DLF_loop[len(non_reference):, 0:len(non_reference)]
-        N = DLF_loop[len(non_reference):, len(non_reference):].A
+        N = DLF_loop[len(non_reference):, len(non_reference):].toarray()
         # considering the fact that number of loops is relatively small, N matrix is expected to be small and dense
         # ...in that case dense version is more efficient, i.e. N is transformed to dense and
         # inverted using sp.linalg.inv(N)

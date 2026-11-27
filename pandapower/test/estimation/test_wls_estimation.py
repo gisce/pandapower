@@ -641,7 +641,8 @@ def test_network_with_trafo3w_with_disabled_branch():
     assert (np.nanmax(np.abs(net.res_bus.va_degree.values- net.res_bus_est.va_degree.values)) < 0.006)
 
 
-def create_net_with_bb_switch():  
+def create_net_with_bb_switch():
+    sample = np.random.RandomState(123456).normal
     net = pp.create_empty_network()
     bus1 = pp.create_bus(net, name="bus1", vn_kv=10.)
     bus2 = pp.create_bus(net, name="bus2", vn_kv=10.)
@@ -663,29 +664,29 @@ def create_net_with_bb_switch():
     pp.create_switch(net, bus1, element=bus4, et='b')
     pp.runpp(net, calculate_voltage_angles=True)
 
-    pp.create_measurement(net, "v", "bus", r2(net.res_bus.vm_pu.iloc[bus1], .002), .002, element=bus1)
-    pp.create_measurement(net, "v", "bus", r2(net.res_bus.vm_pu.iloc[bus3], .002), .002, element=bus3)
-    pp.create_measurement(net, "v", "bus", r2(net.res_bus.vm_pu.iloc[bus5], .002), .002, element=bus5)
+    pp.create_measurement(net, "v", "bus", sample(net.res_bus.vm_pu.iloc[bus1], .002), .002, element=bus1)
+    pp.create_measurement(net, "v", "bus", sample(net.res_bus.vm_pu.iloc[bus3], .002), .002, element=bus3)
+    pp.create_measurement(net, "v", "bus", sample(net.res_bus.vm_pu.iloc[bus5], .002), .002, element=bus5)
 
-    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[bus5], .002), .002, element=bus5)
-    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[bus5], .002), .002, element=bus5)
+    pp.create_measurement(net, "p", "bus", -sample(net.res_bus.p_mw.iloc[bus5], .002), .002, element=bus5)
+    pp.create_measurement(net, "q", "bus", -sample(net.res_bus.q_mvar.iloc[bus5], .002), .002, element=bus5)
 
     # If measurement on the bus with bb-switch activated, it will incluence the results of the merged bus
-    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[bus4], .002), .002, element=bus4)
-    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[bus4], .002), .002, element=bus4)
-    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[bus3], .001), .001, element=bus3)
-    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[bus3], .001), .001, element=bus3)
-    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[bus2], .001), .001, element=bus2)
-    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[bus2], .001), .001, element=bus2)
-    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[bus1], .001), .001, element=bus1)
-    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[bus1], .001), .001, element=bus1)
+    pp.create_measurement(net, "p", "bus", -sample(net.res_bus.p_mw.iloc[bus4], .002), .002, element=bus4)
+    pp.create_measurement(net, "q", "bus", -sample(net.res_bus.q_mvar.iloc[bus4], .002), .002, element=bus4)
+    pp.create_measurement(net, "p", "bus", -sample(net.res_bus.p_mw.iloc[bus3], .001), .001, element=bus3)
+    pp.create_measurement(net, "q", "bus", -sample(net.res_bus.q_mvar.iloc[bus3], .001), .001, element=bus3)
+    pp.create_measurement(net, "p", "bus", -sample(net.res_bus.p_mw.iloc[bus2], .001), .001, element=bus2)
+    pp.create_measurement(net, "q", "bus", -sample(net.res_bus.q_mvar.iloc[bus2], .001), .001, element=bus2)
+    pp.create_measurement(net, "p", "bus", -sample(net.res_bus.p_mw.iloc[bus1], .001), .001, element=bus1)
+    pp.create_measurement(net, "q", "bus", -sample(net.res_bus.q_mvar.iloc[bus1], .001), .001, element=bus1)
 
-    pp.create_measurement(net, "p", "line", r2(net.res_line.p_from_mw.iloc[0], .002), .002, 0, side='from')
-    pp.create_measurement(net, "q", "line", r2(net.res_line.q_from_mvar.iloc[0], .002), .002, 0, side='from')
+    pp.create_measurement(net, "p", "line", sample(net.res_line.p_from_mw.iloc[0], .002), .002, 0, side='from')
+    pp.create_measurement(net, "q", "line", sample(net.res_line.q_from_mvar.iloc[0], .002), .002, 0, side='from')
 
-    pp.create_measurement(net, "p", "trafo", r2(net.res_trafo.p_hv_mw.iloc[0], .001), .01,
+    pp.create_measurement(net, "p", "trafo", sample(net.res_trafo.p_hv_mw.iloc[0], .001), .01,
                           side="hv", element=0)  
-    pp.create_measurement(net, "q", "trafo", r2(net.res_trafo.q_hv_mvar.iloc[0], .001), .01,
+    pp.create_measurement(net, "q", "trafo", sample(net.res_trafo.q_hv_mvar.iloc[0], .001), .01,
                           side="hv", element=0) 
     return net
 
@@ -713,7 +714,7 @@ def test_net_with_bb_switch_fuse_one():
     assert np.allclose(net.res_bus.q_mvar.values[[0,3,4]],net.res_bus_est.q_mvar.values[[0,3,4]], 1e-1)
 
 
-@pytest.mark.xfail
+@pytest.mark.xfail(reason="Separate injections cannot be identified from a fused ideal bus")
 def test_net_with_bb_switch_fuse_one_identify_pq():
     net = create_net_with_bb_switch()
     estimate(net, tolerance=1e-5, fuse_buses_with_bb_switch=[1])
@@ -834,7 +835,6 @@ def test_zero_injection_aux_bus():
     # in case zero injection was set to none, the results should be different
     assert ~np.allclose(net.res_bus_est.vm_pu.values,net_aux.res_bus_est.vm_pu.values, 1e-2, equal_nan=True)
     
-@pytest.mark.xfail
 def test_net_unobserved_island():
     net = pp.create_empty_network()
     bus1 = pp.create_bus(net, name="bus1", vn_kv=10.)
@@ -852,31 +852,26 @@ def test_net_unobserved_island():
     pp.create_load(net, bus2, p_mw=.450, q_mvar=.100)
     pp.create_load(net, bus3, p_mw=.250, q_mvar=.100)
     
-    # Created bb switch
-    pp.runpp(net, calculate_voltage_angles=True)
-    
-    pp.create_measurement(net, "v", "bus", r2(net.res_bus.vm_pu.iloc[bus1], .002), .002, element=bus1)
-    pp.create_measurement(net, "v", "bus", r2(net.res_bus.vm_pu.iloc[bus4], .002), .002, element=bus4)
-    
-    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[bus4], .002), .002, element=bus4)
-    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[bus4], .002), .002, element=bus4)
-    
-    # IF pq of bus2 is not available makes bus3 an unobserved island
-#    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[bus2], .001), .001, element=bus2)
-#    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[bus2], .001), .001, element=bus2)
-    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[bus1], .001), .001, element=bus1)
-    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[bus1], .001), .001, element=bus1)
-    
-    pp.create_measurement(net, "p", "line", r2(net.res_line.p_from_mw.iloc[0], .002), .002, 0, side='from')
-    pp.create_measurement(net, "q", "line", r2(net.res_line.q_from_mvar.iloc[0], .002), .002, 0, side='from')
-    
-    pp.create_measurement(net, "p", "trafo", r2(net.res_trafo.p_hv_mw.iloc[0], .001), .01,
-                          side="hv", element=0)  
-    pp.create_measurement(net, "q", "trafo", r2(net.res_trafo.q_hv_mvar.iloc[0], .001), .01,
-                          side="hv", element=0) 
+    pp.runpp(net, calculate_voltage_angles=True, trafo_model="pi", numba=False)
+    for bus in (bus1, bus4):
+        pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu.at[bus], .002, element=bus)
+        pp.create_measurement(net, "p", "bus", -net.res_bus.p_mw.at[bus], .001, element=bus)
+        pp.create_measurement(net, "q", "bus", -net.res_bus.q_mvar.at[bus], .001, element=bus)
+    for quantity, unit in (("p", "mw"), ("q", "mvar")):
+        pp.create_measurement(net, quantity, "line", net.res_line.at[0, quantity + "_from_" + unit],
+                              .002, 0, side="from")
+        pp.create_measurement(net, quantity, "trafo", net.res_trafo.at[0, quantity + "_hv_" + unit],
+                              .01, 0, side="hv")
 
-    success = estimate(net, tolerance=1e-6, zero_injection=None)
-    assert success
+    # None of these measurements depends on the state of bus3.
+    assert not estimate(net, tolerance=1e-6, zero_injection=None)
+
+    # Measuring the injection at its neighbour observes the missing branch.
+    pp.create_measurement(net, "p", "bus", -net.res_bus.p_mw.at[bus2], .001, element=bus2)
+    pp.create_measurement(net, "q", "bus", -net.res_bus.q_mvar.at[bus2], .001, element=bus2)
+    assert estimate(net, tolerance=1e-6, zero_injection=None)
+    np.testing.assert_allclose(net.res_bus_est.vm_pu, net.res_bus.vm_pu, rtol=0, atol=1e-6)
+    np.testing.assert_allclose(net.res_bus_est.va_degree, net.res_bus.va_degree, rtol=0, atol=1e-4)
 
 
 def r(v=0.03):

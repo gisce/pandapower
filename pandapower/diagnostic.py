@@ -722,7 +722,7 @@ def disconnected_elements(net):
     for section in sections:
         section_dict = {}
 
-        if not section & set(net.ext_grid.bus) and any(net.bus.in_service.loc[section]):
+        if not section & set(net.ext_grid.bus) and any(net.bus.in_service.loc[sorted(section)]):
             section_buses = list(net.bus[net.bus.index.isin(section)
                                          & (net.bus.in_service == True)].index)
             section_switches = list(net.switch[net.switch.bus.isin(section_buses)].index)

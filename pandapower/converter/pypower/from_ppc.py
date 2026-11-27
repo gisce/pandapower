@@ -475,7 +475,7 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
     GENS = DataFrame(ppc_net['gen'][:, [0]].astype(int))
     GEN_uniq = GENS.drop_duplicates()
     already_used_gen = Series(zeros(GEN_uniq.shape[0]).astype(int),
-                              index=[int(v) for v in GEN_uniq.values])
+                              index=GEN_uniq.iloc[:, 0].values)
     change_q_compare = []
     for i, j in GENS.iterrows():
         current_bus_type, current_bus_idx, same_bus_gen_idx, first_same_bus_in_service_gen_idx, \
@@ -489,9 +489,9 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
         else:
             pp_res["gen"] = append(pp_res["gen"], array(net.res_sgen[
                 net.sgen.bus == current_bus_idx][['p_mw', 'q_mvar']])[
-                already_used_gen.at[int(j)]].reshape((1, 2)), 0)
-            already_used_gen.at[int(j)] += 1
-            change_q_compare += [int(j)]
+                already_used_gen.at[int(j.iloc[0])]].reshape((1, 2)), 0)
+            already_used_gen.at[int(j.iloc[0])] += 1
+            change_q_compare += [int(j.iloc[0])]
     pp_res["gen"] = pp_res["gen"][1:, :]  # delete initial zero row
 
     # --- pandapower branch result table
@@ -533,7 +533,7 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
                 [['p_from_mw', 'q_from_mvar', 'p_to_mw', 'q_to_mvar']])[
                 int(already_used_branches.number.loc[
                    (already_used_branches.from_bus == from_bus) &
-                   (already_used_branches.to_bus == to_bus)].values)].reshape(1, 4), 0)
+                   (already_used_branches.to_bus == to_bus)].values.item())].reshape(1, 4), 0)
             already_used_branches.number.loc[(already_used_branches.from_bus == from_bus) &
                                              (already_used_branches.to_bus == to_bus)] += 1
         # from trafo results
@@ -545,7 +545,7 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
                     [['p_hv_mw', 'q_hv_mvar', 'p_lv_mw', 'q_lv_mvar']])[
                     int(already_used_branches.number.loc[
                         (already_used_branches.hv_bus == from_bus) &
-                        (already_used_branches.lv_bus == to_bus)].values)].reshape(1, 4), 0)
+                        (already_used_branches.lv_bus == to_bus)].values.item())].reshape(1, 4), 0)
                 already_used_branches.number.loc[(already_used_branches.hv_bus == from_bus) &
                                                  (already_used_branches.lv_bus == to_bus)] += 1
             else:  # switch hv-lv-connection of pypower connection buses
@@ -555,7 +555,7 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
                     [['p_lv_mw', 'q_lv_mvar', 'p_hv_mw', 'q_hv_mvar']])[
                     int(already_used_branches.number.loc[
                         (already_used_branches.hv_bus == to_bus) &
-                        (already_used_branches.lv_bus == from_bus)].values)].reshape(1, 4), 0)
+                        (already_used_branches.lv_bus == from_bus)].values.item())].reshape(1, 4), 0)
                 already_used_branches.number.loc[
                     (already_used_branches.hv_bus == to_bus) &
                     (already_used_branches.lv_bus == from_bus)] += 1

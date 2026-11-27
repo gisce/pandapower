@@ -415,13 +415,13 @@ def create_bus(net, vn_kv, name=None, index=None, geodata=None, type="b",
 
     if not isnan(min_vm_pu):
         if "min_vm_pu" not in net.bus.columns:
-            net.bus.loc[:, "min_vm_pu"] = pd.Series()
+            net.bus.loc[:, "min_vm_pu"] = pd.Series(dtype=float)
 
         net.bus.loc[index, "min_vm_pu"] = float(min_vm_pu)
 
     if not isnan(max_vm_pu):
         if "max_vm_pu" not in net.bus.columns:
-            net.bus.loc[:, "max_vm_pu"] = pd.Series()
+            net.bus.loc[:, "max_vm_pu"] = pd.Series(dtype=float)
 
         net.bus.loc[index, "max_vm_pu"] = float(max_vm_pu)
 
@@ -495,13 +495,13 @@ def create_buses(net, nr_buses, vn_kv, index=None, name=None, type="b", geodata=
 
     if not isnan(min_vm_pu):
         if "min_vm_pu" not in net.bus.columns:
-            net.bus.loc[:, "min_vm_pu"] = pd.Series()
+            net.bus.loc[:, "min_vm_pu"] = pd.Series(dtype=float)
 
         net.bus.loc[index, "min_vm_pu"] = float(min_vm_pu)
 
     if not isnan(max_vm_pu):
         if "max_vm_pu" not in net.bus.columns:
-            net.bus.loc[:, "max_vm_pu"] = pd.Series()
+            net.bus.loc[:, "max_vm_pu"] = pd.Series(dtype=float)
 
         net.bus.loc[index, "max_vm_pu"] = float(max_vm_pu)
 
@@ -594,31 +594,31 @@ def create_load(net, bus, p_mw, q_mvar=0, const_z_percent=0, const_i_percent=0, 
 
     if not isnan(min_p_mw):
         if "min_p_mw" not in net.load.columns:
-            net.load.loc[:, "min_p_mw"] = pd.Series()
+            net.load.loc[:, "min_p_mw"] = pd.Series(dtype=float)
 
         net.load.loc[index, "min_p_mw"] = float(min_p_mw)
 
     if not isnan(max_p_mw):
         if "max_p_mw" not in net.load.columns:
-            net.load.loc[:, "max_p_mw"] = pd.Series()
+            net.load.loc[:, "max_p_mw"] = pd.Series(dtype=float)
 
         net.load.loc[index, "max_p_mw"] = float(max_p_mw)
 
     if not isnan(min_q_mvar):
         if "min_q_mvar" not in net.load.columns:
-            net.load.loc[:, "min_q_mvar"] = pd.Series()
+            net.load.loc[:, "min_q_mvar"] = pd.Series(dtype=float)
 
         net.load.loc[index, "min_q_mvar"] = float(min_q_mvar)
 
     if not isnan(max_q_mvar):
         if "max_q_mvar" not in net.load.columns:
-            net.load.loc[:, "max_q_mvar"] = pd.Series()
+            net.load.loc[:, "max_q_mvar"] = pd.Series(dtype=float)
 
         net.load.loc[index, "max_q_mvar"] = float(max_q_mvar)
 
     if not isnan(controllable):
         if "controllable" not in net.load.columns:
-            net.load.loc[:, "controllable"] = pd.Series()
+            net.load.loc[:, "controllable"] = pd.Series(dtype=float)
 
         net.load.loc[index, "controllable"] = bool(controllable)
     else:
@@ -751,31 +751,31 @@ def create_sgen(net, bus, p_mw, q_mvar=0, sn_mva=nan, name=None, index=None,
 
     if not isnan(min_p_mw):
         if "min_p_mw" not in net.sgen.columns:
-            net.sgen.loc[:, "min_p_mw"] = pd.Series()
+            net.sgen.loc[:, "min_p_mw"] = pd.Series(dtype=float)
 
         net.sgen.loc[index, "min_p_mw"] = float(min_p_mw)
 
     if not isnan(max_p_mw):
         if "max_p_mw" not in net.sgen.columns:
-            net.sgen.loc[:, "max_p_mw"] = pd.Series()
+            net.sgen.loc[:, "max_p_mw"] = pd.Series(dtype=float)
 
         net.sgen.loc[index, "max_p_mw"] = float(max_p_mw)
 
     if not isnan(min_q_mvar):
         if "min_q_mvar" not in net.sgen.columns:
-            net.sgen.loc[:, "min_q_mvar"] = pd.Series()
+            net.sgen.loc[:, "min_q_mvar"] = pd.Series(dtype=float)
 
         net.sgen.loc[index, "min_q_mvar"] = float(min_q_mvar)
 
     if not isnan(max_q_mvar):
         if "max_q_mvar" not in net.sgen.columns:
-            net.sgen.loc[:, "max_q_mvar"] = pd.Series()
+            net.sgen.loc[:, "max_q_mvar"] = pd.Series(dtype=float)
 
         net.sgen.loc[index, "max_q_mvar"] = float(max_q_mvar)
 
     if not isnan(controllable):
         if "controllable" not in net.sgen.columns:
-            net.sgen.loc[:, "controllable"] = pd.Series()
+            net.sgen.loc[:, "controllable"] = pd.Series(dtype=float)
 
         net.sgen.loc[index, "controllable"] = bool(controllable)
     else:
@@ -784,13 +784,13 @@ def create_sgen(net, bus, p_mw, q_mvar=0, sn_mva=nan, name=None, index=None,
 
     if not isnan(k):
         if "k" not in net.sgen.columns:
-            net.sgen.loc[:, "k"] = pd.Series()
+            net.sgen.loc[:, "k"] = pd.Series(dtype=float)
 
         net.sgen.loc[index, "k"] = float(k)
 
     if not isnan(rx):
         if "rx" not in net.sgen.columns:
-            net.sgen.loc[:, "rx"] = pd.Series()
+            net.sgen.loc[:, "rx"] = pd.Series(dtype=float)
 
         net.sgen.loc[index, "rx"] = float(rx)
 
@@ -919,31 +919,31 @@ def create_storage(net, bus, p_mw, max_e_mwh, q_mvar=0, sn_mva=nan, soc_percent=
     # check for OPF parameters and add columns to network table
     if not isnan(min_p_mw):
         if "min_p_mw" not in net.storage.columns:
-            net.storage.loc[:, "min_p_mw"] = pd.Series()
+            net.storage.loc[:, "min_p_mw"] = pd.Series(dtype=float)
 
         net.storage.loc[index, "min_p_mw"] = float(min_p_mw)
 
     if not isnan(max_p_mw):
         if "max_p_mw" not in net.storage.columns:
-            net.storage.loc[:, "max_p_mw"] = pd.Series()
+            net.storage.loc[:, "max_p_mw"] = pd.Series(dtype=float)
 
         net.storage.loc[index, "max_p_mw"] = float(max_p_mw)
 
     if not isnan(min_q_mvar):
         if "min_q_mvar" not in net.storage.columns:
-            net.storage.loc[:, "min_q_mvar"] = pd.Series()
+            net.storage.loc[:, "min_q_mvar"] = pd.Series(dtype=float)
 
         net.storage.loc[index, "min_q_mvar"] = float(min_q_mvar)
 
     if not isnan(max_q_mvar):
         if "max_q_mvar" not in net.storage.columns:
-            net.storage.loc[:, "max_q_mvar"] = pd.Series()
+            net.storage.loc[:, "max_q_mvar"] = pd.Series(dtype=float)
 
         net.storage.loc[index, "max_q_mvar"] = float(max_q_mvar)
 
     if not isnan(controllable):
         if "controllable" not in net.storage.columns:
-            net.storage.loc[:, "controllable"] = pd.Series()
+            net.storage.loc[:, "controllable"] = pd.Series(dtype=float)
 
         net.storage.loc[index, "controllable"] = bool(controllable)
     else:
@@ -1034,22 +1034,22 @@ def create_gen(net, bus, p_mw, vm_pu=1., sn_mva=nan, name=None, index=None, max_
 
     if not isnan(min_p_mw):
         if "min_p_mw" not in net.gen.columns:
-            net.gen.loc[:, "min_p_mw"] = pd.Series()
+            net.gen.loc[:, "min_p_mw"] = pd.Series(dtype=float)
         net.gen.loc[index, "min_p_mw"] = float(min_p_mw)
 
     if not isnan(max_p_mw):
         if "max_p_mw" not in net.gen.columns:
-            net.gen.loc[:, "max_p_mw"] = pd.Series()
+            net.gen.loc[:, "max_p_mw"] = pd.Series(dtype=float)
         net.gen.loc[index, "max_p_mw"] = float(max_p_mw)
 
     if not isnan(min_q_mvar):
         if "min_q_mvar" not in net.gen.columns:
-            net.gen.loc[:, "min_q_mvar"] = pd.Series()
+            net.gen.loc[:, "min_q_mvar"] = pd.Series(dtype=float)
         net.gen.loc[index, "min_q_mvar"] = float(min_q_mvar)
 
     if not isnan(max_q_mvar):
         if "max_q_mvar" not in net.gen.columns:
-            net.gen.loc[:, "max_q_mvar"] = pd.Series()
+            net.gen.loc[:, "max_q_mvar"] = pd.Series(dtype=float)
         net.gen.loc[index, "max_q_mvar"] = float(max_q_mvar)
 
     if not isnan(controllable):
@@ -1061,24 +1061,24 @@ def create_gen(net, bus, p_mw, vm_pu=1., sn_mva=nan, name=None, index=None, max_
 
     if not isnan(vn_kv):
         if "vn_kv" not in net.gen.columns:
-            net.gen.loc[:, "vn_kv"] = pd.Series()
+            net.gen.loc[:, "vn_kv"] = pd.Series(dtype=float)
         net.gen.loc[index, "vn_kv"] = float(vn_kv)
 
     if not isnan(xdss_pu):
         if "xdss_pu" not in net.gen.columns:
-            net.gen.loc[:, "xdss_pu"] = pd.Series()
+            net.gen.loc[:, "xdss_pu"] = pd.Series(dtype=float)
         if "rdss_pu" not in net.gen.columns:
-            net.gen.loc[:, "rdss_pu"] = pd.Series()
+            net.gen.loc[:, "rdss_pu"] = pd.Series(dtype=float)
         net.gen.loc[index, "xdss_pu"] = float(xdss_pu)
 
     if not isnan(rdss_pu):
         if "rdss_pu" not in net.gen.columns:
-            net.gen.loc[:, "rdss_pu"] = pd.Series()
+            net.gen.loc[:, "rdss_pu"] = pd.Series(dtype=float)
         net.gen.loc[index, "rdss_pu"] = float(rdss_pu)
 
     if not isnan(cos_phi):
         if "cos_phi" not in net.gen.columns:
-            net.gen.loc[:, "cos_phi"] = pd.Series()
+            net.gen.loc[:, "cos_phi"] = pd.Series(dtype=float)
         net.gen.loc[index, "cos_phi"] = float(cos_phi)
 
     return index
@@ -1150,49 +1150,49 @@ def create_ext_grid(net, bus, vm_pu=1.0, va_degree=0., name=None, in_service=Tru
 
     if not isnan(s_sc_max_mva):
         if "s_sc_max_mva" not in net.ext_grid.columns:
-            net.ext_grid.loc[:, "s_sc_max_mva"] = pd.Series()
+            net.ext_grid.loc[:, "s_sc_max_mva"] = pd.Series(dtype=float)
 
         net.ext_grid.at[index, "s_sc_max_mva"] = float(s_sc_max_mva)
 
     if not isnan(s_sc_min_mva):
         if "s_sc_min_mva" not in net.ext_grid.columns:
-            net.ext_grid.loc[:, "s_sc_min_mva"] = pd.Series()
+            net.ext_grid.loc[:, "s_sc_min_mva"] = pd.Series(dtype=float)
 
         net.ext_grid.at[index, "s_sc_min_mva"] = float(s_sc_min_mva)
 
     if not isnan(rx_min):
         if "rx_min" not in net.ext_grid.columns:
-            net.ext_grid.loc[:, "rx_min"] = pd.Series()
+            net.ext_grid.loc[:, "rx_min"] = pd.Series(dtype=float)
 
         net.ext_grid.at[index, "rx_min"] = float(rx_min)
 
     if not isnan(rx_max):
         if "rx_max" not in net.ext_grid.columns:
-            net.ext_grid.loc[:, "rx_max"] = pd.Series()
+            net.ext_grid.loc[:, "rx_max"] = pd.Series(dtype=float)
 
         net.ext_grid.at[index, "rx_max"] = float(rx_max)
 
     if not isnan(min_p_mw):
         if "min_p_mw" not in net.ext_grid.columns:
-            net.ext_grid.loc[:, "min_p_mw"] = pd.Series()
+            net.ext_grid.loc[:, "min_p_mw"] = pd.Series(dtype=float)
 
         net.ext_grid.loc[index, "min_p_mw"] = float(min_p_mw)
 
     if not isnan(max_p_mw):
         if "max_p_mw" not in net.ext_grid.columns:
-            net.ext_grid.loc[:, "max_p_mw"] = pd.Series()
+            net.ext_grid.loc[:, "max_p_mw"] = pd.Series(dtype=float)
 
         net.ext_grid.loc[index, "max_p_mw"] = float(max_p_mw)
 
     if not isnan(min_q_mvar):
         if "min_q_mvar" not in net.ext_grid.columns:
-            net.ext_grid.loc[:, "min_q_mvar"] = pd.Series()
+            net.ext_grid.loc[:, "min_q_mvar"] = pd.Series(dtype=float)
 
         net.ext_grid.loc[index, "min_q_mvar"] = float(min_q_mvar)
 
     if not isnan(max_q_mvar):
         if "max_q_mvar" not in net.ext_grid.columns:
-            net.ext_grid.loc[:, "max_q_mvar"] = pd.Series()
+            net.ext_grid.loc[:, "max_q_mvar"] = pd.Series(dtype=float)
 
         net.ext_grid.loc[index, "max_q_mvar"] = float(max_q_mvar)
 
@@ -1295,18 +1295,18 @@ def create_line(net, from_bus, to_bus, length_km, std_type, name=None, index=Non
 
     if not isnan(max_loading_percent):
         if "max_loading_percent" not in net.line.columns:
-            net.line.loc[:, "max_loading_percent"] = pd.Series()
+            net.line.loc[:, "max_loading_percent"] = pd.Series(dtype=float)
 
         net.line.loc[index, "max_loading_percent"] = float(max_loading_percent)
 
     if alpha is not None:
         if "alpha" not in net.line.columns:
-            net.line.loc[:, "alpha"] = pd.Series()
+            net.line.loc[:, "alpha"] = pd.Series(dtype=float)
         net.line.loc[index, "alpha"] = alpha
 
     if temperature_degree_celsius is not None:
         if "temperature_degree_celsius" not in net.line.columns:
-            net.line.loc[:, "temperature_degree_celsius"] = pd.Series()
+            net.line.loc[:, "temperature_degree_celsius"] = pd.Series(dtype=float)
         net.line.loc[index, "temperature_degree_celsius"] = temperature_degree_celsius
 
     return index
@@ -1405,18 +1405,18 @@ def create_line_from_parameters(net, from_bus, to_bus, length_km, r_ohm_per_km, 
 
     if not isnan(max_loading_percent):
         if "max_loading_percent" not in net.line.columns:
-            net.line.loc[:, "max_loading_percent"] = pd.Series()
+            net.line.loc[:, "max_loading_percent"] = pd.Series(dtype=float)
 
         net.line.loc[index, "max_loading_percent"] = float(max_loading_percent)
 
     if alpha is not None:
         if "alpha" not in net.line.columns:
-            net.line.loc[:, "alpha"] = pd.Series()
+            net.line.loc[:, "alpha"] = pd.Series(dtype=float)
         net.line.loc[index, "alpha"] = alpha
 
     if temperature_degree_celsius is not None:
         if "temperature_degree_celsius" not in net.line.columns:
-            net.line.loc[:, "temperature_degree_celsius"] = pd.Series()
+            net.line.loc[:, "temperature_degree_celsius"] = pd.Series(dtype=float)
         net.line.loc[index, "temperature_degree_celsius"] = temperature_degree_celsius
 
     return index
@@ -1515,7 +1515,7 @@ def create_transformer(net, hv_bus, lv_bus, std_type, name=None, tap_pos=nan, in
 
     if not isnan(max_loading_percent):
         if "max_loading_percent" not in net.trafo.columns:
-            net.trafo.loc[:, "max_loading_percent"] = pd.Series()
+            net.trafo.loc[:, "max_loading_percent"] = pd.Series(dtype=float)
 
         net.trafo.loc[index, "max_loading_percent"] = float(max_loading_percent)
 
@@ -1651,7 +1651,7 @@ def create_transformer_from_parameters(net, hv_bus, lv_bus, sn_mva, vn_hv_kv, vn
 
     if not isnan(max_loading_percent):
         if "max_loading_percent" not in net.trafo.columns:
-            net.trafo.loc[:, "max_loading_percent"] = pd.Series()
+            net.trafo.loc[:, "max_loading_percent"] = pd.Series(dtype=float)
 
         net.trafo.loc[index, "max_loading_percent"] = float(max_loading_percent)
 
@@ -1756,7 +1756,7 @@ def create_transformer3w(net, hv_bus, mv_bus, lv_bus, std_type, name=None, tap_p
 
     if not isnan(max_loading_percent):
         if "max_loading_percent" not in net.trafo3w.columns:
-            net.trafo3w.loc[:, "max_loading_percent"] = pd.Series()
+            net.trafo3w.loc[:, "max_loading_percent"] = pd.Series(dtype=float)
 
         net.trafo3w.loc[index, "max_loading_percent"] = float(max_loading_percent)
 
@@ -1895,7 +1895,7 @@ def create_transformer3w_from_parameters(net, hv_bus, mv_bus, lv_bus, vn_hv_kv, 
 
     if not isnan(max_loading_percent):
         if "max_loading_percent" not in net.trafo3w.columns:
-            net.trafo3w.loc[:, "max_loading_percent"] = pd.Series()
+            net.trafo3w.loc[:, "max_loading_percent"] = pd.Series(dtype=float)
 
         net.trafo3w.loc[index, "max_loading_percent"] = float(max_loading_percent)
 

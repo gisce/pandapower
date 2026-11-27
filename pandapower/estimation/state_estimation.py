@@ -415,7 +415,7 @@ class StateEstimation(object):
         self.estimate(v_in_out, delta_in_out, calculate_voltage_angles)
 
         # Performance index J(hx)
-        J = np.dot(self.estimator.r.T, np.dot(self.estimator.R_inv, self.estimator.r))
+        J = np.dot(self.estimator.r.T, np.dot(self.estimator.R_inv, self.estimator.r)).item()
 
         # Number of measurements
         m = len(self.net.measurement)
@@ -519,14 +519,14 @@ class StateEstimation(object):
                 # Compute normalized residuals (r^N_i = |r_i|/sqrt{Omega_ii}):
                 rN = np.dot(OmegaInv, np.absolute(self.estimator.r))
 
-                if max(rN) <= rn_max_threshold:
+                if rN.max() <= rn_max_threshold:
                     self.logger.debug("Largest normalized residual test passed. "
                                       "No bad data detected.")
                     return True
                 else:
                     self.logger.debug(
                         "Largest normalized residual test failed (%.1f > %.1f)."
-                        % (max(rN), rn_max_threshold))
+                        % (rN.max(), rn_max_threshold))
 
                     # Identify bad data: Determine index corresponding to max(rN):
                     idx_rN = np.argsort(rN, axis=0)[-1]
@@ -540,7 +540,7 @@ class StateEstimation(object):
                     self.net.measurement.drop(meas_idx, inplace=True)
                     self.logger.debug("Bad data removed from the set of measurements.")
 
-            except np.linalg.linalg.LinAlgError:
+            except np.linalg.LinAlgError:
                 self.logger.error("A problem appeared while using the linear algebra methods."
                                   "Check and change the measurement set.")
                 return False

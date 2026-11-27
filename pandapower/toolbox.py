@@ -1316,15 +1316,15 @@ def get_connected_buses(net, buses, consider=("l", "s", "t", "t3"), respect_swit
                                        (net.trafo.lv_bus.isin(buses)) & ~net.trafo.index.isin(
                                            opened_trafos) &
                                        (in_service_constr)])
-        cb |= set(net.trafo.loc[connected_lvb_trafos].hv_bus.values)
-        cb |= set(net.trafo.loc[connected_hvb_trafos].lv_bus.values)
+        cb |= set(net.trafo.loc[sorted(connected_lvb_trafos)].hv_bus.values)
+        cb |= set(net.trafo.loc[sorted(connected_hvb_trafos)].lv_bus.values)
 
     # Gives the lv mv and hv buses of a 3 winding transformer
     if "t3" in consider:
         ct3 = get_connected_elements(net, "trafo3w", buses, respect_switches, respect_in_service)
-        cb |= set(net.trafo3w.loc[ct3].hv_bus.values)
-        cb |= set(net.trafo3w.loc[ct3].mv_bus.values)
-        cb |= set(net.trafo3w.loc[ct3].lv_bus.values)
+        cb |= set(net.trafo3w.loc[sorted(ct3)].hv_bus.values)
+        cb |= set(net.trafo3w.loc[sorted(ct3)].mv_bus.values)
+        cb |= set(net.trafo3w.loc[sorted(ct3)].lv_bus.values)
 
     if respect_in_service:
         cb -= set(net.bus[~net.bus.in_service].index)
