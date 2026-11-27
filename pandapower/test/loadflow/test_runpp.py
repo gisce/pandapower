@@ -547,6 +547,26 @@ def test_bsfw_algorithm_with_branch_loops():
     assert np.allclose(va_nr, va_alg)
 
 
+@pytest.mark.parametrize("base_mva", [1., 10.])
+def test_bfsw_circulating_current(base_mva):
+    # Equal leakage impedances put the unloaded LV bus halfway between the
+    # two ideal secondary phasors. The unequal angles drive circulating power.
+    net = pp.create_empty_network(sn_mva=base_mva)
+    hv = pp.create_bus(net, vn_kv=110)
+    lv = pp.create_bus(net, vn_kv=20)
+    pp.create_ext_grid(net, hv)
+    for shift in (0., 10.):
+        pp.create_transformer_from_parameters(net, hv, lv, 10., 110., 20.,
+                                              0.5, 10., 0., 0., shift_degree=shift)
+    pp.runpp(net, algorithm="bfsw", calculate_voltage_angles=True, numba=False)
+    expected = (1 + np.exp(-1j * np.deg2rad(10.))) / 2
+    assert np.isclose(net.res_bus.vm_pu.at[lv], abs(expected), rtol=0, atol=1e-9)
+    assert np.isclose(net.res_bus.va_degree.at[lv], np.angle(expected, deg=True), atol=1e-8)
+    assert net.res_trafo.i_lv_ka.min() > 0
+    assert np.isclose(net.res_trafo.p_lv_mw.sum(), 0, atol=1e-8)
+    assert np.isclose(net.res_ext_grid.p_mw.sum(), net.res_trafo.pl_mw.sum(), atol=1e-8)
+
+
 @pytest.mark.slow
 def test_pypower_algorithms_iter():
     alg_to_test = ['fdbx', 'fdxb', 'gs']

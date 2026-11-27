@@ -43,3 +43,43 @@ exercise both full suites, and measure branch-inclusive coverage including
 plotting. Packaging, clean installations, benchmarks with JIT, CI, release
 validation, documentation in en/ca/es and additional interpreters remain
 open until their results are recorded below.
+
+## Implementation checkpoints
+
+Both interpreters passed the five new GISCE and AC/DC regressions. Loading a
+network used to reset an explicit sn_mva to 1. The converter now preserves
+the MVA base, handles absent version metadata, and renames legacy units using
+a snapshot of dictionary items. Stored schema and GISCE distribution versions
+are independent. Local sdist and py2.py3 wheel builds passed Twine checks.
+The Python 3 suite exposed failures in switched-bus estimation cleanup and
+single-phase fault currents. Five focused estimator and short-circuit tests
+passed after correcting index alignment and complex-array access.
+
+The original Python 2 full suite had 364 passes, six failures, seven skips,
+six expected failures and one unexpected pass. The latter exercised the
+NetworkX fallback despite its graph-tool test name. The updated matrix also
+exercises Python 3.10.9. Initial full runs passed 375 tests per interpreter.
+Both mandatory interpreters separately passed 12 PYPOWER/Numba and regression
+checks. The original run measured 10,234/11,693 statements and 3,145/4,140
+branches with plotting omitted. Modern reports include plotting.
+
+The independent IEC 60909 example and legacy version fixtures now run on
+both stacks. Additional fixes cover sparse matrices in Python 3-to-2 pickle
+exchange, reactive PWL cost indexing, polynomial cost and Hessian evaluation
+for generator row zero, voltage-angle detection at line endpoints and BFSW
+reference-bus indexing across islands. Numerical acceptance tolerances are
+unchanged. The reactive PWL test uses a tighter interior-point stopping
+criterion to resolve the cost minimum at its kink.
+
+The 395-test verification run exposed one discrepancy in all three environments.
+Closing the switches of example_simple and adding a line around a phase-shifting
+transformer produced 1.025282 pu with BFSW where Newton-Raphson gave 0.856676 pu.
+BFSW had removed the shift during iteration and rotated a downstream subtree
+after convergence. That ignores the circulating current in a closed loop. The
+solver now factors the reduced complex admittance for shifted networks and
+uses the resulting open-circuit voltage and current-to-voltage map during the
+sweep. For networks without phase shift it retains the original DLF matrix.
+PV correction uses the network MVA base. Reactive limits are applied after PV
+convergence to avoid classifying a generator by a transient iterate. Seven
+focused tests passed on all three interpreters, including a closed-form
+parallel-transformer check on 1 MVA and 10 MVA bases.
