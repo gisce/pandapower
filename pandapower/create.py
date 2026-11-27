@@ -6,7 +6,6 @@
 
 import pandas as pd
 from numpy import nan, isnan, arange, dtype, zeros
-from packaging import version
 
 from pandapower.auxiliary import pandapowerNet, get_free_id, _preserve_dtypes
 from pandapower.results import reset_results
@@ -476,9 +475,8 @@ def create_buses(net, nr_buses, vn_kv, index=None, name=None, type="b", geodata=
         bid = get_free_id(net["bus"])
         index = arange(bid, bid + nr_buses, 1)
 
-    # TODO: not needed when concating anyways?
-    # store dtypes
-    # dtypes = net.bus.dtypes
+    if len(index) != nr_buses or not pd.Index(index).is_unique:
+        raise ValueError("Each bus must have a unique index")
 
     dd = pd.DataFrame(index=index, columns=net.bus.columns)
     dd["vn_kv"] = vn_kv
@@ -486,19 +484,14 @@ def create_buses(net, nr_buses, vn_kv, index=None, name=None, type="b", geodata=
     dd["zone"] = zone
     dd["in_service"] = in_service
     dd["name"] = name
-    net["bus"] = net["bus"].append(dd)[net["bus"].columns.tolist()]
-    # and preserve dtypes
-    # _preserve_dtypes(net.bus, dtypes)
-
-    if geodata is not None:
-        # works with a 2-tuple or a matching array
-        net.bus_geodata = net.bus_geodata.append(pd.DataFrame(index=index,
-                                                              columns=net.bus_geodata.columns))
-        net.bus_geodata.loc[index, ["x", "y"]] = geodata
-    if coords is not None:
-        net.bus_geodata = net.bus_geodata.append(pd.DataFrame(index=index,
-                                                              columns=net.bus_geodata.columns))
-        net["bus_geodata"].loc[index, "coords"] = coords
+    if geodata is not None or coords is not None:
+        points = pd.DataFrame(index=index, columns=net.bus_geodata.columns)
+        if geodata is not None:
+            points.loc[:, ["x", "y"]] = geodata
+        if coords is not None:
+            points["coords"] = pd.Series(coords, index=index, dtype=object)
+        net.bus_geodata = pd.concat([net.bus_geodata, points], sort=False)
+    net.bus = pd.concat([net.bus, dd], sort=False)
 
     if not isnan(min_vm_pu):
         if "min_vm_pu" not in net.bus.columns:
@@ -1759,10 +1752,7 @@ def create_transformer3w(net, hv_bus, mv_bus, lv_bus, std_type, name=None, tap_p
             net.trafo3w.tap_pos = net.trafo3w.tap_pos.astype(float)
 
     dd = pd.DataFrame(v, index=[index])
-    if version.parse(pd.__version__) < version.parse("0.21"):
-        net["trafo3w"] = net["trafo3w"].append(dd).reindex_axis(net["trafo3w"].columns, axis=1)
-    else:
-        net["trafo3w"] = net["trafo3w"].append(dd).reindex(net["trafo3w"].columns, axis=1)
+    net.trafo3w = pd.concat([net.trafo3w, dd.reindex(columns=net.trafo3w.columns)], sort=False)
 
     if not isnan(max_loading_percent):
         if "max_loading_percent" not in net.trafo3w.columns:

@@ -908,6 +908,8 @@ def set_element_status(net, buses, in_service):
     """
     Sets buses and all elements connected to them in or out of service.
     """
+    if isinstance(buses, (set, frozenset)):
+        buses = sorted(buses)
     net.bus.loc[buses, "in_service"] = in_service
 
     for element in net.keys():
@@ -915,7 +917,7 @@ def set_element_status(net, buses, in_service):
                 and "in_service" in net[element].columns:
             try:
                 idx = get_connected_elements(net, element, buses)
-                net[element].loc[idx, 'in_service'] = in_service
+                net[element].loc[list(idx), 'in_service'] = in_service
             except:
                 pass
 
@@ -927,7 +929,7 @@ def set_isolated_areas_out_of_service(net, respect_switches=True):
     closed_switches = set()
     unsupplied = unsupplied_buses(net, respect_switches=respect_switches)
     logger.info("set %d of %d unsupplied buses out of service" % (
-        len(net.bus.loc[unsupplied].query('~in_service')), len(unsupplied)))
+        len(net.bus.loc[sorted(unsupplied)].query('~in_service')), len(unsupplied)))
     set_element_status(net, unsupplied, False)
 
     # TODO: remove this loop after unsupplied_buses are fixed
@@ -975,6 +977,7 @@ def select_subnet(net, buses, include_switch_buses=False, include_results=False,
 
     p2 = create_empty_network()
 
+    buses = sorted(buses)
     p2.bus = net.bus.loc[buses]
     for elm in pp_elements(bus=False, bus_elements=True, branch_elements=False,
                            other_elements=False, res_elements=False):
@@ -1660,7 +1663,7 @@ def replace_zero_branches_with_switches(net, elements=('line', 'impedance'),
             net[elm].loc[b, 'in_service'] = False
             affected_elements.add(b)
 
-        replaced[elm] = net[elm].loc[affected_elements]
+        replaced[elm] = net[elm].loc[sorted(affected_elements)]
 
         if drop_affected:
             net[elm] = net[elm][~net[elm].index.isin(affected_elements)]
