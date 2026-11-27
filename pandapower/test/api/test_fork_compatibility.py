@@ -75,3 +75,44 @@ def test_gisce_legacy_units_and_signs(revision):
     pp.runpp(grid, numba=False, calculate_voltage_angles=True)
     np.testing.assert_allclose(grid.res_ext_grid.p_mw.iloc[0], 120.79201173400765,
                                rtol=1e-7, atol=1e-8)
+
+
+def test_inline_generator_costs_keep_element_and_units():
+    grid = pp.create_empty_network()
+    bus = pp.create_bus(grid, 10)
+    pp.create_ext_grid(grid, bus, index=7)
+    pp.create_gen(grid, bus, p_mw=0.1, index=9)
+    pp.create_sgen(grid, bus, p_mw=0.2, index=13)
+    for et, active, reactive in (("ext_grid", 0.12, np.nan), ("gen", np.nan, 0.03),
+                                 ("sgen", 0.2, -0.04)):
+        grid[et]["cost_per_kw"] = active
+        grid[et]["cost_per_kvar"] = reactive
+    pp.convert_format(grid)
+    pp.convert_format(grid)
+    costs = grid.poly_cost.set_index("et")
+    assert len(costs) == 3
+    for et, element, active, reactive in (("ext_grid", 7, 120, 0), ("gen", 9, 0, 30),
+                                          ("sgen", 13, 200, -40)):
+        assert costs.at[et, "element"] == element
+        assert costs.at[et, "cp1_eur_per_mw"] == active
+        assert costs.at[et, "cq1_eur_per_mvar"] == reactive
+
+
+def test_legacy_polynomial_objective_at_fixed_dispatch():
+    import pandas as pd
+    grid = pp.create_empty_network()
+    bus = pp.create_bus(grid, 10)
+    pp.create_ext_grid(grid, bus, index=4)
+    pp.create_load(grid, bus, p_mw=0.04, q_mvar=0.012)
+    grid.version = "1.6.1"
+    # v1.6.1 evaluates -poly(P_kW) for external-grid P and +poly(Q_kvar)
+    # for Q. A mixed pair must produce one row in the new cost table.
+    grid.polynomial_cost = pd.DataFrame([
+        ("ext_grid", 4, "p", [[-0.001, -0.05, -3.]]),
+        ("ext_grid", 4, "q", [[0.007, 0.02, 4.]])],
+        columns=["element_type", "element", "type", "c"])
+    pp.convert_format(grid)
+    assert len(grid.poly_cost) == 1
+    pp.runopp(grid)
+    expected = 0.001*40**2 + 0.05*40 + 3. + 0.007*12**2 + 0.02*12 + 4.
+    np.testing.assert_allclose(grid.res_cost, expected, rtol=0, atol=1e-7)
