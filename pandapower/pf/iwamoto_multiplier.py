@@ -1,5 +1,4 @@
-from numpy import roots, conj, r_
-from numpy.core.umath import exp
+from numpy import roots, conj, exp, r_
 
 
 def _iwamoto_step(Ybus, J, F, dx, pq, npv, npq, dVa, dVm, Vm, Va, pv, j1, j2, j3, j4, j5, j6):
@@ -31,12 +30,16 @@ def _get_iwamoto_multiplier(Ybus, J, F, dV, dx, pq, pv):
     g2 = 3.0 * c1.dot(c2)
     g3 = 2.0 * c2.dot(c2)
 
-    np_roots = roots([g3, g2, g1, g0])[2].real
-    print("iwamoto muliplier:", np_roots)
-    #print(g0,g1,g2,g3,np_roots)
-    #print(g0+ g1*a + g2*a**2 + g3*a**3)
+    stationary = roots([g3, g2, g1, g0])
+    candidates = [x.real for x in stationary if x.imag == 0 and x.real > 0]
+    # A network with only PV and reference buses has c2 == 0, so the
+    # stationarity polynomial is linear. Root ordering also varies with the
+    # coefficients. Compare the squared mismatch at all positive roots.
+    def squared_mismatch(step):
+        residual = c0 + step * (c1 + step * c2)
+        return residual.dot(residual)
 
-    return np_roots
+    return min(candidates, key=squared_mismatch) if candidates else 1.
 
 
 def _evaluate_Yx(Ybus, V, pv, pq):

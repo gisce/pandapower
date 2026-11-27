@@ -1317,5 +1317,26 @@ def test_single_slack_supplies_impedance_at_its_voltage_setpoint():
     np.testing.assert_allclose(grid.res_bus.va_degree.at[bus], 12., atol=1e-12)
 
 
+def test_iwamoto_phase_only_matches_lossless_power_transfer():
+    grid = pp.create_empty_network()
+    a, b = pp.create_buses(grid, 2, vn_kv=20)
+    pp.create_ext_grid(grid, a, vm_pu=1.02)
+    pp.create_line_from_parameters(grid, a, b, 3., 0., 0.6, 0., 1.)
+    pp.create_gen(grid, b, p_mw=2., vm_pu=1.01)
+    pp.runpp(grid, algorithm="iwamoto_nr", calculate_voltage_angles=True, tolerance_mva=1e-10)
+    vs, vr, x = 20.*1.02, 20.*1.01, 3.*0.6
+    angle = np.arcsin(2.*x/(vs*vr))
+    np.testing.assert_allclose(grid.res_bus.va_degree.at[b], np.rad2deg(angle), atol=1e-9)
+    np.testing.assert_allclose(grid.res_gen.q_mvar.at[0], (vr**2-vs*vr*np.cos(angle))/x, atol=1e-9)
+
+
+def test_iwamoto_meshed_pv_pq_matches_reference():
+    grid = pp.networks.case14()
+    pp.runpp(grid, algorithm="iwamoto_nr", calculate_voltage_angles=True)
+    np.testing.assert_allclose(grid.res_ext_grid.p_mw.sum(), 232.3932723516124,
+                               atol=1e-8, rtol=1e-10)
+    np.testing.assert_allclose(grid.res_bus.vm_pu.min(), 1.01, rtol=0, atol=1e-9)
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-xs"])
