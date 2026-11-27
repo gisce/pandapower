@@ -23,6 +23,7 @@ jobs:
           yamllint -d '{extends: relaxed, rules: {line-length: disable}}' .github
           detect-secrets scan --exclude-lines '^\s*"image/png": "iVBORw0KGgo[A-Za-z0-9+/=]+(?:\\n)?"[,]?\s*$' > "$RUNNER_TEMP/secrets.json"
           jq -e '.results | length == 0' "$RUNNER_TEMP/secrets.json"
+          python tools/test_prepare_release.py
           python tools/build_distributions.py
           twine check --strict dist/*
   audit:

@@ -74,12 +74,14 @@ jobs:
             -e PIP_CACHE_DIR=/cache -v "$HOME/.cache/pip27:/cache" -v "$PWD:/src" -w /src \
             python:2.7.18-buster@sha256:d8fac68ebdc45b8d66d53f1ed6c1532da81109a8f5532a6ca0c951ed31107d70 sh -ec 'python -m virtualenv --no-download /tmp/ci && /tmp/ci/bin/python -m pip install pip==20.3.4 virtualenv==20.15.1 && PATH=/tmp/ci/bin:$PATH sh tools/test-distribution.sh'
       - if: always()
+        run: |
+          mkdir -p reports
+          python3 tools/report_tests.py reports | tee reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: reports-${{ matrix.python }}
           path: reports
-      - if: always()
-        run: echo "Python ${{ matrix.python }} — ${{ job.status }}. See JUnit and branch coverage in the reports artifact." >> "$GITHUB_STEP_SUMMARY"
   combined:
     needs: test
     runs-on: ubuntu-24.04
