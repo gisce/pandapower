@@ -41,6 +41,7 @@ def runpm(net, julia_file, pp_to_pm_callback=None, calculate_voltage_angles=True
     net.sgen.controllable if a static generator is controllable. If False,
     the active and reactive power are assigned as in a normal power flow. If True, the following
     flexibilities apply:
+
         - net.sgen.min_p_mw / net.sgen.max_p_mw
         - net.sgen.min_q_mvar / net.sgen.max_q_mvar
         - net.load.min_p_mw / net.load.max_p_mw
@@ -94,6 +95,7 @@ def runpm_dc_opf(net, pp_to_pm_callback=None, calculate_voltage_angles=True,
     net.sgen.controllable if a static generator is controllable. If False,
     the active and reactive power are assigned as in a normal power flow. If True, the following
     flexibilities apply:
+
         - net.sgen.min_p_mw / net.sgen.max_p_mw
         - net.sgen.min_q_mvar / net.sgen.max_q_mvar
         - net.load.min_p_mw / net.load.max_p_mw
@@ -149,6 +151,7 @@ def runpm_ac_opf(net, pp_to_pm_callback=None, calculate_voltage_angles=True,
     net.sgen.controllable if a static generator is controllable. If False,
     the active and reactive power are assigned as in a normal power flow. If True, the following
     flexibilities apply:
+
         - net.sgen.min_p_mw / net.sgen.max_p_mw
         - net.sgen.min_q_mvar / net.sgen.max_q_mvar
         - net.load.min_p_mw / net.load.max_p_mw

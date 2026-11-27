@@ -31,7 +31,7 @@ DC OPF
 ---------
 
 The dc optimal power flow is a linearized optimization of the grid state. It offers two cost function options, that are fitting special use cases. 
-To understand the usage, the OPF tutorial is recommended (see :ref:`tutorial`).
+To understand the usage, the OPF tutorial is recommended (`worked example <https://github.com/gisce/pandapower/blob/develop/tutorials/opf_basic.ipynb>`__).
     
 .. autofunction:: pandapower.rundcopp
 

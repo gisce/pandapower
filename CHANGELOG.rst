@@ -1,5 +1,15 @@
 Change Log
 =============
+GISCE 2.0.2.dev0 (unreleased)
+-----------------------------
+
+- Preserve the network MVA base during legacy import.
+- Qualify AC and DC results on the legacy and modern scientific stacks.
+- Package the fork as gisce-pandapower with the pandapower import name.
+
+Upstream development after 2.0.1
+--------------------------------
+
 - [ADDED] pytest slow marker for tests and functions to run all, slow or fast tests
 - [ADDED] Graph-Tool interface
 

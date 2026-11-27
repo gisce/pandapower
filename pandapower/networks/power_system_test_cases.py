@@ -62,7 +62,7 @@ def case4gs():
     """
     This is the 4 bus example from J. J. Grainger and W. D. Stevenson, Power system analysis. \
     McGraw-Hill, 1994. pp. 337-338. Its data origin is \
-    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`_.
+    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`__.
 
     OUTPUT:
          **net** - Returns the required ieee network case4gs
@@ -79,7 +79,7 @@ def case4gs():
 def case5():
     """
     This is the 5 bus example from F.Li and R.Bo, "Small Test Systems for Power System Economic \
-    Studies" Its data origin is `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    Studies" Its data origin is `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
 
     OUTPUT:
          **net** - Returns the required ieee network case4gs
@@ -96,7 +96,7 @@ def case5():
 def case6ww():
     """
     Calls the json file case6ww.json which data origin is \
-    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`_. It represents the 6 bus example from pp. \
+    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`__. It represents the 6 bus example from pp. \
     104, 112, 119, 123-124, 549 from A. J. Wood and B. F. Wollenberg, Power generation, operation, \
     and control. John Wiley & Sons, 2012..
 
@@ -115,7 +115,7 @@ def case6ww():
 def case9():
     """
     Calls the json file case9.json which data origin is \
-    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`_.
+    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`__.
     This network was published in Anderson and Fouad's book 'Power System Control and Stability' \
     for the first time in 1980.
 
@@ -141,7 +141,7 @@ def case11_iwamoto():
     Its data origin is the paper \
     `S.C. Tripathy, G. Durga Prasad, O.P. Malik, G.S. Hope, \
     Load-Flow Solutions for Ill-Conditioned Power Systems by a Newton-Like Method
-    <https://ieeexplore.ieee.org/document/4111178/>`_\
+    <https://ieeexplore.ieee.org/document/4111178/>`__\
     IEEE  IEEE Transactions on Power Apparatus and Systems, 1982.
 
     OUTPUT:
@@ -158,11 +158,11 @@ def case11_iwamoto():
 def case14():
     """
     Calls the json file case14.json which data origin is \
-    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`_.
+    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`__.
     This network was converted from IEEE Common Data Format (ieee14cdf.txt) on 20-Sep-2004 by
     cdf2matp, rev. 1.11, to matpower format and finally converted to pandapower format by
     pandapower.converter.from_ppc. The vn_kv was adapted considering the proposed voltage levels in
-    `Washington case 14 <http://www2.ee.washington.edu/research/pstca/pf14/ieee14cdf.txt>`_
+    `Washington case 14 <http://www2.ee.washington.edu/research/pstca/pf14/ieee14cdf.txt>`__
 
     OUTPUT:
          **net** - Returns the required ieee network case14
@@ -181,8 +181,8 @@ def case24_ieee_rts():
     The IEEE 24-bus reliability test system was developed by the IEEE reliability subcommittee \
     and published in 1979.
     Some more information about this network are given by `Illinois University case 24 \
-    <http://icseg.iti.illinois.edu/ieee-24-bus-system/>`_.
-    The data origin for this network data is `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`_.
+    <http://icseg.iti.illinois.edu/ieee-24-bus-system/>`__.
+    The data origin for this network data is `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`__.
 
     OUTPUT:
          **net** - Returns the required ieee network case24
@@ -199,8 +199,8 @@ def case24_ieee_rts():
 def case30():
     """
     This function calls the json file case30.json which data origin is \
-    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`_. The PYPOWER data are derived from
-    `Washington 30 Bus Dynamic Test Case <https://www2.ee.washington.edu/research/pstca/dyn30/pg_tcadyn30.htm>`_.
+    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`__. The PYPOWER data are derived from
+    `Washington 30 Bus Dynamic Test Case <https://www2.ee.washington.edu/research/pstca/dyn30/pg_tcadyn30.htm>`__.
 
     OUTPUT:
          **net** - Returns the required ieee network case30
@@ -217,9 +217,9 @@ def case30():
 def case_ieee30():
     """
     This function calls the json file case_ieee30.json which data origin is \
-    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_. The MATPOWER data are derived from
-    `Washington IEEE 30 bus Case <http://www2.ee.washington.edu/research/pstca/pf30/pg_tca30bus.htm>`_.
-    Additional information about this network are available at `Illinois University case 30 <http://icseg.iti.illinois.edu/ieee-30-bus-system/>`_.
+    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__. The MATPOWER data are derived from
+    `Washington IEEE 30 bus Case <http://www2.ee.washington.edu/research/pstca/pf30/pg_tca30bus.htm>`__.
+    Additional information about this network are available at `Illinois University case 30 <http://icseg.iti.illinois.edu/ieee-30-bus-system/>`__.
 
     OUTPUT:
          **net** - Returns the required ieee network case30
@@ -236,10 +236,10 @@ def case_ieee30():
 def case33bw():
     """
     Calls the json file case33bw.json which data is provided by \
-    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin is the paper `M. Baran, F. Wu, Network reconfiguration in distribution systems \
     for loss reduction and load balancing \
-    <http://ieeexplore.ieee.org/document/25627/>`_ IEEE Transactions on Power Delivery, 1989.
+    <http://ieeexplore.ieee.org/document/25627/>`__ IEEE Transactions on Power Delivery, 1989.
 
     OUTPUT:
          **net** - Returns the required ieee network case33bw
@@ -256,11 +256,11 @@ def case33bw():
 def case39():
     """
     Calls the json file case39.json which data origin is \
-    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`_.
+    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`__.
     This network was published the first time in G. Bills et al., On-line stability analysis \
     study, RP 90-1, E. P. R. I. North American Rockwell Corporation, Edison Electric Institute, \
     Ed. IEEE Press, Oct. 1970,. Some more information about this network are given by \
-    `Illinois University case 39 <http://icseg.iti.illinois.edu/ieee-39-bus-system/>`_.
+    `Illinois University case 39 <http://icseg.iti.illinois.edu/ieee-39-bus-system/>`__.
     Because the Pypower data origin proposes vn_kv=345 for all nodes the transformers connect \
     node of the same voltage level.
 
@@ -280,9 +280,9 @@ def case57(vn_kv_area1=115, vn_kv_area2=500, vn_kv_area3=138, vn_kv_area4=345, v
            vn_kv_area6=161):
     """
     This function provides the ieee case57 network with the data origin `PYPOWER case 57 \
-    <https:/pypi.python.org/pypi/PYPOWER>`_.
+    <https:/pypi.python.org/pypi/PYPOWER>`__.
     Some more information about this network are given by `Illinois University case 57 \
-    <http://icseg.iti.illinois.edu/ieee-57-bus-system/>`_.
+    <http://icseg.iti.illinois.edu/ieee-57-bus-system/>`__.
     Because the Pypower data origin proposes no vn_kv some assumption must be made. There are six \
     areas with coinciding voltage level. These are:
 
@@ -320,10 +320,10 @@ def case57(vn_kv_area1=115, vn_kv_area2=500, vn_kv_area3=138, vn_kv_area4=345, v
 def case89pegase():
     """
     Calls the json file case89pegase.json which data is provided by \
-    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin are the paper `C. Josz, S. Fliscounakis, J. Maenght, P. Panciatici, AC power \
     flow data in MATPOWER and QCQP format: iTesla, RTE snapshots, and \
-    PEGASE <https://arxiv.org/abs/1603.01533>`_, 2016 and S. Fliscounakis, P. Panciatici, \
+    PEGASE <https://arxiv.org/abs/1603.01533>`__, 2016 and S. Fliscounakis, P. Panciatici, \
     F. Capitanescu, and L. Wehenkel, Contingency ranking with respect to overloads in very large \
     power systems taking into account uncertainty, preventive, and corrective actions, \
     IEEE Transactions on Power Systems, vol. 28, no. 4, pp. 4909-4917, Nov 2013..
@@ -343,10 +343,10 @@ def case89pegase():
 def case118():
     """
     Calls the json file case118.json which data origin is \
-    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`_.
+    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`__.
     Some more information about this network are given by `Washington case 118 \
-    <http://www2.ee.washington.edu/research/pstca/pf118/pg_tca118bus.htm>`_ and \
-    `Illinois University case 118 <http://icseg.iti.illinois.edu/ieee-118-bus-system/>`_.
+    <http://www2.ee.washington.edu/research/pstca/pf118/pg_tca118bus.htm>`__ and \
+    `Illinois University case 118 <http://icseg.iti.illinois.edu/ieee-118-bus-system/>`__.
     The PYPOWER case data are corrected at Vm of buses 68 and 116.
 
     OUTPUT:
@@ -364,7 +364,7 @@ def case118():
 def case145():
     """
     Calls the json file case145.json which data origin is \
-    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
     This data is converted by MATPOWER 5.1 using CDF2MPC on 18-May-2016 from 'dd50cdf.txt'.
 
     OUTPUT:
@@ -382,9 +382,9 @@ def case145():
 def case_illinois200():
     """
     This function calls the json file case_illinois200.json which data origin is \
-    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_. This network was published in \
+    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__. This network was published in \
     A.B. Birchfield, T. Xu, K.M. Gegner, K.S. Shetye, T.J. Overbye, "Grid Structural Characteristics as Validation Criteria for Synthetic Networks," IEEE Transactions on Power Systems, 2017.
-    Some additional information about this network are available at `Illinois University Illinois 200 <http://icseg.iti.illinois.edu/illinois200/>`_.
+    Some additional information about this network are available at `Illinois University Illinois 200 <http://icseg.iti.illinois.edu/illinois200/>`__.
 
     OUTPUT:
          **net** - Returns the required ieee network case30
@@ -401,10 +401,10 @@ def case_illinois200():
 def case300():
     """
     Calls the json file case300.json which data origin is \
-    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`_.
+    `PYPOWER <https:/pypi.python.org/pypi/PYPOWER>`__.
     Some more information about this network are given by \
-    `Washington case 300 <http://www2.ee.washington.edu/research/pstca/pf300/pg_tca300bus.htm>`_ \
-    and `Illinois University case 300 <http://icseg.iti.illinois.edu/ieee-300-bus-system/>`_.
+    `Washington case 300 <http://www2.ee.washington.edu/research/pstca/pf300/pg_tca300bus.htm>`__ \
+    and `Illinois University case 300 <http://icseg.iti.illinois.edu/ieee-300-bus-system/>`__.
 
     OUTPUT:
          **net** - Returns the required ieee network case300
@@ -421,10 +421,10 @@ def case300():
 def case1354pegase():
     """
     This grid represents a part of the European high voltage transmission network. The data is \
-    provided by `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    provided by `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin are the paper `C. Josz, S. Fliscounakis, J. Maenght, P. Panciatici, AC power \
     flow data in MATPOWER and QCQP format: iTesla, RTE snapshots, and PEGASE \
-    <https://arxiv.org/abs/1603.01533>`_, 2016 and S. Fliscounakis, P. Panciatici, F. Capitanescu, \
+    <https://arxiv.org/abs/1603.01533>`__, 2016 and S. Fliscounakis, P. Panciatici, F. Capitanescu, \
     and L. Wehenkel, Contingency ranking with respect to overloads in very large power systems \
     taking into account uncertainty, preventive, and corrective actions, IEEE Transactions on \
     Power Systems, vol. 28, no. 4, pp. 4909-4917, Nov 2013..
@@ -445,10 +445,10 @@ def case1888rte(ref_bus_idx=1246):
     """
     This case accurately represents the size and complexity of French very high voltage and high \
     voltage transmission network. The data is provided by `MATPOWER \
-    <http://www.pserc.cornell.edu/matpower/>`_.
+    <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin is the paper `C. Josz, S. Fliscounakis, J. Maenght, P. Panciatici, AC power \
     flow data in MATPOWER and QCQP format: iTesla, RTE snapshots, and PEGASE \
-    <https://arxiv.org/abs/1603.01533>`_, 2016.
+    <https://arxiv.org/abs/1603.01533>`__, 2016.
 
     OPTIONAL:
 
@@ -479,10 +479,10 @@ def case2848rte(ref_bus_idx=271):
     """
     This case accurately represents the size and complexity of French very high voltage and high \
     voltage transmission network. The data is provided by \
-    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin is the paper `C. Josz, S. Fliscounakis, J. Maenght, P. Panciatici, AC power \
     flow data in MATPOWER and QCQP format: iTesla, RTE snapshots, and PEGASE \
-    <https://arxiv.org/abs/1603.01533>`_, 2016.
+    <https://arxiv.org/abs/1603.01533>`__, 2016.
 
     OPTIONAL:
 
@@ -510,10 +510,10 @@ def case2848rte(ref_bus_idx=271):
 def case2869pegase():
     """
     This grid represents a part of the European high voltage transmission network. The data is \
-    provided by `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    provided by `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin i the paper `C. Josz, S. Fliscounakis, J. Maenght, P. Panciatici, AC power \
     flow data in MATPOWER and QCQP format: iTesla, RTE snapshots, and PEGASE \
-    <https://arxiv.org/abs/1603.01533>`_, 2016 and S. Fliscounakis, P. Panciatici, F. Capitanescu, \
+    <https://arxiv.org/abs/1603.01533>`__, 2016 and S. Fliscounakis, P. Panciatici, F. Capitanescu, \
     and L. Wehenkel, Contingency ranking with respect to overloads in very large power systems \
     taking into account uncertainty, preventive, and corrective actions, IEEE Transactions on \
     Power Systems, vol. 28, no. 4, pp. 4909-4917, Nov 2013..
@@ -534,7 +534,7 @@ def case3120sp():
     """
     This case represents the Polish 400, 220 and 110 kV networks during summer 2008 morning peak \
     conditions. The data was provided by Roman Korab <roman.korab@polsl.pl> and to pandapower \
-    converted from `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    converted from `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
 
     OUTPUT:
          **net** - Returns the required ieee network case3120sp
@@ -552,10 +552,10 @@ def case6470rte(ref_bus_idx=5988):
     """
     This case accurately represents the size and complexity of French very high voltage and high \
     voltage transmission network. The data is provided by \
-    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin is the paper `C. Josz, S. Fliscounakis, J. Maenght, P. Panciatici, AC power \
     flow data in MATPOWER and QCQP format: iTesla, RTE snapshots, and PEGASE \
-    <https://arxiv.org/abs/1603.01533>`_, 2016.
+    <https://arxiv.org/abs/1603.01533>`__, 2016.
 
     OPTIONAL:
 
@@ -585,10 +585,10 @@ def case6495rte(ref_bus_idx=None):
     """
     This case accurately represents the size and complexity of French very high voltage and high \
     voltage transmission network. The data is provided by \
-    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin is the paper `C. Josz, S. Fliscounakis, J. Maenght, P. Panciatici, AC power \
     flow data in MATPOWER and QCQP format: iTesla, RTE snapshots, and PEGASE \
-    <https://arxiv.org/abs/1603.01533>`_, 2016.
+    <https://arxiv.org/abs/1603.01533>`__, 2016.
 
     OPTIONAL:
 
@@ -620,10 +620,10 @@ def case6515rte(ref_bus_idx=6171):
     """
     This case accurately represents the size and complexity of French very high voltage and high \
     voltage transmission network. The data is provided by `MATPOWER \
-    <http://www.pserc.cornell.edu/matpower/>`_.
+    <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin is the paper `C. Josz, S. Fliscounakis, J. Maenght, P. Panciatici, AC power \
     flow data in MATPOWER and QCQP format: iTesla, RTE snapshots, and PEGASE \
-    <https://arxiv.org/abs/1603.01533>`_, 2016.
+    <https://arxiv.org/abs/1603.01533>`__, 2016.
 
     OPTIONAL:
 
@@ -651,10 +651,10 @@ def case6515rte(ref_bus_idx=6171):
 def case9241pegase():
     """
     This grid represents a part of the European high voltage transmission network. The data is \
-    provided by `MATPOWER <http://www.pserc.cornell.edu/matpower/>`_.
+    provided by `MATPOWER <http://www.pserc.cornell.edu/matpower/>`__.
     The data origin are the paper `C. Josz, S. Fliscounakis, J. Maenght, P. Panciatici, AC power \
     flow data in MATPOWER and QCQP format: iTesla, RTE snapshots, and PEGASE \
-    <https://arxiv.org/abs/1603.01533>`_, 2016 and S. Fliscounakis, P. Panciatici, F. Capitanescu, \
+    <https://arxiv.org/abs/1603.01533>`__, 2016 and S. Fliscounakis, P. Panciatici, F. Capitanescu, \
     and L. Wehenkel, Contingency ranking with respect to overloads in very large power systems \
     taking into account uncertainty, preventive, and corrective actions, IEEE Transactions on \
     Power Systems, vol. 28, no. 4, pp. 4909-4917, Nov 2013..
@@ -675,7 +675,7 @@ def GBreducednetwork():
     """
     Calls the json file GBreducednetwork.json which data is provided by `W. A. Bukhsh, Ken \
     McKinnon, Network data of real transmission networks, April 2013  \
-    <http://www.maths.ed.ac.uk/optenergy/NetworkData/reducedGB/>`_.
+    <http://www.maths.ed.ac.uk/optenergy/NetworkData/reducedGB/>`__.
     This data is a representative model of electricity transmission network in Great Britain (GB). \
     It was originally developed at the University of Strathclyde in 2010.
 
@@ -695,7 +695,7 @@ def GBnetwork():
     """
     Calls the json file GBnetwork.json which data is provided by `W. A. Bukhsh, Ken McKinnon, \
     Network data of real transmission networks, April 2013  \
-    <http://www.maths.ed.ac.uk/optenergy/NetworkData/fullGB/>`_.
+    <http://www.maths.ed.ac.uk/optenergy/NetworkData/fullGB/>`__.
     This data represents detailed model of electricity transmission network of Great Britian (GB). \
     It consists of 2224 nodes, 3207 branches and 394 generators. This data is obtained from \
     publically available data on National grid website. The data was originally pointing out by \
@@ -717,7 +717,7 @@ def iceland():
     """
     Calls the json file iceland.json which data is provided by `W. A. Bukhsh, Ken McKinnon, Network \
     data of real transmission networks, April 2013  \
-    <http://www.maths.ed.ac.uk/optenergy/NetworkData/iceland/>`_.
+    <http://www.maths.ed.ac.uk/optenergy/NetworkData/iceland/>`__.
     This data represents electricity transmission network of Iceland. It consists of 118 nodes, \
     206 branches and 35 generators. It was originally developed in PSAT format by Patrick McNabb, \
     Durham University in January 2011.
