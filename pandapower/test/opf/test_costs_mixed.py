@@ -115,7 +115,10 @@ def test_mixed_p_q_pwl():
     pp.create_pwl_cost(net, 0, "gen", [[-150, 150, 1]], power_type="q")
     pp.runopp(net, )
     assert net["OPF_converged"]
-    assert net.res_cost == net.res_gen.p_mw.values + net.res_gen.q_mvar.values
+    # The linear objective and the exported MW/MVAr sum are evaluated along
+    # different floating-point paths. Compare at double-precision roundoff.
+    expected = net.res_gen.p_mw.at[0] + net.res_gen.q_mvar.at[0]
+    np.testing.assert_array_max_ulp(net.res_cost, expected, maxulp=2)
 
 if __name__ == "__main__":
     vm_max = 1.05

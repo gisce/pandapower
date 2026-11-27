@@ -2,7 +2,7 @@
 # Validate both archives and an immutable Git checkout outside the source tree.
 set -eu
 root=$(pwd)
-python=${PYTHON:-python}
+python=$("${PYTHON:-python}" -c 'import sys; print(sys.executable)' | tail -n 1)
 minor=$("$python" -c 'import sys; print("%d%d" % sys.version_info[:2])' | tail -n 1)
 constraints="$root/constraints/py$minor.txt"
 artifacts=${1:-"$root/dist"}
@@ -19,6 +19,8 @@ for source in "$artifacts"/*.whl "$artifacts"/*.tar.gz "git+file://$root@$(git r
     else
         "$python" -m venv "$envdir"
     fi
+    actual=$("$envdir/bin/python" -c 'import sys; print("%d%d" % sys.version_info[:2])' | tail -n 1)
+    test "$actual" = "$minor"
     "$envdir/bin/python" -m pip install -c "$constraints" pip setuptools wheel
     "$envdir/bin/python" -m pip install --no-build-isolation -c "$constraints" "$source"
     "$envdir/bin/python" -m pip check
