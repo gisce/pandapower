@@ -61,3 +61,25 @@ def test_total_cost_for_dispatch_scenarios_and_extrapolation():
     costs[0, 6] = costs[0, 4]
     with pytest.raises(ValueError):
         totcost(costs, dispatch)
+
+
+@pytest.mark.parametrize("maximum,dispatch,price,scarcity", [
+    (8., [6., 3.], 7., 0.), (4., [4., 5.], 11., 6.)])
+def test_quadratic_dispatch_prices_and_capacity_limit(maximum, dispatch, price, scarcity):
+    from scipy.sparse import csr_matrix
+    from pandapower.pypower.qps_pips import qps_pips
+
+    # Minimize .5*P1^2 + P2^2 + P1 + P2 with total generation of 9 MW.
+    H = csr_matrix(np.diag([1., 2.]))
+    c = np.ones(2)
+    A = csr_matrix([[1., 1.]])
+    load = np.array([9.])
+    x, cost, success, output, dual = qps_pips(
+        H, c, A, load, load, xmin=np.zeros(2), xmax=np.array([maximum, 10.]),
+        x0=np.array([3., 6.]), opt={"comptol": 1e-10})
+    assert success
+    assert output["iterations"] > 0
+    np.testing.assert_allclose(x, dispatch, atol=1e-7, rtol=0)
+    assert cost == pytest.approx(.5*dispatch[0]**2 + dispatch[1]**2 + 9., abs=1e-7)
+    np.testing.assert_allclose(dual["mu_l"] - dual["mu_u"], [price], atol=1e-6, rtol=0)
+    np.testing.assert_allclose(dual["upper"], [scarcity, 0.], atol=1e-6, rtol=0)

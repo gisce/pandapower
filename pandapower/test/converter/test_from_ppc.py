@@ -180,3 +180,20 @@ def test_reversed_phase_shifter_and_disconnected_parallel_transformer():
     assert validate_from_ppc(case, grid, run=[False, True])
     assert grid.res_trafo.p_lv_mw.iloc[0] == pytest.approx(-100., abs=1e-6)
     assert grid.res_trafo.p_lv_mw.iloc[1] == 0
+
+
+@pytest.mark.parametrize("algorithm", ["fdxb", "fdbx", "gs"])
+def test_iterative_ac_methods_recover_reference_after_iteration_limit(algorithm):
+    case = get_testgrids("case6ww", "pypower_cases.p")
+    grid = from_ppc(case, f_hz=60)
+    options = dict(algorithm=algorithm, calculate_voltage_angles=True, trafo_model="pi",
+                   tolerance_mva=1e-10, numba=False)
+    with pytest.raises(pp.LoadflowNotConverged):
+        pp.runpp(grid, init="flat", max_iteration=1, **options)
+    assert not grid.converged
+    pp.runpp(grid, init="flat", max_iteration=400, **options)
+    assert validate_from_ppc(case, grid, run=False)
+    assert grid._ppc["iterations"] > 1
+    pp.runpp(grid, init="results", max_iteration=1, **options)
+    assert grid._ppc["iterations"] == 0
+    assert validate_from_ppc(case, grid, run=False)
