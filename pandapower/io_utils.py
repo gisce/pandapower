@@ -271,15 +271,27 @@ def pp_hook(d):
             if isinstance(d[key], dict):
                 d[key] = pp_hook(d[key])
 
-        if class_name == 'Series':
-            return pd.read_json(StringIO(text_type(obj)), precise_float=True, **d)
-        elif class_name == "DataFrame":
-            df = pd.read_json(StringIO(text_type(obj)), precise_float=True, **d)
-            try:
-                df.set_index(df.index.astype(numpy.int64), inplace=True)
-            except (ValueError, TypeError, AttributeError):
-                logger.debug("failed setting int64 index")
-            return df
+        if class_name in ("Series", "DataFrame"):
+            tuple_cells = d.pop("tuple_cells", [])
+            table = pd.read_json(StringIO(text_type(obj)), precise_float=True, **d)
+            for row, col, paths in tuple_cells:
+                pos = row if class_name == "Series" else (row, col)
+                value = table.iat[pos]
+                for path in paths:
+                    parent = value
+                    for key in path[:-1]:
+                        parent = parent[key]
+                    if path:
+                        parent[path[-1]] = tuple(parent[path[-1]])
+                    else:
+                        value = tuple(value)
+                table.iat[pos] = value
+            if class_name == "DataFrame":
+                try:
+                    table.set_index(table.index.astype(numpy.int64), inplace=True)
+                except (ValueError, TypeError, AttributeError):
+                    logger.debug("failed setting int64 index")
+            return table
         elif GEOPANDAS_INSTALLED and class_name == 'GeoDataFrame':
             df = gpd.GeoDataFrame.from_features(json.loads(obj)["features"], crs=d['crs'])
             if "id" in df:
@@ -335,13 +347,40 @@ def json_net(obj):
     return d
 
 
+def _tuple_paths(value, path, paths):
+    # Record children first so that decoding can replace them before freezing their parents.
+    if isinstance(value, (list, tuple)):
+        for i, item in enumerate(value):
+            _tuple_paths(item, path + [i], paths)
+        if isinstance(value, tuple):
+            paths.append(path)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _tuple_paths(item, path + [text_type(key)], paths)
+
+
+def _record_tuple_cells(signature, columns):
+    cells = []
+    for col, series in columns:
+        if series.dtype == object:
+            for row, value in enumerate(series.values):
+                if isinstance(value, (list, tuple, dict)):
+                    paths = []
+                    _tuple_paths(value, [], paths)
+                    if paths:
+                        cells.append([row, col, paths])
+    if cells:
+        signature["tuple_cells"] = cells
+    return signature
+
+
 @to_serializable.register(pd.DataFrame)
 def json_dataframe(obj):
     logger.debug('DataFrame')
     d = with_signature(obj, obj.to_json(orient='split',
                                         default_handler=to_serializable, double_precision=15))
     d.update({'dtype': obj.dtypes.astype('str').to_dict(), 'orient': 'split'})
-    return d
+    return _record_tuple_cells(d, enumerate(series for _, series in obj.items()))
 
 
 if GEOPANDAS_INSTALLED:
@@ -357,9 +396,9 @@ if GEOPANDAS_INSTALLED:
 @to_serializable.register(pd.Series)
 def json_series(obj):
     logger.debug('Series')
-    d = with_signature(obj, obj.to_json(orient='split', default_handler=to_serializable))
+    d = with_signature(obj, obj.to_json(orient='split', default_handler=to_serializable, double_precision=15))
     d.update({'dtype': str(obj.dtypes), 'orient': 'split', 'typ': 'series'})
-    return d
+    return _record_tuple_cells(d, [(None, obj)])
 
 
 @to_serializable.register(numpy.ndarray)

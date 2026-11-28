@@ -199,3 +199,10 @@ degrees and 102.66403676 MW at the HV terminal. MATPOWER polynomial cost
 rows now combine active and reactive coefficients for the right generator.
 Eleven converter tests passed per interpreter, including an OPF checked
 against its explicit quadratic objective.
+
+JSON now records the positions of tuples within pandas object columns.
+A list of coordinate pairs keeps its tuple/list distinction after decoding,
+including nested tuples, dictionaries, and non-consecutive table indices.
+Historical JSON without the optional metadata follows the original decoding
+path. Seven JSON tests per interpreter passed, including the former expected
+failure and equality of all geodata in the Oberrhein network.

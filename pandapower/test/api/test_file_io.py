@@ -151,9 +151,8 @@ def test_json_encoding_decoding():
     assert net.tuple == net1.tuple
     assert np.allclose(a, a1)
 
-    # TODO line_geodata isn't the same since tuples inside DataFrames are converted to lists (see test_json_tuple_in_dataframe)
-    assert pp.nets_equal(net, net1, exclude_elms=["line_geodata"])
-    assert pp.nets_equal(d["a"], d1["a"], exclude_elms=["line_geodata"])
+    assert pp.nets_equal(net, net1)
+    assert pp.nets_equal(d["a"], d1["a"])
     assert d["b"] == d1["b"]
     assert_graphs_equal(net.mg, net1.mg)
 
@@ -171,13 +170,17 @@ def assert_graphs_equal(mg1, mg2):
         assert data == data1
 
 
-@pytest.mark.xfail
-def test_json_tuple_in_pandas():
-    s = pd.Series()
-    s["test"] = [(1, 2), (3, 4)]
-    json_string = json.dumps(s, cls=PPJSONEncoder)
-    s1 = json.loads(json_string, cls=PPJSONDecoder)
-    assert (type(s["test"][0]) == type(s1["test"][0]))
+@pytest.mark.parametrize("as_frame", [False, True])
+def test_json_tuple_in_pandas(as_frame):
+    mixed = [(1, 2), [3, 4], {"nested": ([], (5,))}, ()]
+    series = pd.Series([mixed, (6, 7), [6, 7]], index=[13, 2, 9], dtype=object)
+    table = pd.DataFrame({"coords": series, "weight": [1., 2., 3.]}) if as_frame else series
+    restored = json.loads(json.dumps(table, cls=PPJSONEncoder), cls=PPJSONDecoder)
+    values = restored["coords"] if as_frame else restored
+    assert values.index.tolist() == [13, 2, 9]
+    assert values.tolist() == [mixed, (6, 7), [6, 7]]
+    if as_frame:
+        np.testing.assert_array_equal(restored.weight.values, table.weight.values)
 
 
 if __name__ == "__main__":
