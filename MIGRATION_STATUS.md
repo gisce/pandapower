@@ -182,3 +182,9 @@ short-circuit and OPF examples. The generated site contains 250 HTML pages
 and 2,175 distinct internal link targets, with zero broken targets. The AC
 power flow API parameters, initialisation and solver choices have reviewed
 Catalan and Spanish messages. The older manual still requires translation.
+
+Local tox 4.67.16 discovered all five Python 3 interpreters and ran selected
+GISCE unit, phase-shifter and ZIP regressions alongside the working tree in
+the pinned Python 2.7.18 Docker image. All six environments passed, including
+the installed-package quickstart. The Python 2 job copies the sources into
+the container and keeps its coverage reports and pip cache on the host.

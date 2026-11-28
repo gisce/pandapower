@@ -11,7 +11,8 @@ Local verification
 ------------------
 
 Use CPython 2.7.18 and CPython 3.10 through 3.14 with the corresponding constraints.
-Install tox on a development interpreter that can discover these executables.
+Install tox 4 on a development interpreter with the Python 3 executables on PATH.
+The legacy job runs Python 2.7.18 in Docker and writes its reports inside .tox.
 Run the full matrix or select an environment and pass pytest a specific test.
 
 .. code-block:: console

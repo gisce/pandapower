@@ -57,6 +57,6 @@ Use the JSON reader for legacy GISCE files and preserve a copy before conversion
 Development and verification
 ----------------------------
 
-Run ``tox -e py27,py311`` from the checkout with both interpreters available. To inspect performance, run ``OPENBLAS_NUM_THREADS=1 python tools/benchmark.py case118`` with the package installed. Compare cold imports separately from solver time. The migration ledger records measured versions and outstanding qualification work.
+Run ``tox -e legacy,py311`` from the checkout with Docker and a local Python 3.11 interpreter available. To inspect performance, run ``OPENBLAS_NUM_THREADS=1 python tools/benchmark.py case118`` with the package installed. Compare cold imports separately from solver time. The migration ledger records measured versions and outstanding qualification work.
 
 Build each language using ``sphinx-build -b html -D language=ca doc build/docs/ca``, replacing both language codes for English or Spanish. Extract messages using the gettext builder, then update the PO files under ``doc/locale``. Keep code blocks and cross-reference targets consistent across languages.
