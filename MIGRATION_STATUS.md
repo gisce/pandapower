@@ -206,3 +206,26 @@ including nested tuples, dictionaries, and non-consecutive table indices.
 Historical JSON without the optional metadata follows the original decoding
 path. Seven JSON tests per interpreter passed, including the former expected
 failure and equality of all geodata in the Oberrhein network.
+
+## Short-circuit qualification
+
+The original motor test evaluated two comparisons without assertions.
+The historical implementation returned 0.763970 kA at the motor terminal.
+It scaled a rating already in MVA by another factor of 0.001. A second
+failure replaced existing source admittances at a common electrical bus.
+The corrected case reproduces both stored reference values, 14.724523289 kA
+and 6.1263193169 kA (original relative tolerance 1e-4). On a common 400 V
+bus, an independent parallel-impedance calculation agrees at 1e-9 relative
+tolerance on 1 and 25 MVA bases. The documented locked-rotor model is
+expressed here with the motor rating in MVA.
+[Upstream motor model](https://pandapower.readthedocs.io/en/latest/shortcircuit/voltage_source.html#asynchronous-motor)
+
+A transformer with a 100/20 kV winding ratio on a 110/20 kV network exposed
+use of the sending-end admittance at both ends and use of the HV current base
+for the LV thermal result. Both terminal currents now respect the winding
+ratio. The 60 Hz thermal calculation uses the network frequency, and tests
+integrate the squared DC component independently, including zero and nearly
+zero source resistance. The full short-circuit suite passed 40 tests on each
+of the six local interpreters. The single-phase model supports maximum
+initial bus current. Requests for single-phase peak, thermal or branch
+results now give an explicit error before changing the network.

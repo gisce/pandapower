@@ -548,8 +548,8 @@ def _add_gen_sc_impedance(net, ppc):
     y_gen = 1 / z_gen
 
     buses, gs, bs = _sum_by_group(gen_buses_ppc, y_gen.real, y_gen.imag)
-    ppc["bus"][buses, GS] = gs
-    ppc["bus"][buses, BS] = bs
+    ppc["bus"][buses, GS] += gs
+    ppc["bus"][buses, BS] += bs
 
 
 def _add_motor_impedances_ppc(net, ppc):
@@ -558,20 +558,21 @@ def _add_motor_impedances_ppc(net, ppc):
         return
     motor = sgen[sgen.type == "motor"]
     for par in ["sn_mva", "rx", "k"]:
-        if any(pd.isnull(motor[par])):
+        if par not in motor or any(pd.isnull(motor[par])):
             raise UserWarning("%s needs to be specified for all motors in net.sgen.%s" % (par, par))
     bus_lookup = net["_pd2ppc_lookups"]["bus"]
     motor_buses = motor.bus.values
     motor_buses_ppc = bus_lookup[motor_buses]
 
-    z_motor = 1 / (motor.sn_mva.values * 1e-3) / motor.k.values  # vn_kv**2 becomes 1**2=1 in per unit
+    # Bus shunts use MW and Mvar at one per unit. The motor rating is in MVA.
+    z_motor = 1 / (motor.sn_mva.values * motor.k.values)
     x_motor = z_motor / np.sqrt(motor.rx.values ** 2 + 1)
     r_motor = motor.rx.values * x_motor
     y_motor = 1 / (r_motor + x_motor * 1j)
 
     buses, gs, bs = _sum_by_group(motor_buses_ppc, y_motor.real, y_motor.imag)
-    ppc["bus"][buses, GS] = gs
-    ppc["bus"][buses, BS] = bs
+    ppc["bus"][buses, GS] += gs
+    ppc["bus"][buses, BS] += bs
 
 
 def _add_c_to_ppc(net, ppc):

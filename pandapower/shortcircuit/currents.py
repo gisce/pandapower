@@ -49,11 +49,7 @@ def _current_source_current(net, ppc):
     ppc["bus"][:, IKCV] = 0
     ppc["bus"][:, IKSS2] = 0
     bus_lookup = net["_pd2ppc_lookups"]["bus"]
-    if not False in net.sgen.current_source.values:
-        sgen = net.sgen[net._is_elements["sgen"]]
-    else:
-        sgen = net.sgen[net._is_elements["sgen"] &
-                        net.sgen.current_source]
+    sgen = net.sgen[net._is_elements["sgen"] & net.sgen.current_source & (net.sgen.type != "motor")]
     if len(sgen) == 0:
         return
     if any(pd.isnull(sgen.sn_mva)):
@@ -62,7 +58,7 @@ def _current_source_current(net, ppc):
     sgen_buses = sgen.bus.values
     sgen_buses_ppc = bus_lookup[sgen_buses]
     Zbus = ppc["internal"]["Zbus"]
-    if not "k" in sgen:
+    if "k" not in sgen or sgen.k.isnull().any():
         raise ValueError("Nominal to short-circuit current has to specified in net.sgen.k")        
     i_sgen_pu = sgen.sn_mva.values / net.sn_mva * sgen.k.values
     buses, ikcv_pu, _ = _sum_by_group(sgen_buses_ppc, i_sgen_pu, i_sgen_pu)
@@ -81,11 +77,16 @@ def _calc_ip(net, ppc):
 def _calc_ith(net, ppc):
     tk_s = net["_options"]["tk_s"]
     kappa = ppc["bus"][:, KAPPA]
-    f = 50
+    f = net.f_hz
     n = 1
-    m = (np.exp(4 * f * tk_s * np.log(kappa - 1)) - 1) / \
-        (2 * f * tk_s * np.log(kappa - 1))
-    m[np.where(kappa > 1.99)] = 0
+    # Integral of the squared decaying DC component. Its limit at kappa=2
+    # is 2 (no decay), and at kappa=1 it is zero (instantaneous decay).
+    m = np.full(kappa.shape, np.nan)
+    m[kappa == 1] = 0.
+    m[kappa == 2] = 2.
+    finite_decay = (kappa > 1) & (kappa < 2)
+    exponent = 4 * f * tk_s * np.log(kappa[finite_decay] - 1)
+    m[finite_decay] = 2 * np.expm1(exponent) / exponent
     ppc["bus"][:, M] = m
     ith = (ppc["bus"][:, IKSS1] + ppc["bus"][:, IKSS2]) * np.sqrt(m + n)
     ppc["bus"][:, ITH] = ith
@@ -95,7 +96,7 @@ def _calc_branch_currents(net, ppc):
     case = net._options["case"]
     Zbus = ppc["internal"]["Zbus"]
     Yf = ppc["internal"]["Yf"]
-    Yt = ppc["internal"]["Yf"]
+    Yt = ppc["internal"]["Yt"]
     baseI = ppc["internal"]["baseI"]
     n = ppc["bus"].shape[0]
     fb = np.real(ppc["branch"][:, 0]).astype(int)
@@ -145,4 +146,4 @@ def _calc_branch_currents(net, ppc):
         ith_all_f = ikss_all_f * np.sqrt(m + n)
         ith_all_t = ikss_all_t * np.sqrt(m + n)
         ppc["branch"][:, ITH_F] = minmax(ith_all_f, axis=1) / baseI[fb]
-        ppc["branch"][:, ITH_T] = minmax(ith_all_t, axis=1) / baseI[fb]
+        ppc["branch"][:, ITH_T] = minmax(ith_all_t, axis=1) / baseI[tb]
