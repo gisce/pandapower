@@ -541,15 +541,11 @@ def create_busbar_collection(net, buses=None, infofunc=None, cmap=None, norm=Non
     if buses is None:
         buses = net.bus_geodata.loc[~isnull(net.bus_geodata.coords)].index
 
-    if cmap is not None:
-        # determine color of busbar by vm_pu
-        if z is None and net is not None:
-            z = net.res_bus.vm_pu.loc[buses]
-        else:
-            logger.warning("z is None and no net is provided")
+    if cmap is not None and z is None:
+        z = net.res_bus.vm_pu.loc[buses]
 
     # the busbar is just a line collection with coords from net.bus_geodata
-    return create_line_collection(net, lines=buses, line_geodata=net.bus_geodata, bus_geodata=None, norm=norm,
+    return create_line_collection(net, lines=buses, line_geodata=net.bus_geodata, bus_geodata=None, cmap=cmap, norm=norm,
                                   infofunc=infofunc, picker=picker, z=z, cbar_title=cbar_title, clim=clim, **kwargs)
 
 
@@ -765,62 +761,30 @@ def onBusbar(net, bus, line_coords):
         **intersection** (tupel, shape= (2L,))- Intersection point of the line with the given bus. Can be used for switch position
 
     """
-    # If the line has no Intersection line will be returned and the bus coordinates can be used to calculate the switch position
-    intersection = None
-    bus_coords = net.bus_geodata.loc[bus, "coords"]
-    # Checking if bus has "coords" - if it is a busbar
-    if bus_coords is not None and bus_coords is not np.nan and line_coords is not None:
-        for i in range(len(bus_coords)-1):
-            try:
-                # Calculating slope of busbar-line. If the busbar-line is vertical ZeroDivisionError occures
-                m = (bus_coords[i+1][1]-bus_coords[i][1]) / \
-                    (bus_coords[i+1][0]-bus_coords[i][0])
-                # Clculating the off-set of the busbar-line
-                b = bus_coords[i][1]-bus_coords[i][0]*m
-                # Checking if the first end of the line is on the busbar-line
-                if 0 == m*line_coords[0][0]+b-line_coords[0][1]:
-                    # Checking if the end of the line is in the Range of the busbar-line
-                    if (line_coords[0][0] <= bus_coords[i][0] and line_coords[0][0] >= bus_coords[i+1][0]) \
-                            or (line_coords[0][0] >= bus_coords[i][0] and line_coords[0][0] <= bus_coords[i+1][0]):
-                        # Intersection found. Breaking for-loop
-                        intersection = line_coords[0]
-                        break
-                # Checking if the second end of the line is on the busbar-line
-                elif 0 == m*line_coords[-1][0]+b-line_coords[-1][1]:
-                    if (line_coords[-1][0] <= bus_coords[i][0] and line_coords[-1][0] >= bus_coords[i+1][0]) \
-                            or (line_coords[-1][0] >= bus_coords[i][0] and line_coords[-1][0] <= bus_coords[i+1][0]):
-                        # Intersection found. Breaking for-loop
-                        intersection = line_coords[-1]
-                        break
-            # If the busbar-line is a vertical line and the slope is infinitely
-            except ZeroDivisionError:
-                # Checking if the first line-end is at the same position
-                if bus_coords[i][0] == line_coords[0][0]:
-                    # Checking if the first line-end is in the Range of the busbar-line
-                    if (line_coords[0][1] <= bus_coords[i][1] and line_coords[0][1] >= bus_coords[i+1][1]) \
-                            or (line_coords[0][1] >= bus_coords[i][1] and line_coords[0][1] <= bus_coords[i+1][1]):
-                        # Intersection found. Breaking for-loop
-                        intersection = line_coords[0]
-                        break
-                # Checking if the second line-end is at the same position
-                elif bus_coords[i][0] == line_coords[-1][0]:
-                    if (line_coords[-1][1] <= bus_coords[i][1] and line_coords[-1][1] >= bus_coords[i+1][1]) \
-                            or (line_coords[-1][1] >= bus_coords[i][1] and line_coords[-1][1] <= bus_coords[i+1][1]):
-                        # Intersection found. Breaking for-loop
-                        intersection = line_coords[-1]
-                        break
-    # If the bus has no "coords" it mus be a normal bus
-    elif bus_coords is np.nan:
-        busGeo = (net["bus_geodata"].loc[bus, "x"],
-                  net["bus_geodata"].loc[bus, "y"])
-        # Checking if the first end of the line is on the bus
-        if busGeo == line_coords[0]:
-            intersection = line_coords[0]
-        # Checking if the second end of the line is on the bus
-        elif busGeo == line_coords[-1]:
-            intersection = line_coords[-1]
+    if line_coords is None or not len(line_coords):
+        return None
+    coords = net.bus_geodata.at[bus, "coords"]
+    endpoints = [line_coords[0], line_coords[-1]]
+    if not isinstance(coords, (list, tuple, np.ndarray)) or not len(coords):
+        xy = net.bus_geodata.loc[bus, ["x", "y"]].values
+        for point in endpoints:
+            if np.array_equal(xy, point):
+                return point
+        return None
 
-    return intersection
+    for first, second in zip(coords[:-1], coords[1:]):
+        a, b = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
+        dx, dy = b - a
+        for point in endpoints:
+            if np.any(point < np.minimum(a, b)) or np.any(point > np.maximum(a, b)):
+                continue
+            px, py = point - a
+            # The determinant vanishes on the segment, including a vertical busbar.
+            scale = abs(px * dy) + abs(py * dx)
+            if abs(px * dy - py * dx) <= 4 * np.finfo(float).eps * scale:
+                return point
+    return None
+
 
 def create_line_switch_collection(net, size=1, distance_to_bus=3, use_line_geodata=False, **kwargs):
     """
@@ -871,9 +835,9 @@ def create_line_switch_collection(net, size=1, distance_to_bus=3, use_line_geoda
             if line.name in net.line_geodata.index:
                 line_coords = net.line_geodata.coords.loc[line.name]
                 # check, which end of the line is nearer to the switch bus
-                intersection = onBusbar(net,target_bus,line_coords=line_coords)
+                intersection = onBusbar(net, sb, line_coords=line_coords)
                 if intersection is not None:
-                    pos_sb=intersection
+                    pos_sb = np.asarray(intersection, dtype=float)
                 if len(line_coords) >= 2:
                     if abs(line_coords[0][0] - pos_sb[0]) < 0.01 and \
                             abs(line_coords[0][1] - pos_sb[1]) < 0.01:
@@ -886,11 +850,14 @@ def create_line_switch_collection(net, size=1, distance_to_bus=3, use_line_geoda
                 use_bus_geodata = True
 
         if not use_line_geodata or use_bus_geodata:
-            pos_tb = net.bus_geodata.loc[target_bus, ["x", "y"]]
+            pos_tb = net.bus_geodata.loc[target_bus, ["x", "y"]].values.astype(float)
 
         # position of switch symbol
         vec = pos_tb - pos_sb
         mag = np.linalg.norm(vec)
+        if mag == 0:
+            logger.warning("Coincident coordinates for switch %s, skipped switch", switch)
+            continue
         pos_sw = pos_sb + vec / mag * distance_to_bus
 
         # rotation of switch symbol
