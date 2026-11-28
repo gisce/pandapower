@@ -18,7 +18,8 @@ py313 = "python_version == '3.13'"
 py314 = "python_version == '3.14'"
 
 runtime = (
-    ["six>=1.14,<2"] +
+    requires("python_version < '3.12'", "six>=1.14,<2") +
+    requires("python_version >= '3.12'", "six>=1.16,<2") +
     requires(py2, "numpy==1.16.6", "scipy==1.2.3", "pandas==0.24.2",
              "networkx==2.2", "packaging==20.9", "singledispatch==3.7.0") +
     requires(py3, "networkx==2.8.8") +
