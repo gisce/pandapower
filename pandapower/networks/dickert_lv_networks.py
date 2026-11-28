@@ -1,3 +1,5 @@
+from __future__ import division
+
 import pandapower as pp
 from numpy import append, ceil
 from copy import deepcopy
@@ -36,7 +38,7 @@ def _create_loads_with_coincidence(net, buses):
 
     # calculations
     n_buses = len(buses)
-    c = c_inf + (1 - c_inf) * n_buses**(-1/2)
+    c = c_inf + (1 - c_inf) * n_buses**-0.5
     p_mw = c * P_max1
     p_mw, q_mvar = pp.pq_from_cosphi(p_mw, powerfactor, qmode='ind', pmode="load")
 
