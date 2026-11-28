@@ -188,3 +188,14 @@ GISCE unit, phase-shifter and ZIP regressions alongside the working tree in
 the pinned Python 2.7.18 Docker image. All six environments passed, including
 the installed-package quickstart. The Python 2 job copies the sources into
 the container and keeps its coverage reports and pip cache on the host.
+
+The PYPOWER validator previously accepted the documented tolerance aliases
+without comparing their quantities and relaxed the angle bound on solver
+retries. Both names now check both branch ends and retain the caller's limits.
+Reverse-oriented transformers preserve the sign of their phase shift and
+the status of disconnected parallel units. A 0.95 LV tap with an 11-degree
+shift reproduced independent PYPOWER results of 0.9237945543 pu, 23.69967530
+degrees and 102.66403676 MW at the HV terminal. MATPOWER polynomial cost
+rows now combine active and reactive coefficients for the right generator.
+Eleven converter tests passed per interpreter, including an OPF checked
+against its explicit quadratic objective.

@@ -4,12 +4,12 @@
 # and Energy System Technology (IEE), Kassel. All rights reserved.
 
 
+from collections import defaultdict, deque
 from math import pi
-from numpy import sign, nan, append, zeros, array, sqrt, where
-from numpy import max as max_
-from pandas import Series, DataFrame, concat
+from numpy import sign, nan, zeros, array, atleast_2d, sqrt, where, isfinite
+from pandas import Series, DataFrame
 from pandapower.pypower.idx_gen import GEN_BUS, PMIN, PMAX, QMIN, QMAX, GEN_STATUS
-from pandapower.pypower.idx_cost import COST, NCOST
+from pandapower.pypower.idx_cost import COST, MODEL, NCOST, POLYNOMIAL, PW_LINEAR
 from pandapower.pypower.idx_bus import BUS_I, BASE_KV
 import pandapower as pp
 
@@ -29,29 +29,19 @@ except ImportError:
 ppc_elms = ["bus", "branch", "gen"]
 
 
-def _create_costs(net, ppc, gen_lookup, type, idx):
-    if ppc['gencost'][idx, 0] == 1:
-        if not len(ppc['gencost'][idx, COST:]) == 2*ppc['gencost'][idx, NCOST]:
-            logger.error("In gencost line %s, the number n does not fit to the number of values" %
-                         idx)
-        raise NotImplementedError
-        pp.create_pwl_cost(net, gen_lookup.element.at[idx],
-                           gen_lookup.element_type.at[idx],
-                           ppc['gencost'][idx, 4:], type)
-    elif ppc['gencost'][idx, 0] == 2:
-        ncost = ppc['gencost'][idx, NCOST]
-        if ncost == 2:
-            cp2 = 0
-            cp1 = ppc['gencost'][idx, COST]
-            cp0 = ppc['gencost'][idx, COST + 1]
-        elif ncost == 3:
-            cp2 = ppc['gencost'][idx, COST]
-            cp1 = ppc['gencost'][idx, COST + 1]
-            cp0 = ppc['gencost'][idx, COST + 2]
-        pp.create_poly_cost(net, gen_lookup.element.at[idx], gen_lookup.element_type.at[idx],
-                                  cp1_eur_per_mw=cp1, cp2_eur_per_mw2=cp2, cp0_eur=cp0)
-    else:
-        logger.info("Cost mode of gencost line %s is unknown." % idx)
+def _polynomial_coefficients(row):
+    if row[MODEL] == PW_LINEAR:
+        raise NotImplementedError("Conversion of piecewise linear PYPOWER costs is unsupported")
+    if row[MODEL] != POLYNOMIAL:
+        raise ValueError("Unknown PYPOWER generator cost model %s" % row[MODEL])
+    count = int(row[NCOST])
+    if count != row[NCOST] or count < 1 or COST + count > len(row):
+        raise ValueError("Invalid number of polynomial cost coefficients")
+    if count > 3:
+        raise NotImplementedError("Generator costs above quadratic degree are unsupported")
+    coefficients = zeros(3)
+    coefficients[:count] = row[COST:COST + count][::-1]
+    return coefficients
 
 
 def _gen_bus_info(ppc, idx_gen):
@@ -69,6 +59,10 @@ def _gen_bus_info(ppc, idx_gen):
 
     return current_bus_type, idx_bus, same_bus_gen_idx, first_same_bus_in_service_gen_idx, \
         last_same_bus_in_service_gen_idx
+
+
+def _is_line(from_kv, to_kv, branch):
+    return from_kv == to_kv and branch[8] in (0, 1) and branch[9] == 0
 
 
 def from_ppc(ppc, f_hz=50, validate_conversion=False, **kwargs):
@@ -138,23 +132,20 @@ def from_ppc(ppc, f_hz=50, validate_conversion=False, **kwargs):
     # unused data of ppc: Vm, Va (partwise: in ext_grid), zone
 
     # --- gen data -> create ext_grid, gen, sgen
-    gen_lookup = DataFrame(nan, columns=['element', 'element_type'],
-                           index=range(len(ppc['gen'][:, 0])))
-    # if in ppc is only one gen -> numpy initially uses one dim array -> change to two dim array
-    if len(ppc["gen"].shape) == 1:
-        ppc["gen"] = array(ppc["gen"], ndmin=2)
+    ppc = dict(ppc, gen=atleast_2d(ppc["gen"]))
+    gen_lookup = DataFrame(index=range(len(ppc["gen"])), columns=["element", "element_type"])
     for i in range(len(ppc['gen'][:, 0])):
         current_bus_type, current_bus_idx, same_bus_gen_idx, first_same_bus_in_service_gen_idx, \
             last_same_bus_in_service_gen_idx = _gen_bus_info(ppc, i)
         # create ext_grid
         if current_bus_type == 3:
             if i == first_same_bus_in_service_gen_idx:
-                gen_lookup.element.loc[i] = pp.create_ext_grid(
+                gen_lookup.at[i, "element"] = pp.create_ext_grid(
                     net, bus=current_bus_idx, vm_pu=ppc['gen'][last_same_bus_in_service_gen_idx, 5],
                     va_degree=ppc['bus'][current_bus_idx, 8], in_service=bool(ppc['gen'][i, 7] > 0),
                     max_p_mw=ppc['gen'][i, PMAX], min_p_mw=ppc['gen'][i, PMIN],
                     max_q_mvar=ppc['gen'][i, QMAX], min_q_mvar=ppc['gen'][i, QMIN])
-                gen_lookup.element_type.loc[i] = 'ext_grid'
+                gen_lookup.at[i, "element_type"] = 'ext_grid'
                 if ppc['gen'][i, 4] > ppc['gen'][i, 3]:
                     logger.info('min_q_mvar of gen %d must be less than max_q_mvar but is not.' % i)
                 if -ppc['gen'][i, 9] < -ppc['gen'][i, 8]:
@@ -164,13 +155,13 @@ def from_ppc(ppc, f_hz=50, validate_conversion=False, **kwargs):
         # create gen
         elif current_bus_type == 2:
             if i == first_same_bus_in_service_gen_idx:
-                gen_lookup.element.loc[i] = pp.create_gen(
+                gen_lookup.at[i, "element"] = pp.create_gen(
                     net, bus=current_bus_idx, vm_pu=ppc['gen'][last_same_bus_in_service_gen_idx, 5],
                     p_mw=ppc['gen'][i, 1],
                     in_service=bool(ppc['gen'][i, 7] > 0), controllable=True,
                     max_p_mw=ppc['gen'][i, PMAX], min_p_mw=ppc['gen'][i, PMIN],
                     max_q_mvar=ppc['gen'][i, QMAX], min_q_mvar=ppc['gen'][i, QMIN])
-                gen_lookup.element_type.loc[i] = 'gen'
+                gen_lookup.at[i, "element_type"] = 'gen'
                 if ppc['gen'][i, 1] < 0:
                     logger.info('p_mw of gen %d must be less than zero but is not.' % i)
                 if ppc['gen'][i, 4] > ppc['gen'][i, 3]:
@@ -181,13 +172,13 @@ def from_ppc(ppc, f_hz=50, validate_conversion=False, **kwargs):
                 current_bus_type = 1
         # create sgen
         if current_bus_type == 1:
-            gen_lookup.element.loc[i] = pp.create_sgen(
+            gen_lookup.at[i, "element"] = pp.create_sgen(
                 net, bus=current_bus_idx, p_mw=ppc['gen'][i, 1],
                 q_mvar=ppc['gen'][i, 2], type="", in_service=bool(ppc['gen'][i, 7] > 0),
                 max_p_mw=ppc['gen'][i, PMAX], min_p_mw=ppc['gen'][i, PMIN],
                 max_q_mvar=ppc['gen'][i, QMAX], min_q_mvar=ppc['gen'][i, QMIN],
                 controllable=True)
-            gen_lookup.element_type.loc[i] = 'sgen'
+            gen_lookup.at[i, "element_type"] = 'sgen'
             if ppc['gen'][i, 1] < 0:
                 logger.info('p_mw of sgen %d must be less than zero but is not.' % i)
             if ppc['gen'][i, 4] > ppc['gen'][i, 3]:
@@ -204,8 +195,7 @@ def from_ppc(ppc, f_hz=50, validate_conversion=False, **kwargs):
 
         from_vn_kv = ppc['bus'][from_bus, 9]
         to_vn_kv = ppc['bus'][to_bus, 9]
-        if (from_vn_kv == to_vn_kv) & ((ppc['branch'][i, 8] == 0) | (ppc['branch'][i, 8] == 1)) & \
-           (ppc['branch'][i, 9] == 0):  # create line
+        if _is_line(from_vn_kv, to_vn_kv, ppc["branch"][i]):
             Zni = ppc['bus'][to_bus, 9]**2/baseMVA  # ohm
             max_i_ka = ppc['branch'][i, 5]/ppc['bus'][to_bus, 9]/sqrt(3)
             if max_i_ka == 0.0:
@@ -256,35 +246,28 @@ def from_ppc(ppc, f_hz=50, validate_conversion=False, **kwargs):
                 net, hv_bus=hv_bus, lv_bus=lv_bus, sn_mva=sn, vn_hv_kv=vn_hv_kv,
                 vn_lv_kv=vn_lv_kv, vk_percent=sign(xk) * zk * sn * 100 / baseMVA,
                 vkr_percent=rk * sn * 100 / baseMVA, max_loading_percent=100,
-                pfe_kw=0, i0_percent=i0_percent, shift_degree=ppc['branch'][i, 9],
+                pfe_kw=0, i0_percent=i0_percent, in_service=bool(ppc['branch'][i, 10]),
+                shift_degree=ppc['branch'][i, 9] if tap_side == 'hv' else -ppc['branch'][i, 9],
                 tap_step_percent=abs(ratio_1) if ratio_1 else nan,
                 tap_pos=sign(ratio_1) if ratio_1 else nan,
                 tap_side=tap_side if ratio_1 else None, tap_neutral=0 if ratio_1 else nan)
     # unused data of ppc: rateB, rateC
 
-    # --- gencost -> create polynomial_cost, piecewise_cost
-    if 'gencost' in ppc:
-        if len(ppc['gencost'].shape) == 1:
-            # reshape gencost if only one gencost is given -> no indexError
-            ppc['gencost'] = ppc['gencost'].reshape((1, -1))
-        if ppc['gencost'].shape[0] <= gen_lookup.shape[0]:
-            idx_p = range(ppc['gencost'].shape[0])
-            idx_q = []
-        elif ppc['gencost'].shape[0] > gen_lookup.shape[0]:
-            idx_p = range(gen_lookup.shape[0])
-            idx_q = range(gen_lookup.shape[0], ppc['gencost'].shape[0])
-        if ppc['gencost'].shape[0] >= 2*gen_lookup.shape[0]:
-            idx_p = range(gen_lookup.shape[0])
-            idx_q = range(gen_lookup.shape[0], 2*gen_lookup.shape[0])
-        for idx in idx_p:
-            _create_costs(net, ppc, gen_lookup, 'p', idx)
-        for idx in idx_q:
-            _create_costs(net, ppc, gen_lookup, 'q', idx)
+    if 'gencost' in ppc and len(ppc['gencost']):
+        costs = atleast_2d(ppc['gencost'])
+        ng = len(gen_lookup)
+        if len(costs) > 2 * ng:
+            raise ValueError("More generator cost rows than active and reactive power variables")
+        for i in range(min(len(costs), ng)):
+            cp = _polynomial_coefficients(costs[i])
+            cq = _polynomial_coefficients(costs[ng + i]) if ng + i < len(costs) else zeros(3)
+            pp.create_poly_cost(net, gen_lookup.at[i, "element"], gen_lookup.at[i, "element_type"],
+                                cp1_eur_per_mw=cp[1], cp0_eur=cp[0], cp2_eur_per_mw2=cp[2],
+                                cq1_eur_per_mvar=cq[1], cq0_eur=cq[0], cq2_eur_per_mvar2=cq[2])
 
     # areas are unconverted
 
     if validate_conversion:
-        logger.setLevel(logging.DEBUG)
         if not validate_from_ppc(ppc, net, **kwargs):
             logger.error("Validation failed.")
 
@@ -292,18 +275,23 @@ def from_ppc(ppc, f_hz=50, validate_conversion=False, **kwargs):
 
 
 def _validate_diff_res(diff_res, max_diff_values):
-    to_iterate = set(max_diff_values.keys()) & {'gen_q_mvar', 'branch_p_mw', 'branch_q_mvar',
-                                                'gen_p_mw', 'bus_va_degree', 'bus_vm_pu'}
-    if not len(to_iterate):
-        logger.warning("There are no keys to validate.")
-    val = True
-    for i in to_iterate:
-        elm = i.split("_")[0]
-        sought = ["p", "q"] if elm != "bus" else ["vm", "va"]
-        col = int(array([0, 1])[[j in i for j in sought]][0]) if elm != "branch" else \
-            list(array([[0, 2], [1, 3]])[[j in i for j in sought]][0])
-        val &= bool(max_(abs(diff_res[elm][:, col])) < max_diff_values[i])
-    return val
+    columns = {"bus_vm_pu": ("bus", 0), "bus_va_degree": ("bus", 1),
+               "branch_p_mw": ("branch", [0, 2]), "branch_q_mvar": ("branch", [1, 3]),
+               "gen_p_mw": ("gen", 0), "gen_q_mvar": ("gen", 1)}
+    aliases = {"vm_pu": "bus_vm_pu", "va_degree": "bus_va_degree",
+               "p_branch_mw": "branch_p_mw", "q_branch_mvar": "branch_q_mvar",
+               "p_gen_mw": "gen_p_mw", "q_gen_mvar": "gen_q_mvar"}
+    if not isinstance(max_diff_values, dict) or not max_diff_values:
+        raise ValueError("At least one conversion tolerance is required")
+    matches = True
+    for name, limit in max_diff_values.items():
+        key = aliases.get(name, name)
+        if key not in columns or not isfinite(limit) or limit < 0:
+            raise ValueError("Invalid conversion tolerance %s=%s" % (name, limit))
+        table, col = columns[key]
+        if not (abs(diff_res[table][:, col]) <= limit).all():
+            matches = False
+    return matches
 
 
 def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
@@ -325,9 +313,11 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
         **pf_type** ("runpp", string) - Type of validated power flow. Possible are ("runpp",
             "rundcpp", "runopp", "rundcopp")
 
-        **max_diff_values** - Dict of maximal allowed difference values. The keys must be
-        'vm_pu', 'va_degree', 'p_branch_mw', 'q_branch_mvar', 'p_gen_mw' and 'q_gen_mvar' and
-        the values floats.
+        **max_diff_values** - Dictionary of nonnegative absolute tolerances. The quantities
+        are bus_vm_pu, bus_va_degree, branch_p_mw, branch_q_mvar, gen_p_mw and gen_q_mvar.
+        The aliases vm_pu, va_degree, p_branch_mw, q_branch_mvar, p_gen_mw and q_gen_mvar
+        are also accepted. Branch limits apply at both terminals. At a bus with parallel
+        generators, reactive power is compared for the group.
 
         **run** (True, bool or list of two bools) - changing the value to False avoids trying to run
             (optimal) loadflows. Giving a list of two bools addresses first pypower and second
@@ -343,28 +333,22 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
 
         import pandapower.converter as pc
 
-        net = cv.from_ppc(ppc_net, f_hz=50)
+        net = pc.from_ppc(ppc_net, f_hz=50)
 
-        conversion_success = cv.validate_from_ppc(ppc_net, net)
+        conversion_success = pc.validate_from_ppc(ppc_net, net)
 
     NOTE:
 
         The user has to take care that the loadflow results already are included in the provided \
         ppc_net or pypower is importable.
     """
-    # check in case of optimal powerflow comparison whether cost information exist
+    ppc_net = dict(ppc_net, gen=atleast_2d(ppc_net["gen"]))
+    if pf_type not in ("runpp", "rundcpp", "runopp", "rundcopp"):
+        raise ValueError("Unknown conversion validation method %s" % pf_type)
     if "opp" in pf_type:
-        if not (len(net.polynomial_cost) | len(net.piecewise_linear_cost)):
-            if "gencost" in ppc_net:
-                if not len(ppc_net["gencost"]):
-                    logger.debug('ppc and pandapower net do not include cost information.')
-                    return True
-                else:
-                    logger.error('The pandapower net does not include cost information.')
-                    return False
-            else:
-                logger.debug('ppc and pandapower net do not include cost information.')
-                return True
+        if bool(len(net.poly_cost) or len(net.pwl_cost)) != bool(len(ppc_net.get("gencost", []))):
+            logger.error("The networks disagree on the presence of dispatch costs.")
+            return False
 
     # guarantee run parameter as list, for pypower and pandapower (optimal) powerflow run
     run = [run, run] if isinstance(run, bool) else run
@@ -382,8 +366,9 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
                 ppc_net = rundcopf.rundcopf(ppc_net, ppopt)
             else:
                 raise ValueError("The pf_type %s is unknown" % pf_type)
-        except:
-            logger.debug("The pypower run did not work.")
+        except Exception:
+            logger.exception("The reference PYPOWER calculation failed.")
+            return False
     ppc_success = True
     if 'success' in ppc_net.keys():
         if ppc_net['success'] != 1:
@@ -396,62 +381,31 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
 
     # --- try to run a pandapower powerflow
     if run[1]:
-        if pf_type == "runpp":
-            try:
-                pp.runpp(net, init="dc", calculate_voltage_angles=True, trafo_model="pi")
-            except pp.LoadflowNotConverged:
+        try:
+            if pf_type == "runpp":
                 try:
-                    pp.runpp(net, calculate_voltage_angles=True, init="flat", trafo_model="pi")
+                    pp.runpp(net, init="dc", calculate_voltage_angles=True, trafo_model="pi")
                 except pp.LoadflowNotConverged:
-                    try:
-                        pp.runpp(net, trafo_model="pi", calculate_voltage_angles=False)
-                        if "bus_va_degree" in max_diff_values.keys():
-                            max_diff_values["bus_va_degree"] = 1e2 if max_diff_values[
-                                "bus_va_degree"] < 1e2 else max_diff_values["bus_va_degree"]
-                        logger.info("voltage_angles could be calculated.")
-                    except pp.LoadflowNotConverged:
-                        logger.error('The pandapower powerflow does not converge.')
-        elif pf_type == "rundcpp":
-            try:
+                    pp.runpp(net, init="flat", calculate_voltage_angles=True, trafo_model="pi")
+            elif pf_type == "rundcpp":
                 pp.rundcpp(net, trafo_model="pi")
-            except pp.LoadflowNotConverged:
-                logger.error('The pandapower dc powerflow does not converge.')
-        elif pf_type == "runopp":
+            elif pf_type == "runopp":
                 try:
                     pp.runopp(net, init="flat", calculate_voltage_angles=True)
                 except pp.OPFNotConverged:
-                    try:
-                        pp.runopp(net, init="pf", calculate_voltage_angles=True)
-                    except (pp.OPFNotConverged, pp.LoadflowNotConverged, KeyError):
-                        try:
-                            pp.runopp(net, init="flat", calculate_voltage_angles=False)
-                            logger.info("voltage_angles could be calculated.")
-                            if "bus_va_degree" in max_diff_values.keys():
-                                max_diff_values["bus_va_degree"] = 1e2 if max_diff_values[
-                                    "bus_va_degree"] < 1e2 else max_diff_values["bus_va_degree"]
-                        except pp.OPFNotConverged:
-                            try:
-                                pp.runopp(net, init="pf", calculate_voltage_angles=False)
-                                if "bus_va_degree" in max_diff_values.keys():
-                                    max_diff_values["bus_va_degree"] = 1e2 if max_diff_values[
-                                        "bus_va_degree"] < 1e2 else max_diff_values["bus_va_degree"]
-                                logger.info("voltage_angles could be calculated.")
-                            except (pp.OPFNotConverged, pp.LoadflowNotConverged, KeyError):
-                                logger.error('The pandapower optimal powerflow does not converge.')
-        elif pf_type == "rundcopp":
-            try:
+                    pp.runopp(net, init="pf", calculate_voltage_angles=True)
+            else:
                 pp.rundcopp(net)
-            except pp.LoadflowNotConverged:
-                logger.error('The pandapower dc optimal powerflow does not converge.')
-        else:
-            raise ValueError("The pf_type %s is unknown" % pf_type)
+        except (pp.OPFNotConverged, pp.LoadflowNotConverged):
+            logger.exception("The converted network did not converge.")
+            return False
 
     # --- prepare powerflow result comparison by reordering pp results as they are in ppc results
     if not ppc_success:
         return False
     if "opp" in pf_type:
         if not net.OPF_converged:
-            return
+            return False
     elif not net.converged:
         return False
 
@@ -461,105 +415,52 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
     ppc_res["bus"] = ppc_net['bus'][:, 7:9]
     ppc_res["gen"] = ppc_net['gen'][:, 1:3]
 
-    # --- pandapower bus result table
-    pp_res = dict.fromkeys(ppc_elms)
-    pp_res["bus"] = array(net.res_bus.sort_index()[['vm_pu', 'va_degree']])
+    # Match terminal powers in PPC order, including parallel elements and reversed transformers.
+    bus_indices = dict(zip(net.bus.name, net.bus.index))
+    pp_res = {"branch": [], "gen": []}
+    gen_indices = defaultdict(deque)
+    for kind in ("ext_grid", "gen", "sgen"):
+        elements = net[kind]
+        if kind == "sgen" and "controllable" in elements:
+            # Negative fixed demand is also imported as an sgen, before the PPC generator rows.
+            elements = elements.loc[elements.controllable.fillna(False)]
+        for idx, bus in elements.bus.items():
+            gen_indices[kind, bus].append(idx)
 
-    # --- pandapower gen result table
-    pp_res["gen"] = zeros([1, 2])
-    # consideration of parallel generators via storing how much generators have been considered
-    # each node
-    # if in ppc is only one gen -> numpy initially uses one dim array -> change to two dim array
-    if len(ppc_net["gen"].shape) == 1:
-        ppc_net["gen"] = array(ppc_net["gen"], ndmin=2)
-    GENS = DataFrame(ppc_net['gen'][:, [0]].astype(int))
-    GEN_uniq = GENS.drop_duplicates()
-    already_used_gen = Series(zeros(GEN_uniq.shape[0]).astype(int),
-                              index=GEN_uniq.iloc[:, 0].values)
-    change_q_compare = []
-    for i, j in GENS.iterrows():
-        current_bus_type, current_bus_idx, same_bus_gen_idx, first_same_bus_in_service_gen_idx, \
-            last_same_bus_in_service_gen_idx = _gen_bus_info(ppc_net, i)
-        if current_bus_type == 3 and i == first_same_bus_in_service_gen_idx:
-            pp_res["gen"] = append(pp_res["gen"], array(net.res_ext_grid[
-                    net.ext_grid.bus == current_bus_idx][['p_mw', 'q_mvar']]).reshape((1, 2)), 0)
-        elif current_bus_type == 2 and i == first_same_bus_in_service_gen_idx:
-            pp_res["gen"] = append(pp_res["gen"], array(net.res_gen[
-                    net.gen.bus == current_bus_idx][['p_mw', 'q_mvar']]).reshape((1, 2)), 0)
-        else:
-            pp_res["gen"] = append(pp_res["gen"], array(net.res_sgen[
-                net.sgen.bus == current_bus_idx][['p_mw', 'q_mvar']])[
-                already_used_gen.at[int(j.iloc[0])]].reshape((1, 2)), 0)
-            already_used_gen.at[int(j.iloc[0])] += 1
-            change_q_compare += [int(j.iloc[0])]
-    pp_res["gen"] = pp_res["gen"][1:, :]  # delete initial zero row
+    branch_indices = defaultdict(deque)
+    for kind, terminals in (("line", ["from_bus", "to_bus"]), ("trafo", ["hv_bus", "lv_bus"])):
+        for idx, first, second in net[kind][terminals].itertuples():
+            branch_indices[kind, first, second].append(idx)
 
-    # --- pandapower branch result table
-    pp_res["branch"] = zeros([1, 4])
-    # consideration of parallel branches via storing how often branches were considered
-    # each node-to-node-connection
+    gen_buses = ppc_net["gen"][:, GEN_BUS]
     try:
-        init1 = concat([net.line.from_bus, net.line.to_bus], axis=1,
-                       sort=True).drop_duplicates()
-        init2 = concat([net.trafo.hv_bus, net.trafo.lv_bus], axis=1,
-                       sort=True).drop_duplicates()
-    except TypeError:
-        # legacy pandas < 0.21
-        init1 = concat([net.line.from_bus, net.line.to_bus], axis=1).drop_duplicates()
-        init2 = concat([net.trafo.hv_bus, net.trafo.lv_bus], axis=1).drop_duplicates()
-    init1['hv_bus'] = nan
-    init1['lv_bus'] = nan
-    init2['from_bus'] = nan
-    init2['to_bus'] = nan
-    try:
-        already_used_branches = concat([init1, init2], axis=0, sort=True)
-    except TypeError:
-        # pandas < 0.21 legacy
-        already_used_branches = concat([init1, init2], axis=0)
-    already_used_branches['number'] = zeros([already_used_branches.shape[0], 1]).astype(int)
-    BRANCHES = DataFrame(ppc_net['branch'][:, [0, 1, 8, 9]])
-    for i in BRANCHES.index:
-        from_bus = pp.get_element_index(net, 'bus', name=int(ppc_net['branch'][i, 0]))
-        to_bus = pp.get_element_index(net, 'bus', name=int(ppc_net['branch'][i, 1]))
-        from_vn_kv = ppc_net['bus'][from_bus, 9]
-        to_vn_kv = ppc_net['bus'][to_bus, 9]
-        ratio = BRANCHES[2].at[i]
-        angle = BRANCHES[3].at[i]
-        # from line results
-        if (from_vn_kv == to_vn_kv) & ((ratio == 0) | (ratio == 1)) & (angle == 0):
-            pp_res["branch"] = append(pp_res["branch"], array(net.res_line[
-                (net.line.from_bus == from_bus) &
-                (net.line.to_bus == to_bus)]
-                [['p_from_mw', 'q_from_mvar', 'p_to_mw', 'q_to_mvar']])[
-                int(already_used_branches.number.loc[
-                   (already_used_branches.from_bus == from_bus) &
-                   (already_used_branches.to_bus == to_bus)].values.item())].reshape(1, 4), 0)
-            already_used_branches.number.loc[(already_used_branches.from_bus == from_bus) &
-                                             (already_used_branches.to_bus == to_bus)] += 1
-        # from trafo results
-        else:
-            if from_vn_kv >= to_vn_kv:
-                pp_res["branch"] = append(pp_res["branch"], array(net.res_trafo[
-                    (net.trafo.hv_bus == from_bus) &
-                    (net.trafo.lv_bus == to_bus)]
-                    [['p_hv_mw', 'q_hv_mvar', 'p_lv_mw', 'q_lv_mvar']])[
-                    int(already_used_branches.number.loc[
-                        (already_used_branches.hv_bus == from_bus) &
-                        (already_used_branches.lv_bus == to_bus)].values.item())].reshape(1, 4), 0)
-                already_used_branches.number.loc[(already_used_branches.hv_bus == from_bus) &
-                                                 (already_used_branches.lv_bus == to_bus)] += 1
-            else:  # switch hv-lv-connection of pypower connection buses
-                pp_res["branch"] = append(pp_res["branch"], array(net.res_trafo[
-                    (net.trafo.hv_bus == to_bus) &
-                    (net.trafo.lv_bus == from_bus)]
-                    [['p_lv_mw', 'q_lv_mvar', 'p_hv_mw', 'q_hv_mvar']])[
-                    int(already_used_branches.number.loc[
-                        (already_used_branches.hv_bus == to_bus) &
-                        (already_used_branches.lv_bus == from_bus)].values.item())].reshape(1, 4), 0)
-                already_used_branches.number.loc[
-                    (already_used_branches.hv_bus == to_bus) &
-                    (already_used_branches.lv_bus == from_bus)] += 1
-    pp_res["branch"] = pp_res["branch"][1:, :]  # delete initial zero row
+        bus_order = [bus_indices[number] for number in ppc_net["bus"][:, BUS_I]]
+        pp_res["bus"] = net.res_bus.loc[bus_order, ["vm_pu", "va_degree"]].values
+        for i, number in enumerate(gen_buses):
+            bus_type, _, _, first_online, _ = _gen_bus_info(ppc_net, i)
+            kind = {2: "gen", 3: "ext_grid"}.get(bus_type, "sgen") if i == first_online else "sgen"
+            idx = gen_indices[kind, bus_indices[number]].popleft()
+            pp_res["gen"].append(net["res_" + kind].loc[idx, ["p_mw", "q_mvar"]].values)
+
+        for row in ppc_net["branch"]:
+            first, second = bus_indices[row[0]], bus_indices[row[1]]
+            from_kv, to_kv = net.bus.vn_kv.at[first], net.bus.vn_kv.at[second]
+            if _is_line(from_kv, to_kv, row):
+                kind = "line"
+                columns = ["p_from_mw", "q_from_mvar", "p_to_mw", "q_to_mvar"]
+            else:
+                kind = "trafo"
+                columns = ["p_hv_mw", "q_hv_mvar", "p_lv_mw", "q_lv_mvar"]
+                if from_kv < to_kv:
+                    first, second = second, first
+                    columns = columns[2:] + columns[:2]
+            idx = branch_indices[kind, first, second].popleft()
+            pp_res["branch"].append(net["res_" + kind].loc[idx, columns].values)
+    except (KeyError, IndexError):
+        logger.exception("A PPC bus, generator or branch has no matching network result.")
+        return False
+    pp_res["gen"] = array(pp_res["gen"]).reshape(-1, 2)
+    pp_res["branch"] = array(pp_res["branch"]).reshape(-1, 4)
 
     # --- do the powerflow result comparison
     diff_res = dict.fromkeys(ppc_elms)
@@ -568,35 +469,7 @@ def validate_from_ppc(ppc_net, net, pf_type="runpp", max_diff_values={
     diff_res["branch"] = ppc_res["branch"] - pp_res["branch"]
     diff_res["gen"] = ppc_res["gen"] - pp_res["gen"]
     # comparison of buses with several generator units only as q sum
-    for i in GEN_uniq.loc[GEN_uniq[0].isin(change_q_compare)].index:
-        next_is = GEN_uniq.index[GEN_uniq.index > i]
-        if len(next_is) > 0:
-            next_i = next_is[0]
-        else:
-            next_i = GENS.index[-1] + 1
-        if (next_i - i) > 1:
-            diff_res["gen"][i:next_i, 1] = sum(diff_res["gen"][i:next_i, 1])
-    # logger info
-    logger.debug("Maximum voltage magnitude difference between pypower and pandapower: "
-                 "%.2e pu" % max_(abs(diff_res["bus"][:, 0])))
-    logger.debug("Maximum voltage angle difference between pypower and pandapower: "
-                 "%.2e degree" % max_(abs(diff_res["bus"][:, 1])))
-    logger.debug("Maximum branch flow active power difference between pypower and pandapower: "
-                 "%.2e MW" % max_(abs(diff_res["branch"][:, [0, 2]])))
-    logger.debug("Maximum branch flow reactive power difference between pypower and "
-                 "pandapower: %.2e MVAr" % max_(abs(diff_res["branch"][:, [1, 3]])))
-    logger.debug("Maximum active power generation difference between pypower and pandapower: "
-                 "%.2e MW" % max_(abs(diff_res["gen"][:, 0])))
-    logger.debug("Maximum reactive power generation difference between pypower and pandapower: "
-                 "%.2e MVAr" % max_(abs(diff_res["gen"][:, 1])))
-    if _validate_diff_res(diff_res, {"bus_vm_pu": 1e-3, "bus_va_degree": 1e-3, "branch_p_mw": 1e-6,
-                                     "branch_q_mvar": 1e-6}) and \
-            (max_(abs(diff_res["gen"])) > 1e-1).any():
-        logger.debug("The active/reactive power generation difference possibly results "
-                     "because of a pypower error. Please validate "
-                     "the results via pypower loadflow.")  # this occurs e.g. at ppc case9
-    # give a return
-    if isinstance(max_diff_values, dict):
-        return _validate_diff_res(diff_res, max_diff_values)
-    else:
-        logger.debug("'max_diff_values' must be a dict.")
+    for bus in set(gen_buses):
+        rows = gen_buses == bus
+        diff_res["gen"][rows, 1] = diff_res["gen"][rows, 1].sum()
+    return _validate_diff_res(diff_res, max_diff_values)

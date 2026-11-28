@@ -122,3 +122,61 @@ def test_case24():
 
 if __name__ == '__main__':
     pytest.main([__file__, "-xs"])
+
+
+@pytest.mark.parametrize("field", ["p_branch_mw", "branch_p_mw"])
+def test_validation_detects_changed_flow_at_receiving_end(field):
+    case = get_testgrids("case2_2", "ppc_testgrids.p")
+    grid = from_ppc(case)
+    pp.runpp(grid, calculate_voltage_angles=True, trafo_model="pi")
+    limits = {field: 1e-3}
+    assert validate_from_ppc(case, grid, run=False, max_diff_values=limits)
+    case["branch"][0, 15] += 0.01
+    assert not validate_from_ppc(case, grid, run=False, max_diff_values=limits)
+    assert limits == {field: 1e-3}
+
+
+def test_empty_or_unknown_tolerances_cannot_validate_a_network():
+    from pandapower.converter.pypower.from_ppc import _validate_diff_res
+    for limits in ({}, {"typo": 1e-4}, {"vm_pu": -1}):
+        with pytest.raises(ValueError):
+            _validate_diff_res({}, limits)
+
+
+def test_single_generator_costs_preserve_active_and_reactive_objective():
+    import numpy as np
+    case = get_testgrids("case2_2", "ppc_testgrids.p")
+    case["gen"] = case["gen"][0].copy()
+    # The stored load flow requires 102.66 MW and 58.65 Mvar from the slack.
+    # Give the generator enough capacity to make this an OPF-feasible input.
+    case["gen"][[3, 8]] = [100., 150.]
+    case["gencost"] = np.array([[2, 0, 0, 1, 7, 0, 0], [2, 0, 0, 3, 0.02, 3, 5]])
+    grid = from_ppc(case)
+    assert case["gen"].ndim == 1
+    assert len(grid.poly_cost) == 1
+    pp.runopp(grid, calculate_voltage_angles=True)
+    q = grid.res_ext_grid.q_mvar.iloc[0]
+    assert grid.res_cost == pytest.approx(7 + 0.02*q*q + 3*q + 5, abs=1e-6, rel=0)
+    case["gencost"] = case["gencost"][0]
+    assert from_ppc(case).poly_cost.cp0_eur.tolist() == [7]
+    assert case["gencost"].ndim == 1
+
+
+def test_reversed_phase_shifter_and_disconnected_parallel_transformer():
+    import numpy as np
+    case = get_testgrids("case2_2", "ppc_testgrids.p")
+    branch = case["branch"][0]
+    branch[[0, 1]] = branch[[1, 0]]
+    branch[8:10] = [0.95, 11]
+    # Independent PYPOWER runpf, case2_2 with a tap at the LV sending end.
+    case["bus"][1, 7:9] = [0.9237945542818459, 23.699675302549387]
+    branch[13:17] = [-100., -50., 102.6640367566996, 58.64608344690072]
+    case["gen"][0, 1:3] = branch[15:17]
+    case["branch"] = np.vstack([branch, branch])
+    case["branch"][1, 10] = 0
+    case["branch"][1, 13:17] = 0
+    grid = from_ppc(case)
+    assert grid.trafo.in_service.tolist() == [True, False]
+    assert validate_from_ppc(case, grid, run=[False, True])
+    assert grid.res_trafo.p_lv_mw.iloc[0] == pytest.approx(-100., abs=1e-6)
+    assert grid.res_trafo.p_lv_mw.iloc[1] == 0
