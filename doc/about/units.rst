@@ -1,68 +1,54 @@
-﻿.. _conventions:
+.. _conventions:
 
-============================    
 Unit System and Conventions
-============================
+===========================
 
-**Naming Conventions**
+Parameter names
+---------------
 
-Parameters are always named in the form of <parameter>_<unit>, such as:
+A suffix identifies the unit of a quantity. The prefixes ``min_`` and ``max_`` denote its lower and upper bounds. Use the same conventions when adding a parameter.
 
-.. tabularcolumns:: |l|l|
-.. csv-table:: 
+.. csv-table::
    :file: nameing1.csv
    :delim: ;
    :widths: 30, 30
 
-Constraint parameters are always named with max or min as the prefix to the variable which is constrained, for example:
-
-.. tabularcolumns:: |l|l|
-.. csv-table:: 
+.. csv-table::
    :file: nameing2.csv
    :delim: ;
    :widths: 30, 30
 
-It is advised to keep consistent with these naming conventions when extending the framework and introducing new parameters.
-   
-**Three Phase System**
+Balanced three-phase quantities
+-------------------------------
 
-For the three phase system, the following conventions apply:
+Voltages are line-to-line RMS values. Currents are RMS line currents. Active power in MW, reactive power in Mvar and apparent power in MVA are totals for all three phases. Their magnitudes satisfy :math:`|S| = \sqrt{3}\,V_{LL}\,|I|`. Transformer iron losses are entered in kW as ``pfe_kw``.
 
-    - voltage values are given as phase-to-phase voltages
-    - current values are given as phase currents
-    - power values are given as three-phase power flows
+Per-unit values
+---------------
 
-The power equation in the three phase system is therefore given as :math:`S = \sqrt3 \cdot V \cdot I`.
+Each bus uses its nominal line-to-line voltage ``net.bus.vn_kv`` as its voltage base. For a 20 kV bus, 0.98 pu corresponds to 19.6 kV. The system apparent power base ``net.sn_mva`` defaults to 1 MVA. Specify the original base when importing per-unit impedances.
 
-All power values are given in MW / MVA / MVar except the iron losses of transformers which are given in MW (pfe_mw).
+Power signs
+-----------
 
-**Per Unit System**
+For ``gen``, ``sgen`` and ``ext_grid``, positive P and Q indicate injection into the network. For ``load``, ``shunt``, ``ward``, ``xward``, ``storage`` and the net demand in ``res_bus``, positive P and Q indicate absorption. For example, charging storage consumes active power.
 
-Bus voltages are given in the per unit system. The per unit values are relative to the phase-to-phase voltages defined in net.bus.vn_kv for each bus. 
+At each line or transformer terminal, a positive value denotes power entering the branch. Adding the active powers at both terminals gives the branch losses. In this single-bus example the external grid supplies the difference between a load and a static generator.
 
-The rated apparent power for the per unit system can be defined with the net.sn_mva parameter when creating an empty network. The default value is :math:`S_{N} = 1 MVA`.
-The value should not be relevant in most applications since all power values are given in physical units.
+.. testcode::
 
-**Signing System**
+   import pandapower as pp
 
-There are three elements that have power values based on the generator viewpoint (positive active power means power consumption), which are:
-    - gen
-    - sgen
-    - ext_grid
-    
-For all other bus elements the signing is based on the consumer viewpoint (positive active power means power consumption):
-    - bus
-    - load
-    - shunt
-    - ward
-    - xward
-    - storage
- 
-The power flow values for branch elements (e.g. lines & transformers) are always defined as the power flow into the branch element (positive values means power flows into the element, negative power means power flows out of the element).
+   net = pp.create_empty_network()
+   bus = pp.create_bus(net, 20.)
+   pp.create_ext_grid(net, bus)
+   pp.create_load(net, bus, p_mw=0.7, q_mvar=0.2)
+   pp.create_sgen(net, bus, p_mw=0.25, q_mvar=0.05)
+   pp.runpp(net, numba=False)
+   assert abs(net.res_ext_grid.p_mw.iloc[0] - 0.45) < 1e-10
+   assert abs(net.res_ext_grid.q_mvar.iloc[0] - 0.15) < 1e-10
 
-**Frequency**
+Frequency
+---------
 
-The frequency can be defined when creating an empty network. The frequency is only used to calculate the shunt admittance of lines, since the line reactance is given directly in ohm per kilometer.
-The frequency is also relevant when calculating the peak factor :math:`\kappa` in the short circuit calculation.
-
-The standard frequency in pandapower is 50 Hz, and the pandapower standard types are also chosen for 50 Hz systems. If you use a different frequency, please be aware that the line reactance values might not be realistic.
+The network defaults to 50 Hz. Line charging susceptance depends on frequency and capacitance. Series reactance is supplied in ohms per kilometre. Choose reactances appropriate to the modelled frequency. Frequency also enters the short-circuit peak factor :math:`\kappa`.
