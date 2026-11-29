@@ -24,13 +24,9 @@ where the correction factor for the short-circuit resistance  :math:`K_L` is def
 
 .. math::
 
-  K_L=\left\{
-  \begin{array}{@{}ll@{}}
-            1 & \text{ for maximum short-circuit calculations} \\
-            1 + 0.04 K^{-1} (endtemp\_degree - 20°C) & \text{ for minimum short-circuit calculations} 
-  \end{array}\right.
+  K_{L,\max}=1,\qquad K_{L,\min}=1+0.004\,(T_{end}-20)
 
-The end temperature in degree after a fault has to be defined with the parameter endtemp\_degre in the line table.
+The end temperature in degree after a fault has to be defined with the parameter endtemp\_degree in the line table.
 
 Two-Winding Transformer
 -------------------------
@@ -41,9 +37,9 @@ The short-circuit impedance is calculated as:
    :nowrap:
 
    \begin{align*}
-   z_k &= \frac{vk\_percent}{100} \cdot \frac{1000}{sn\_kva} \cdot K_T \\
-   r_k &= \frac{vkr\_percent}{100} \cdot \frac{1000}{sn\_kva} \cdot K_T \\
-   x_k &= \sqrt{z^2 - r^2} \\
+   z_k &= \frac{vk\_percent}{100} \cdot \frac{S_{base}}{sn\_mva} \cdot K_T \\
+   r_k &= \frac{vkr\_percent}{100} \cdot \frac{S_{base}}{sn\_mva} \cdot K_T \\
+   x_k &= \sqrt{z_k^2 - r_k^2} \\
    \end{align*}    
 
 where the correction factor :math:`K_T` is defined in the standard as:
@@ -52,8 +48,7 @@ where the correction factor :math:`K_T` is defined in the standard as:
 
     K_{T} = 0.95 \frac{c_{max}}{1 + 0.6 x_T}
 
-where :math:`c_{max}` is the :ref:`voltage correction factor <c>` on the low voltage side of the transformer and :math:`x_T` is the transformer impedance relative to the
-rated values of the transformer.
+where :math:`c_{max}` is the :ref:`voltage correction factor <c>` on the low voltage side of the transformer and :math:`x_T` is the per-unit transformer reactance on its own rating.
 
 The ratio of the transformer is considered to be the nominal ratio, the tap changer positions are not considered according to the standard. 
 
@@ -63,7 +58,7 @@ Three Winding Transformers are modelled by three two-winding transformers:
 
 .. image:: branch3.png
 	:width: 15em
-	:alt: alternate Text
+	:alt: Three equivalent windings connected to a common star point
 	:align: center
 
 The conversion from one two to three two winding transformer parameter is described :ref:`here<trafo3w_model>`.

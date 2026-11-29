@@ -1222,3 +1222,623 @@ msgstr ""
 "línia. La potència activa en MW, la reactiva en Mvar i l’aparent en MVA són totals de "
 "les tres fases. Els mòduls compleixen :math:`|S| = \\sqrt{3}\\,V_{LL}\\,|I|`. Les "
 "pèrdues al ferro dels transformadors s’introdueixen en kW amb ``pfe_kw``."
+
+msgid "Asynchronous Motor"
+msgstr "Motor asíncron"
+
+msgid ""
+"In the equivalent voltage source method, a single source is applied at the fault "
+"location. Each upstream source contributes its internal impedance to the network "
+"admittance matrix. Loads and ordinary shunts are omitted from this fault model."
+msgstr ""
+"En el mètode de la font de tensió equivalent, s’aplica una única font al punt de "
+"defecte. Cada font d’alimentació contribueix a la matriu d’admitàncies de la xarxa amb "
+"la seva impedància interna. El model de defecte prescindeix de les càrregues i dels "
+"elements en derivació ordinaris."
+
+msgid ""
+"Model converter-fed generators, such as photovoltaic inverters, as static generators "
+"with ``current_source=True``. Set the nameplate apparent power ``sn_mva`` and the ratio "
+"``k`` of short-circuit current to rated current. An asynchronous motor uses its "
+"impedance model."
+msgstr ""
+"Modeleu els generadors connectats mitjançant convertidors, com els inversors "
+"fotovoltaics, com a generadors estàtics amb ``current_source=True``. Indiqueu la "
+"potència aparent nominal ``sn_mva`` i el quocient ``k`` entre el corrent de curtcircuit "
+"i el corrent nominal. Els motors asíncrons utilitzen el model d’impedància."
+
+msgid ""
+"Represent an induction motor with a static generator of ``type=\"motor\"``. Supply its "
+"rating in MVA, the locked-rotor to rated current ratio ``k`` and the resistance-to-"
+"reactance ratio ``rx``. Its admittance adds to the admittances of other machines "
+"connected at the same bus. For a 0.5 MVA motor at 0.4 kV with k = 7, the impedance "
+"magnitude is approximately 0.0457 ohms."
+msgstr ""
+"Representeu un motor d’inducció amb un generador estàtic de ``type=\"motor\"``. Indiqueu"
+" la potència nominal en MVA, la relació ``k`` entre el corrent amb el rotor blocat i el "
+"corrent nominal, i la relació resistència/reactància ``rx``. La seva admitància se suma "
+"a les de les altres màquines connectades a la mateixa barra. Per a un motor de 0,5 MVA a"
+" 0,4 kV amb k = 7, el mòdul de la impedància és d’uns 0,0457 ohms."
+
+msgid ""
+"Select the fault level and R/X ratio for the calculation case from the external grid "
+"table. Use ``s_sc_max_mva`` and ``rx_max`` for the maximum current, or ``s_sc_min_mva`` "
+"and ``rx_min`` for the minimum. With line-to-line voltage in kV and fault level in MVA, "
+"the following expressions give ohms."
+msgstr ""
+"Seleccioneu la potència de curtcircuit i la relació R/X a la taula de la xarxa externa. "
+"Per al corrent màxim, utilitzeu ``s_sc_max_mva`` i ``rx_max``. Per al mínim, "
+"``s_sc_min_mva`` i ``rx_min``. Amb la tensió entre fases en kV i la potència de "
+"curtcircuit en MVA, les expressions següents donen el resultat en ohms."
+
+msgid ""
+"Specify the machine rating ``sn_mva``, rated voltage ``vn_kv``, subtransient reactance "
+"``xdss_pu`` and power factor ``cos_phi`` in the generator table. The calculation uses "
+"the internal resistance ``rdss_pu`` when supplied. Otherwise it estimates resistance "
+"from the reactance, rated voltage and machine rating."
+msgstr ""
+"Indiqueu a la taula de generadors la potència nominal ``sn_mva``, la tensió nominal "
+"``vn_kv``, la reactància subtransitòria ``xdss_pu`` i el factor de potència ``cos_phi``."
+" El càlcul utilitza la resistència interna ``rdss_pu`` si està especificada. Si falta, "
+"l’estima a partir de la reactància, la tensió nominal i la potència nominal de la "
+"màquina."
+
+msgid "Synchronous Generator"
+msgstr "Generador síncron"
+
+msgid ""
+"This expression gives generator impedance per unit on the system base. The angle is "
+"obtained from the rated power factor."
+msgstr ""
+"Aquesta expressió dona la impedància del generador per unitat sobre la base del sistema."
+" L’angle s’obté a partir del factor de potència nominal."
+
+msgid ""
+"With rated power in MVA and nominal line-to-line bus voltage in kV, the source current "
+"is in kA. Its contribution at a different fault bus depends on the transfer impedance "
+"between the two buses."
+msgstr ""
+"Amb la potència nominal en MVA i la tensió nominal entre fases de la barra en kV, el "
+"corrent de la font s’obté en kA. La seva contribució a un defecte en una altra barra "
+"depèn de la impedància de transferència entre les dues barres."
+
+msgid "Branches are represented by a single short circuit impedance:"
+msgstr "En el càlcul de curtcircuit, cada branca es representa amb una impedància sèrie."
+
+msgid ""
+"For the short-circuit calculation, the loss parameters are neglected and the transformer"
+" correction factor is applied for the equivalent two-winding transformers as follows:"
+msgstr ""
+"El càlcul de curtcircuit prescindeix de les pèrdues en buit i aplica els factors de "
+"correcció a les tensions de curtcircuit de cada parell de debanats."
+
+msgid ""
+"Note that the correction factor has to be applied to the transformers before the wye-"
+"delta and not on the resulting two-winding transformers."
+msgstr ""
+"Apliqueu els factors als valors entre parells de debanats abans de calcular les "
+"impedàncies de l’estrella equivalent."
+
+msgid "Shunt admittances are neglected for all branch elements."
+msgstr "El model prescindeix de les admitàncies transversals de totes les branques."
+
+msgid ""
+"The conversion from one two to three two winding transformer parameter is described "
+":ref:`here<trafo3w_model>`."
+msgstr ""
+"La :ref:`conversió del model de tres debanats <trafo3w_model>` descriu com es calculen "
+"els paràmetres equivalents."
+
+msgid ""
+"The end temperature in degree after a fault has to be defined with the parameter "
+"endtemp\\_degree in the line table."
+msgstr ""
+"Indiqueu la temperatura final del conductor després del defecte, en graus Celsius, a "
+"``net.line.endtemp_degree``."
+
+msgid ""
+"The impedance element is a generic element that is not desribed in the standard. It is "
+"considered in the short-circuit calculation just as in the power flow as described "
+":ref:`here <impedance_model>`."
+msgstr ""
+"L’element genèric d’impedància utilitza el mateix :ref:`model elèctric "
+"<impedance_model>` que en el flux de potència. La norma no defineix un model específic "
+"per a aquest element."
+
+msgid ""
+"The ratio of the transformer is considered to be the nominal ratio, the tap changer "
+"positions are not considered according to the standard."
+msgstr ""
+"El càlcul utilitza la relació de transformació nominal i prescindeix de la posició del "
+"canviador de preses."
+
+msgid "Three Winding Transformers are modelled by three two-winding transformers:"
+msgstr ""
+"Un transformador de tres debanats es representa amb tres transformadors equivalents de "
+"dos debanats."
+
+msgid "Three equivalent windings connected to a common star point"
+msgstr "Tres debanats equivalents connectats a un punt d’estrella comú"
+
+msgid "Three-Winding Transformer"
+msgstr "Transformador de tres debanats"
+
+msgid "Two-Winding Transformer"
+msgstr "Transformador de dos debanats"
+
+#, python-brace-format
+msgid ""
+"where :math:`c_{max}` is the :ref:`voltage correction factor <c>` on the low voltage "
+"side of the transformer and :math:`x_T` is the per-unit transformer reactance on its own"
+" rating."
+msgstr ""
+"Aquí :math:`c_{max}` és el :ref:`factor de tensió <c>` al costat de baixa tensió del "
+"transformador i :math:`x_T` és la reactància per unitat referida als valors nominals del"
+" transformador."
+
+msgid "where the correction factor :math:`K_T` is defined in the standard as:"
+msgstr ""
+"El factor de correcció del transformador, :math:`K_T`, es calcula amb l’expressió "
+"següent."
+
+msgid "where the correction factor for the short-circuit resistance  :math:`K_L` is defined as:"
+msgstr "La resistència de la línia incorpora el factor de correcció :math:`K_L`."
+
+msgid "*\"CHP\"* - combined heating and power system"
+msgstr "*\"CHP\"* – sistema de cogeneració"
+
+msgid "*\"PV\"* - photovoltaic system"
+msgstr "*\"PV\"* – sistema fotovoltaic"
+
+msgid "*\"WP\"* - wind power system"
+msgstr "*\"WP\"* – sistema eòlic"
+
+msgid "*\"b\"* - busbar"
+msgstr "*\"b\"* – barra col·lectora"
+
+msgid "*\"cs\"* - underground cable system"
+msgstr "*\"cs\"* – cable subterrani"
+
+msgid "*\"m\"* - muff"
+msgstr "*\"m\"* – maniguet d’unió"
+
+msgid "*\"n\"* - node"
+msgstr "*\"n\"* – node"
+
+msgid "*\"ol\"* - overhead line"
+msgstr "*\"ol\"* – línia aèria"
+
+msgid ":ref:`Unit Systems and Conventions <conventions>`"
+msgstr ":ref:`Sistema d’unitats i convenis <conventions>`"
+
+msgid "Active power transmitted from 'from_bus' to 'to_bus'"
+msgstr "Potència activa transmesa de from_bus a to_bus"
+
+msgid ""
+"Bus power values are given in the consumer system. Therefore a bus with positive p_mw "
+"value consumes power while a bus with negative active power supplies power."
+msgstr ""
+"Els resultats de barra segueixen el conveni de consum. Un valor positiu de p_mw indica "
+"consum net i un valor negatiu indica injecció neta."
+
+msgid ""
+"Bus voltage limits can not be set for slack buses and will be ignored by the optimal "
+"power flow."
+msgstr ""
+"A les barres de referència, el flux òptim utilitza la consigna de tensió de la xarxa "
+"externa. Els límits de tensió de la barra no hi intervenen."
+
+msgid "Current at from bus [kA]"
+msgstr "Corrent al terminal d’origen [kA]"
+
+msgid "Current at to bus [kA]"
+msgstr "Corrent al terminal de destinació [kA]"
+
+msgid ""
+"Defining a line with length zero leads to a division by zero in the power flow and is "
+"therefore not allowed. Lines with a very low impedance might lead to convergence "
+"problems in the power flow for the same reason. If you want to directly connect two "
+"buses, please use the switch element instead of a line with a small impedance!"
+msgstr ""
+"Una línia de longitud nul·la provoca una divisió per zero. Una impedància molt baixa "
+"també pot impedir la convergència del flux de potència. Per connectar directament dues "
+"barres, utilitzeu un interruptor entre barres."
+
+msgid "Index of bus where the dc line ends"
+msgstr "Índex de la barra de destinació de la línia de corrent continu"
+
+msgid "Index of bus where the dc line starts"
+msgstr "Índex de la barra d’origen de la línia de corrent continu"
+
+msgid "Index of bus where the line ends"
+msgstr "Índex de la barra de destinació de la línia"
+
+msgid "Index of bus where the line starts"
+msgstr "Índex de la barra d’origen de la línia"
+
+msgid ""
+"Lines can be either created from the standard type library (create_line) or with custom "
+"values (create_line_from_parameters)."
+msgstr ""
+"Podeu crear una línia a partir d’un tipus estàndard amb create_line o especificar-ne els"
+" paràmetres amb create_line_from_parameters."
+
+msgid ""
+"Loads are modelled as PQ-buses in the power flow calculation, with an option to use the "
+"so-called ZIP load model, where a load is represented as a composition of constant power"
+" (P), constant current (I) and constant impedance (Z):"
+msgstr ""
+"El flux de potència modela les càrregues com a injeccions PQ. El model ZIP permet "
+"repartir la càrrega entre potència constant (P), corrent constant (I) i impedància "
+"constant (Z)."
+
+msgid ""
+"Loads should always have a positive p_mw value, since all power values are given in the "
+"consumer system. If you want to model constant generation, use a Static Generator (sgen "
+"element) instead of a negative load."
+msgstr ""
+"Una càrrega utilitza el conveni de consum, amb p_mw positiva quan absorbeix potència. "
+"Modeleu la generació constant amb un generador estàtic (sgen)."
+
+msgid "Maximum active power [MW]"
+msgstr "Potència activa màxima [MW]"
+
+msgid "Maximum active power transmission"
+msgstr "Potència activa màxima transmesa"
+
+msgid "Maximum loading of the line"
+msgstr "Càrrega màxima de la línia"
+
+msgid "Maximum of i_from_ka and i_to_ka [kA]"
+msgstr "Valor màxim entre i_from_ka i i_to_ka [kA]"
+
+msgid "Maximum reactive power [MVar]"
+msgstr "Potència reactiva màxima [Mvar]"
+
+msgid "Maximum reactive power at from bus"
+msgstr "Potència reactiva màxima a l’origen"
+
+msgid "Maximum reactive power at to bus"
+msgstr "Potència reactiva màxima a la destinació"
+
+msgid "Maximum voltage"
+msgstr "Tensió màxima"
+
+msgid "Minimum active power [MW]"
+msgstr "Potència activa mínima [MW]"
+
+msgid "Minimum reactive power [MVar]"
+msgstr "Potència reactiva mínima [Mvar]"
+
+msgid "Minimum reactive power at from bus"
+msgstr "Potència reactiva mínima a l’origen"
+
+msgid "Minimum reactive power at to bus"
+msgstr "Potència reactiva mínima a la destinació"
+
+msgid "Minimum voltage"
+msgstr "Tensió mínima"
+
+msgid "Naming conventions:"
+msgstr "Convencions de nomenclatura"
+
+msgid ""
+"R/X ratio for short circuit impedance. Only relevant if type is specified as motor so "
+"that sgen is treated as asynchronous motor"
+msgstr "Relació R/X de la impedància de curtcircuit del motor asíncron (type=\"motor\")"
+
+msgid "Ratio of short-circuit current to rated current"
+msgstr "Quocient entre el corrent de curtcircuit i el corrent nominal"
+
+msgid "Relative transmission loss in percent of active power transmission"
+msgstr "Pèrdues relatives de transmissió, en percentatge de la potència activa transmesa"
+
+msgid "Short-Circuit end temperature of the line"
+msgstr "Temperatura del conductor al final del curtcircuit"
+
+msgid ""
+"States if load is controllable or not, load will not be used as a flexibilty if it is "
+"not controllable"
+msgstr "indica si l’optimitzador pot modificar la càrrega"
+
+msgid ""
+"States if sgen is controllable or not, sgen will not be used as a flexibilty if it is "
+"not controllable"
+msgstr "indica si l’optimitzador pot modificar la injecció del generador estàtic"
+
+msgid "Static Generators are modelled as PQ-buses in the power flow calculation:"
+msgstr "Els generadors estàtics es modelen amb injeccions PQ en el flux de potència."
+
+msgid ""
+"Static generators should always have a positive p_mw value, since all power values are "
+"given in the generator convention. If you want to model constant power consumption, it "
+"is recommended to use a load element instead of a static generator with negative active "
+"power value. If you want to model a voltage controlled generator, use the generator "
+"element."
+msgstr ""
+"El generador estàtic utilitza el conveni de generació. Una p_mw positiva representa "
+"injecció de potència activa. Utilitzeu una càrrega per modelar un consum constant i un "
+"generador regulat en tensió per modelar una barra PV."
+
+msgid "The PQ-Values are calculated from the parameter table values as:"
+msgstr "Les potències activa i reactiva es calculen a partir dels paràmetres de la taula."
+
+msgid ""
+"The apparent power value sn_mva is provided as additional information for usage in "
+"controller or other applications based on panadapower. It is not considered in the power"
+" flow!"
+msgstr ""
+"La potència aparent nominal sn_mva és informació addicional per als controladors i "
+"altres aplicacions. El flux de potència pren les potències activa i reactiva de la "
+"càrrega."
+
+msgid "The load power values are then defines as:"
+msgstr "Les potències de la càrrega s’obtenen amb les expressions següents."
+
+msgid "The power flow bus results are defined as:"
+msgstr "Els resultats del flux de potència a les barres es calculen amb les expressions següents."
+
+msgid "The power flow results in the net.res_line table are defined as:"
+msgstr ""
+"Els resultats del flux de potència a net.res_line es defineixen amb les expressions "
+"següents."
+
+#, python-brace-format
+msgid ""
+"The power values in the net.res_load table are equivalent to :math:`P_{load}` and "
+":math:`Q_{load}`."
+msgstr "Les potències de net.res_load corresponen a :math:`P_{load}` i :math:`Q_{load}`."
+
+#, python-brace-format
+msgid ""
+"The power values in the net.res_sgen table are equivalent to :math:`P_{sgen}` and "
+":math:`Q_{sgen}`."
+msgstr "Les potències de net.res_sgen corresponen a :math:`P_{sgen}` i :math:`Q_{sgen}`."
+
+msgid ""
+"The state estimation results are put into *net.res_bus_est* with the same definition as "
+"in *net.res_bus*."
+msgstr ""
+"Els resultats de l’estimació d’estat es desen a *net.res_bus_est*. Les magnituds tenen "
+"la mateixa definició que a *net.res_bus*."
+
+msgid ""
+"The state estimation results are put into *net.res_line_est* with the same definition as"
+" in *net.res_line*."
+msgstr ""
+"Els resultats de l’estimació d’estat es desen a *net.res_line_est* amb les mateixes "
+"definicions que a *net.res_line*."
+
+msgid "Total transmission loss in MW"
+msgstr "Pèrdues de transmissió en MW"
+
+msgid "Voltage setpoint at from bus"
+msgstr "Consigna de tensió a la barra d’origen"
+
+msgid "Voltage setpoint at to bus"
+msgstr "Consigna de tensió a la barra de destinació"
+
+msgid ""
+"What part of the load is considered constant with constant power, constant current or "
+"constant impedance is defined as follows:"
+msgstr "Les fraccions de la càrrega a potència, corrent i impedància constants es calculen així."
+
+msgid "active power flow into the line at \"from\" bus [MW]"
+msgstr "potència activa que entra a la línia pel terminal d’origen [MW]"
+
+msgid "active power flow into the line at \"to\" bus [MW]"
+msgstr "potència activa que entra a la línia pel terminal de destinació [MW]"
+
+msgid "active power flow into the line at 'from_bus' [MW]"
+msgstr "potència activa que entra a la línia pel terminal from_bus [MW]"
+
+msgid "active power flow into the line at 'to_bus' [MW]"
+msgstr "potència activa que entra a la línia pel terminal to_bus [MW]"
+
+msgid "active power losses of the line [MW]"
+msgstr "pèrdues de potència activa a la línia [MW]"
+
+msgid "active power of the load [MW]"
+msgstr "potència activa de la càrrega [MW]"
+
+msgid "active power of the static generator [MW]"
+msgstr "potència activa del generador estàtic [MW]"
+
+msgid "boolean"
+msgstr "booleà"
+
+msgid "can be used to group buses, for example network groups / regions"
+msgstr "permet agrupar les barres per xarxa o per regió"
+
+msgid "capacitance of the line [nano Farad per km]"
+msgstr "capacitat de la línia [nF/km]"
+
+msgid "derating factor (scaling) for max_i_ka"
+msgstr "factor de reducció de la intensitat admissible max_i_ka"
+
+msgid "dielectric conductance of the line [micro Siemens per km]"
+msgstr "conductància dielèctrica de la línia [µS/km]"
+
+msgid "float"
+msgstr "nombre de coma flotant"
+
+msgid "integer"
+msgstr "enter"
+
+msgid "length of the line [km]"
+msgstr "longitud de la línia [km]"
+
+msgid "line loading [%]"
+msgstr "càrrega de la línia [%]"
+
+msgid "maximal thermal current [kilo Ampere]"
+msgstr "corrent tèrmic màxim admissible [kA]"
+
+msgid "name of the bus"
+msgstr "nom de la barra"
+
+msgid "name of the generator"
+msgstr "nom del generador"
+
+msgid "name of the line"
+msgstr "nom de la línia"
+
+msgid "name of the load"
+msgstr "nom de la càrrega"
+
+msgid "name of the static generator"
+msgstr "nom del generador estàtic"
+
+msgid "number of parallel line systems"
+msgstr "nombre de circuits de línia en paral·lel"
+
+msgid ""
+"pandapower assumes that nominal voltage of from bus and to bus are equal, which means "
+"pandapower does not support lines that connect different voltage levels. If you want to "
+"connect different voltage levels, either use a transformer or an impedance element."
+msgstr ""
+"Els dos extrems d’una línia han de tenir la mateixa tensió nominal. Per connectar "
+"nivells de tensió diferents, utilitzeu un transformador o un element d’impedància."
+
+msgid ""
+"percentage of p_mw and q_mvar that is associated to constant current load at rated "
+"voltage [:math:`\\%`]"
+msgstr "percentatge de p_mw i q_mvar que correspon a corrent constant a la tensió nominal [%]"
+
+msgid ""
+"percentage of p_mw and q_mvar that is associated to constant impedance load at rated "
+"voltage [:math:`\\%`]"
+msgstr "percentatge de p_mw i q_mvar que correspon a impedància constant a la tensió nominal [%]"
+
+msgid "rated power of the load [MVA]"
+msgstr "potència aparent nominal de la càrrega [MVA]"
+
+msgid "rated power of the static generator [MVA]"
+msgstr "potència aparent nominal del generador estàtic [MVA]"
+
+msgid "rated voltage of the bus [kV]"
+msgstr "tensió nominal entre fases de la barra [kV]"
+
+msgid "reactance of the line [Ohm per km]"
+msgstr "reactància sèrie de la línia [Ω/km]"
+
+msgid "reactive power consumption of the line [MVar]"
+msgstr "consum de potència reactiva de la línia [Mvar]"
+
+msgid "reactive power flow into the line at \"from\" bus [MVar]"
+msgstr "potència reactiva que entra a la línia pel terminal d’origen [Mvar]"
+
+msgid "reactive power flow into the line at \"to\" bus [MVar]"
+msgstr "potència reactiva que entra a la línia pel terminal de destinació [Mvar]"
+
+msgid "reactive power flow into the line at 'from_bus' [Mvar]"
+msgstr "potència reactiva que entra a la línia pel terminal from_bus [Mvar]"
+
+msgid "reactive power flow into the line at 'to_bus' [Mvar]"
+msgstr "potència reactiva que entra a la línia pel terminal to_bus [Mvar]"
+
+msgid "reactive power of the load [MVar]"
+msgstr "potència reactiva de la càrrega [Mvar]"
+
+msgid "reactive power of the static generator [MVar]"
+msgstr "potència reactiva del generador estàtic [Mvar]"
+
+msgid "resistance of the line [Ohm per km]"
+msgstr "resistència de la línia [Ω/km]"
+
+msgid "resulting active power demand [MW]"
+msgstr "demanda neta de potència activa [MW]"
+
+msgid "resulting active power demand after scaling [MW]"
+msgstr "demanda de potència activa amb el factor d’escala aplicat [MW]"
+
+msgid "resulting active power demand after scaling and after considering voltage dependence [MW]"
+msgstr ""
+"demanda de potència activa després d’aplicar el factor d’escala i la dependència de la "
+"tensió [MW]"
+
+msgid "resulting reactive power demand [Mvar]"
+msgstr "demanda neta de potència reactiva [Mvar]"
+
+msgid "resulting reactive power demand after scaling [MVar]"
+msgstr "demanda de potència reactiva amb el factor d’escala aplicat [Mvar]"
+
+msgid ""
+"resulting reactive power demand after scaling and after considering voltage dependence "
+"[MVar]"
+msgstr ""
+"demanda de potència reactiva després d’aplicar el factor d’escala i la dependència de la"
+" tensió [Mvar]"
+
+msgid "scaling factor for active and reactive power"
+msgstr "factor d’escala de les potències activa i reactiva"
+
+msgid "scaling factor for the active and reactive power"
+msgstr "factor d’escala de les potències activa i reactiva"
+
+msgid "specifies if DC line is in service"
+msgstr "indica si la línia de corrent continu està en servei"
+
+msgid "specifies if the bus is in service."
+msgstr "indica si la barra està en servei"
+
+msgid "specifies if the line is in service."
+msgstr "indica si la línia està en servei"
+
+msgid "specifies if the load is in service."
+msgstr "indica si la càrrega està en servei"
+
+msgid ""
+"standard type which can be used to easily define line parameters with the pandapower "
+"standard type library"
+msgstr "tipus de la biblioteca estàndard que proporciona els paràmetres de la línia"
+
+msgid "string"
+msgstr "cadena de text"
+
+msgid "type of generator"
+msgstr "tipus de generador"
+
+msgid "type of line"
+msgstr "tipus de línia"
+
+msgid "type variable to classify buses"
+msgstr "camp de classificació de la barra"
+
+msgid "voltage angle [degree]"
+msgstr "angle de la tensió [graus]"
+
+msgid "voltage angle at 'from_bus' [degree]"
+msgstr "angle de la tensió a la barra d’origen [graus]"
+
+msgid "voltage angle at 'to_bus' [degree]"
+msgstr "angle de la tensió a la barra de destinació [graus]"
+
+msgid "voltage magnitude [p.u]"
+msgstr "mòdul de la tensió [pu]"
+
+msgid "voltage magnitude at 'from_bus' [p.u]"
+msgstr "mòdul de la tensió a la barra d’origen [pu]"
+
+msgid "voltage magnitude at 'to_bus' [p.u]"
+msgstr "mòdul de la tensió a la barra de destinació [pu]"
+
+msgid ""
+"This minimum-current example models the external grids as the only sources. Their "
+"specified fault level is 100 MVA at 110 kV. Converter fault contributions are disabled. "
+"The line resistance uses a final conductor temperature of 80 °C."
+msgstr ""
+"Aquest exemple de corrent mínim considera que les xarxes externes són les úniques fonts."
+" Tenen una potència de curtcircuit de 100 MVA a 110 kV. S’han desactivat les aportacions"
+" dels convertidors. La resistència de les línies es calcula amb una temperatura final "
+"del conductor de 80 °C."
+
+msgid ""
+"Single-phase calculations in this fork provide maximum initial bus currents. Minimum "
+"single-phase current, single-phase branch currents, peak current and thermal current "
+"require a different calculation. Requesting those combinations raises an explicit error."
+msgstr ""
+"Per als defectes monofàsics, aquesta versió calcula el corrent inicial màxim a les "
+"barres. El corrent mínim, els corrents de branca, el corrent de pic i el corrent tèrmic "
+"monofàsics requereixen un altre càlcul. Si se sol·licita alguna d’aquestes combinacions,"
+" la funció retorna un error explícit."
