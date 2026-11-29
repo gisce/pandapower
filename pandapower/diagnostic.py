@@ -31,54 +31,20 @@ log_message_sep = ("\n --------\n")
 def diagnostic(net, report_style='detailed', warnings_only=False, return_result_dict=True,
                overload_scaling_factor=0.001, min_r_ohm=0.001, min_x_ohm=0.001, min_r_pu=1e-05,
                min_x_pu=1e-05, nom_voltage_tolerance=0.3, numba_tolerance=1e-05):
-    """
-    Tool for diagnosis of pandapower networks. Identifies possible reasons for non converging loadflows.
+    """Run network checks and optionally write a diagnostic report.
 
-    INPUT:
-     **net** (pandapowerNet) : pandapower network
-
-    OPTIONAL:
-     - **report_style** (string, 'detailed') : style of the report, that gets ouput in the console
-
-      'detailled': full report with high level of additional descriptions
-
-      'compact'  : more compact report, containing essential information only
-
-      'None'     : no report
-
-
-     - **warnings_only** (boolean, False): Filters logging output for warnings
-
-      True: logging output for errors only
-
-      False: logging output for all checks, regardless if errors were found or not
-
-
-     - **return_result_dict** (boolean, True): returns a dictionary containing all check results
-
-      True: returns dict with all check results
-
-      False: no result dict
-
-     - **overload_scaling_factor** (float, 0.001): downscaling factor for loads and generation \
-     for overload check
-
-     - **lines_min_length_km** (float, 0): minimum length_km allowed for lines
-
-     - **lines_min_z_ohm** (float, 0): minimum z_ohm allowed for lines
-
-     - **nom_voltage_tolerance** (float, 0.3): highest allowed relative deviation between nominal \
-     voltages and bus voltages
-
-    OUTPUT:
-     - **diag_results** (dict): dict that contains the indices of all elements where errors were found
-
-      Format: {'check_name': check_results}
-
-    EXAMPLE:
-
-    <<< pandapower.diagnostic(net, report_style='compact', warnings_only=True)
-
+    :param net: Network to inspect. Diagnostic power flows update its result tables.
+    :param report_style: Choose ``"detailed"``, ``"compact"`` or ``None``.
+    :param warnings_only: Limit the report to findings and checks that raised an exception.
+    :param return_result_dict: Return a dictionary of findings keyed by check name.
+    :param overload_scaling_factor: Load or generation scaling to try after a failed power flow.
+    :param min_r_ohm: Lower resistance threshold for lines and extended Ward equivalents, in ohms.
+    :param min_x_ohm: Lower reactance threshold for lines and extended Ward equivalents, in ohms.
+    :param min_r_pu: Lower resistance threshold for impedance elements, per unit.
+    :param min_x_pu: Lower reactance threshold for impedance elements, per unit.
+    :param nom_voltage_tolerance: Allowed relative deviation between equipment and bus rated voltages.
+    :param numba_tolerance: Absolute tolerance when comparing accelerated and unaccelerated results.
+    :returns: Findings by check name, or ``None`` when ``return_result_dict=False``.
     """
     diag_functions = ["missing_bus_indices(net)",
                       "disconnected_elements(net)",

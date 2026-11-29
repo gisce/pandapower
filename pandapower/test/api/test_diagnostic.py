@@ -900,7 +900,7 @@ def test_nominal_voltages_dont_match(test_net, diag_params, diag_errors, report_
 
 
 
-def test_wrong_reference_system(test_net, diag_params, diag_errors, report_methods):
+def test_wrong_reference_system(test_net, diag_params, diag_errors, report_methods, caplog):
     net = copy.deepcopy(test_net)
     check_function = 'wrong_reference_system'
     diag_params = copy.deepcopy(diag_params)
@@ -924,6 +924,20 @@ def test_wrong_reference_system(test_net, diag_params, diag_errors, report_metho
         except:
             report_check = False
         assert report_check
+    assert "1 gen(s) with negative p_mw" in caplog.text
+    assert "1 sgen(s) with negative p_mw" in caplog.text
+    assert "positive for generation" in caplog.text
+
+
+def test_warnings_only_reports_failed_checks(caplog):
+    grid = pp.create_empty_network()
+    bus = pp.create_bus(grid, 10.)
+    pp.create_ext_grid(grid, bus)
+    pp.create_load(grid, bus, p_mw=1.)
+    del grid.load["p_mw"]
+    pp.diagnostic(grid, report_style="compact", warnings_only=True)
+    assert "Check for wrong reference system failed" in caplog.text
+    assert "p_mw" in caplog.text
 
 
 def test_disconnected_elements(test_net, diag_params, diag_errors, report_methods):
