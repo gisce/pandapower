@@ -116,3 +116,41 @@ def test_legacy_polynomial_objective_at_fixed_dispatch():
     pp.runopp(grid)
     expected = 0.001*40**2 + 0.05*40 + 3. + 0.007*12**2 + 0.02*12 + 4.
     np.testing.assert_allclose(grid.res_cost, expected, rtol=0, atol=1e-7)
+
+
+@pytest.mark.parametrize("nominal_kva", [None, 25000.])
+def test_versionless_shunt_only_export(nominal_kva):
+    path = os.path.join(pp.pp_dir, "test", "test_files", "old_versions", "example_1.2.0.json")
+    with open(path) as source:
+        archived = json.load(source)
+    # Some column-oriented exports omit empty tables and version metadata.
+    data = {key: archived[key] for key in ("bus", "ext_grid", "shunt")}
+    data["ext_grid"]["bus"]["0"] = data["shunt"]["bus"]["0"]
+    if nominal_kva is not None:
+        data["sn_kva"] = nominal_kva
+    restored = pp.from_json(StringIO(text_type(json.dumps(data))))
+    assert restored.sn_mva == (1. if nominal_kva is None else 25.)
+    assert restored.shunt.at[0, "q_mvar"] == pytest.approx(-0.960)
+    pp.runpp(restored, numba=False)
+    # The archived capacitor consumes -960 kvar at nominal voltage.
+    expected = -0.960 * 1.03**2
+    assert restored.res_shunt.at[0, "q_mvar"] == pytest.approx(expected, abs=1e-10)
+    assert restored.res_ext_grid.at[0, "q_mvar"] == pytest.approx(expected, abs=1e-10)
+
+
+@pytest.mark.parametrize("column,exponent", [("const_z_percent", 2), ("const_i_percent", 1)])
+def test_partial_zip_schema_preserves_voltage_dependence(column, exponent):
+    net = pp.create_empty_network()
+    bus = pp.create_bus(net, 20.)
+    pp.create_ext_grid(net, bus, vm_pu=0.9)
+    pp.create_load(net, bus, p_mw=2., q_mvar=0.4)
+    net.load[column] = 60.
+    other = "const_z_percent" if exponent == 1 else "const_i_percent"
+    del net.load[other]
+    pp.convert_format(net)
+    assert net.load.at[0, column] == 60.
+    assert net.load.at[0, other] == 0.
+    pp.runpp(net, numba=False)
+    scale = 0.4 + 0.6 * 0.9**exponent
+    np.testing.assert_allclose(net.res_load.loc[0, ["p_mw", "q_mvar"]].values,
+                               [2. * scale, 0.4 * scale], rtol=0, atol=1e-10)

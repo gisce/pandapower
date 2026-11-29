@@ -28,7 +28,7 @@ import numpy
 
 from pandapower.auxiliary import pandapowerNet
 from pandapower.create import create_empty_network
-from pandapower.convert_format import convert_format
+from pandapower.convert_format import _uses_legacy_units, convert_format
 from pandapower.io_utils import to_dict_of_dfs, from_dict_of_dfs, PPJSONEncoder, PPJSONDecoder
 
 
@@ -415,7 +415,7 @@ def from_json_dict(json_dict):
             net[key] = json_dict[key]
     if ("version" not in json_dict and
             "version" not in json_dict.get("parameters", {}).get("parameter", {}) and
-            any("p_kw" in net[t] for t in ("load", "sgen", "gen"))):
+            _uses_legacy_units(net)):
         net.pop("version", None)
     return net
 

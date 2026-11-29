@@ -12,6 +12,18 @@ from pandapower.create import create_empty_network, create_poly_cost
 from pandapower.results import reset_results
 from pandapower._version import FORMAT_VERSION
 
+def _uses_legacy_units(net):
+    if "sn_kva" in net:
+        return True
+    # Partial column-oriented exports may contain only a shunt or a transformer.
+    # Core loss pfe_kw is also used in modern networks and is not a discriminator.
+    signatures = (("load", "p_kw"), ("sgen", "p_kw"), ("gen", "p_kw"),
+                  ("storage", "p_kw"), ("shunt", "q_kvar"), ("ward", "ps_kw"),
+                  ("xward", "ps_kw"), ("dcline", "p_kw"), ("trafo", "sn_kva"),
+                  ("trafo3w", "sn_hv_kva"), ("impedance", "sn_kva"))
+    return any(column in net.get(table, {}) for table, column in signatures)
+
+
 def convert_format(net):
     """
     Converts old nets to new format to ensure consistency. The converted net is returned.
@@ -20,7 +32,7 @@ def convert_format(net):
     if stored_version is None:
         # Some GISCE exports omit the version but retain the original column
         # names. Determine the unit system before filling missing tables.
-        legacy_units = any("p_kw" in net.get(table, {}) for table in ("load", "sgen", "gen"))
+        legacy_units = _uses_legacy_units(net)
     else:
         revision = version.parse(six.text_type(stored_version))
         if revision > version.parse(FORMAT_VERSION):
@@ -153,9 +165,9 @@ def _add_missing_columns(net):
         net.trafo3w["tap_at_star_point"] = False
     if not "tap_step_degree" in net.trafo3w:
         net.trafo3w["tap_step_degree"] = 0
-    if "const_z_percent" not in net.load or "const_i_percent" not in net.load:
-        net.load["const_z_percent"] = np.zeros(net.load.shape[0])
-        net.load["const_i_percent"] = np.zeros(net.load.shape[0])
+    for column in ("const_z_percent", "const_i_percent"):
+        if column not in net.load:
+            net.load[column] = 0.
 
     if "vn_kv" not in net["shunt"]:
         net.shunt["vn_kv"] = net.bus.vn_kv.loc[net.shunt.bus.values].values
