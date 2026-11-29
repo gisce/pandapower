@@ -9,7 +9,20 @@ GISCE 2.0.2.dev0 (unreleased)
   and the optimal power flow derivatives and reactive piecewise-linear costs.
 - Preserve numerical data types, non-consecutive element indices and plotting
   coordinates across the tested NumPy, pandas and Matplotlib versions.
-- Qualify AC and DC results on the legacy and modern scientific stacks.
+- Preserve the individual voltage dependence of ZIP loads sharing a bus.
+  The Iwamoto Newton method handles networks with voltage-controlled buses.
+- Preserve active and reactive polynomial cost coefficients during historical
+  JSON and PPC conversion. Check both branch terminals and reverse-oriented
+  phase shifters against the requested conversion tolerances.
+- Correct the motor rating and contributions of parallel sources for fault
+  studies. Use the correct winding admittance and current base at each
+  transformer terminal, and the network frequency in thermal fault current.
+- Reproduce Dickert feeder demand and lateral positions across Python versions.
+- Preserve nested tuples in pandas JSON data and place switch symbols at
+  their connected busbars.
+- Test AC and DC power flow and clean installations on CPython 2.7.18 and
+  3.10 through 3.14. Include dependency constraints, GitHub Actions workflows
+  and Sphinx guides with executable examples in English, Catalan and Spanish.
 - Package the fork as gisce-pandapower with the pandapower import name.
 
 Upstream development after 2.0.1

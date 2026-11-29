@@ -1,5 +1,16 @@
 # GISCE migration ledger
 
+## Acceptance status — 29 November 2026
+
+| Area | Local evidence and remaining work |
+|---|---|
+| Packaging | On 043883c1 all six interpreters installed the wheel, sdist and local Git commit in fresh environments. All 18 passed pip check and the installed IEEE 14-bus smoke test. Two clean builds matched byte-for-byte. The later six metadata change requires the same check on the final artifacts. |
+| Power flow and file exchange | Six interpreters passed independent generator/branch, ZIP and short-circuit regressions. JSON and protocol-2 pickle passed all 36 writer/reader pairs, including nested geometry tuples. |
+| Full suite and coverage | At 043883c1 the accelerated suites for Python 3.13 and 3.14 each passed 444, skipped 6, and had 1 expected failure with 84.57% combined statement/branch coverage. The other partial logs are not full passes. A new run of 8f019883 checkpoints each group and verifies its collected test manifest. The release gate is 90%. |
+| Documentation | Sphinx built 250 HTML pages with 2,190 distinct internal link targets and zero broken targets. Seven electrical examples passed in each language. At this checkpoint 383 of 3,036 English source messages have approved translations in each catalog. The total includes mathematical expressions, data values and identifiers. Historical API prose still needs translation. |
+| CI and release | Local tox smoke tests passed in the six environments. Offline archive metadata, checksums, changelog preparation and release-tool tests passed. Hosted Actions, Pages and hosted release rehearsal are pending. Publication also depends on the coverage and vulnerability gates. |
+| Delivery | The local PR draft and raw qualification artifacts are in build/qualification. Remote publication remains subject to the local-only instruction. |
+
 ## Provenance and baseline
 
 The working branch is `py3migration`. Remote `develop` and the unmodified
@@ -36,7 +47,7 @@ CPython 2.7.18 solved all three cases. CPython 3.11.18 failed before collection
 on the removed collections.MutableMapping import. Its baseline coverage and
 numerical results are unavailable.
 
-## Current qualification
+## Earlier qualification at dda53624
 
 Revision dda53624 completed 18 clean installations (wheel, source archive and
 Git on six interpreters). In each native environment, the pure-Python engine
@@ -229,3 +240,23 @@ zero source resistance. The full short-circuit suite passed 40 tests on each
 of the six local interpreters. The single-phase model supports maximum
 initial bus current. Requests for single-phase peak, thermal or branch
 results now give an explicit error before changing the network.
+
+## Distribution networks and dependency boundaries
+
+On a medium-length Dickert mixed cable/overhead network, the old Python 2
+division rules changed both feeder topology and simultaneous demand. Three
+feeders of 13 customers each previously drew 0.062700 MW on Python 2 and
+0.129532390216 MW on Python 3. The calculation now uses the square-root
+coincidence law and rounds up section counts on either interpreter. All six
+environments reproduced the analytic demand and a minimum of 0.9600175761 pu.
+
+The GS, FD-XB and FD-BX methods now have exercised failure, recovery and
+warm-start paths against stored six-bus PYPOWER results. Dispatch tests
+independently check the marginal energy price and the multiplier of a binding
+capacity limit. All five cases passed on each interpreter.
+
+The installed-package quickstart and three JSON round-trip tests exercised
+the lower six boundary. Version 1.14.0 passed on 2.7, 3.10 and 3.11; its
+six.moves import failed on 3.12 through 3.14. Version 1.16.0 passed there
+and is now the declared minimum on those interpreters. Version 1.17.0 is
+pinned in the qualified environments.
