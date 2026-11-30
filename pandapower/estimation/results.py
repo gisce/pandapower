@@ -5,6 +5,8 @@
 
 
 
+import numpy as np
+
 from pandapower.results import reset_results
 
     
@@ -43,3 +45,22 @@ def _rename_results(net):
             net[res_name] = net[res_name_pf]
         else:
             del net[res_name]
+
+def _allocate_fused_injections(net, ppci):
+    """Recover individual injections from the solved total and independent meters."""
+    for position, buses in ppci["internal"]["fused_buses"].items():
+        for kind, column in (("p", "p_mw"), ("q", "q_mvar")):
+            total = net.res_bus_est.at[buses[0], column]
+            meters = ppci["internal"]["injection_meters"][kind].get(position, {})
+            measured = [bus for bus in buses if bus in meters]
+            missing = [bus for bus in buses if bus not in meters]
+            # Measurements use the injection convention. Results use consumption.
+            values = np.array([-ppci["baseMVA"] * meters[bus][0] for bus in measured])
+            remainder = total - values.sum()
+            if missing:
+                net.res_bus_est.loc[missing, column] = remainder if len(missing) == 1 else np.nan
+            else:
+                variances = np.array([meters[bus][1] for bus in measured])
+                values += remainder * variances / variances.sum()
+            if measured:
+                net.res_bus_est.loc[measured, column] = values

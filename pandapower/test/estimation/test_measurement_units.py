@@ -160,3 +160,66 @@ def test_multiple_zero_injection_buses_on_nonunit_base():
     np.testing.assert_allclose(net.res_bus_est.vm_pu, net.res_bus.vm_pu, atol=1e-8, rtol=0)
     np.testing.assert_allclose(net.res_bus_est.p_mw, net.res_bus.p_mw, atol=1e-7, rtol=0)
     np.testing.assert_allclose(net.res_bus_est.q_mvar, net.res_bus.q_mvar, atol=1e-7, rtol=0)
+
+
+@pytest.mark.parametrize("metered", [1, 2, 3])
+def test_fused_bus_injection_balance(metered):
+    net = pp.create_empty_network(sn_mva=10.)
+    source, a, b, c = [pp.create_bus(net, 20.) for _ in range(4)]
+    pp.create_ext_grid(net, source)
+    line = pp.create_line_from_parameters(net, source, a, 1., 0.2, 0.3, 0., 1.)
+    for bus, demand in [(a, 0.2), (b, 0.3), (c, 0.5)]:
+        pp.create_load(net, bus, demand, demand / 2.)
+    pp.create_switch(net, a, b, "b")
+    pp.create_switch(net, b, c, "b")
+    pp.runpp(net, numba=False)
+    pp.create_measurement(net, "v", "bus", 1., 0.0001, source)
+    for kind, field in [("p", "p_to_mw"), ("q", "q_to_mvar")]:
+        pp.create_measurement(net, kind, "line", net.res_line.at[line, field], 0.0001, line, "to")
+    # Independent meters on a measure the same injection. Their inverse-variance
+    # mean is -0.2 MW. Summing those two readings would double-count the demand.
+    pp.create_measurement(net, "p", "bus", -0.196, 0.001, a)
+    pp.create_measurement(net, "p", "bus", -0.216, 0.002, a, check_existing=False)
+    if metered >= 2:
+        pp.create_measurement(net, "p", "bus", -0.3, 0.003, b)
+    if metered == 3:
+        pp.create_measurement(net, "p", "bus", -0.49, 0.004, c)
+    assert estimate(net, tolerance=1e-9, maximum_iterations=20)
+    results = net.res_bus_est.p_mw.loc[[a, b, c]].values
+    total = -net.res_line_est.p_to_mw.at[line]
+    assert abs(total - 1.) < 1e-4
+    if metered == 1:
+        np.testing.assert_allclose(results[:1], [0.2], atol=1e-8, rtol=0)
+        assert np.isnan(results[1:]).all()
+    elif metered == 2:
+        np.testing.assert_allclose(results, [0.2, 0.3, total - 0.5], atol=1e-8, rtol=0)
+    else:
+        variances = np.array([1. / (1. / 0.001**2 + 1. / 0.002**2), 0.003**2, 0.004**2])
+        expected = np.array([0.2, 0.3, 0.49]) + (total - 0.99) * variances / variances.sum()
+        np.testing.assert_allclose(results, expected, atol=1e-8, rtol=0)
+        assert abs(results.sum() - total) < 1e-8
+    assert np.isnan(net.res_bus_est.q_mvar.loc[[a, b, c]]).all()
+
+
+def test_bad_aggregate_residual_does_not_remove_an_arbitrary_device():
+    from pandapower.estimation import remove_bad_data
+    net, _, injection = measured_feeder(25.)
+    # Two biased independent readings of the same injection conflict with all
+    # the terminal meters. Their combined residual cannot identify a single device.
+    source = 5
+    value = injection[0].real + 0.4
+    pp.create_measurement(net, "p", "bus", value, 0.02, source)
+    pp.create_measurement(net, "p", "bus", value, 0.02, source, check_existing=False)
+    original = net.measurement.copy()
+    assert not remove_bad_data(net, tolerance=1e-8)
+    assert net.measurement.equals(original)
+
+
+def test_chi_squared_requires_redundant_observations():
+    from pandapower.estimation import chi2_analysis
+    net = pp.create_empty_network()
+    bus = pp.create_bus(net, 20.)
+    pp.create_ext_grid(net, bus)
+    pp.create_measurement(net, "v", "bus", 1.01, 0.001, bus)
+    with pytest.raises(ValueError, match="redundant measurements"):
+        chi2_analysis(net)

@@ -767,11 +767,10 @@ def test_net_with_bb_switch_fuse_one():
     assert np.allclose(net.res_bus.q_mvar.values[[0,3,4]],net.res_bus_est.q_mvar.values[[0,3,4]], 1e-1)
 
 
-@pytest.mark.xfail(reason="Separate injections cannot be identified from a fused ideal bus")
 def test_net_with_bb_switch_fuse_one_identify_pq():
     net = create_net_with_bb_switch()
-    estimate(net, tolerance=1e-5, fuse_buses_with_bb_switch=[1])
-    # asserting with more tolerance since the added impedance will cause some inaccuracy
+    assert estimate(net, tolerance=1e-5, fuse_buses_with_bb_switch=[1])
+    # Both members of the ideal node have individual injection measurements.
     assert np.allclose(net.res_bus.p_mw.values,net.res_bus_est.p_mw.values, 1e-1)
     assert np.allclose(net.res_bus.q_mvar.values,net.res_bus_est.q_mvar.values, 1e-1)
 

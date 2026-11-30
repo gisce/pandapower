@@ -2332,46 +2332,19 @@ def create_dcline(net, from_bus, to_bus, p_mw, loss_percent, loss_mw, vm_from_pu
 
 def create_measurement(net, meas_type, element_type, value, std_dev, element, side=None,
                        check_existing=True, index=None, name=None):
-    """
-    Creates a measurement, which is used by the estimation module. Possible types of measurements
-    are: v, p, q, i
+    """Create a meter reading for state estimation.
 
-    INPUT:
-        **meas_type** (string) - Type of measurement. "v", "p", "q", "i" are possible
-
-        **element_type** (string) - Clarifies which element is measured. "bus", "line",
-        "trafo", and "trafo3w" are possible
-
-        **value** (float) - Measurement value. Units are "MW" for P, "MVar" for Q, "p.u." for V,
-        "kA" for I. Generation is a positive bus power injection, consumption negative
-
-        **std_dev** (float) - Standard deviation in the same unit as the measurement
-
-        **element** (int) - Index of the measured element (either bus index, line index, trafo index, trafo3w index)
-
-        **side** (int, string, default: None) - Only used for measured lines or transformers. Side defines at which end
-        of the branch the measurement is gathered. For lines this may be "from", "to" to denote the side with the
-        from_bus or to_bus. It can also the be index of the from_bus or to_bus. For transformers, it can be "hv", "mv"
-        or "lv" or the corresponding bus index, respectively
-
-    OPTIONAL:
-        **check_existing** (bool, default: None) - Check for and replace existing measurements for this bus,
-        type and element_type. Set it to false for performance improvements which can cause unsafe
-        behaviour
-
-        **index** (int, default: None) - Index of the measurement in the measurement table. Should not exist already.
-
-        **name** (str, default: None) - Name of measurement
-
-    OUTPUT:
-        (int) Index of measurement
-
-    EXAMPLES:
-        2 MW load measurement with 0.05 MW standard deviation on bus 0:
-        create_measurement(net, "p", "bus", 0, -2., 0.05.)
-
-        4.5 MVar line measurement with 0.1 MVar standard deviation on the "to_bus" side of line 2
-        create_measurement(net, "q", "line", 2, 4.5, 0.1, "to")
+    :param net: Network and meter table.
+    :param meas_type: Use ``v``, ``p``, ``q`` or ``i`` for voltage, active power, reactive power or current.
+    :param element_type: Metered table: ``bus``, ``line``, ``trafo`` or ``trafo3w``.
+    :param value: Physical reading in pu, MW, MVAr or kA. Generation is a positive bus injection.
+    :param std_dev: Finite, positive standard deviation in the same unit as the reading.
+    :param element: Index of the measured bus, line or transformer in its element table.
+    :param side: Branch terminal name or bus index. Leave empty for a bus measurement.
+    :param check_existing: Replace an existing reading at the same element and side for the same quantity.
+    :param index: Optional index for the new meter.
+    :param name: Optional meter name.
+    :returns: Index of the new or updated measurement.
     """
 
     if meas_type not in ("v", "p", "q", "i"):

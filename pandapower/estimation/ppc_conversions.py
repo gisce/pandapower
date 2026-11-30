@@ -140,6 +140,32 @@ def _init_ppc(net, v_start, delta_start, calculate_voltage_angles):
     return ppc, ppci
 
 
+def _add_bus_power_meters(bus_append, meters, positions, sizes, fields):
+    """Combine independent readings in pu, retaining the data for individual bus results."""
+    value, deviation, index = fields
+    repeated = pd.Index(positions).duplicated(keep=False)
+    single = (sizes[positions] == 1) & ~repeated
+    unique = meters.iloc[np.flatnonzero(single)]
+    bus_append[positions[single], value] = unique.value.values
+    bus_append[positions[single], deviation] = unique.std_dev.values
+    bus_append[positions[single], index] = unique.index.values
+
+    by_position = {}
+    grouped = meters.iloc[np.flatnonzero(~single)]
+    for position, readings in grouped.groupby(positions[~single]):
+        observations = {}
+        for bus, devices in readings.groupby("element"):
+            weights = 1. / devices.std_dev.values**2
+            observations[bus] = (np.average(devices.value.values, weights=weights), 1. / weights.sum())
+        by_position[position] = observations
+        # A meter at only part of an ideal node cannot measure the node's total.
+        if len(observations) == sizes[position]:
+            bus_append[position, value] = sum(mean for mean, variance in observations.values())
+            bus_append[position, deviation] = np.sqrt(sum(var for mean, var in observations.values()))
+            # An aggregate residual does not identify the faulty device.
+    return by_position
+
+
 def _add_measurements_to_ppc(net, ppci, zero_injection):
     """
     Add pandapower measurements to the ppci structure by adding new columns
@@ -153,10 +179,16 @@ def _add_measurements_to_ppc(net, ppci, zero_injection):
         meas.loc[powers, ["value", "std_dev"]] / ppci["baseMVA"])
 
     map_bus = net["_pd2ppc_lookups"]["bus"]
-    meas_bus = meas[(meas['element_type'] == 'bus')]
-    if (map_bus[meas_bus['element'].values.astype(int)] >= ppci["bus"].shape[0]).any():
-        std_logger.warning("Measurement defined in pp-grid does not exist in ppci! Will be deleted!")
-        meas_bus = meas_bus[map_bus[meas_bus['element'].values.astype(int)] < ppci["bus"].shape[0]]
+    active_buses = net.bus.index[net.bus.in_service.values]
+    active_positions = map_bus[active_buses.values]
+    active = (active_positions >= 0) & (active_positions < len(ppci["bus"]))
+    active_buses, active_positions = active_buses[active], active_positions[active]
+    sizes = np.bincount(active_positions, minlength=len(ppci["bus"]))
+    multiple = sizes[active_positions] > 1
+    fused_buses = pd.Series(active_buses[multiple].values, index=active_positions[multiple])
+    ppci["internal"]["fused_buses"] = {pos: group.values for pos, group in
+                                        fused_buses.groupby(level=0)}
+    meas_bus = meas[(meas.element_type == "bus") & meas.element.isin(active_buses)]
 
     # set measurements for ppc format
     # add 9 columns to ppc[bus] for Vm, Vm std dev, P, P std dev, Q, Q std dev,
@@ -170,38 +202,12 @@ def _add_measurements_to_ppc(net, ppci, zero_injection):
         bus_append[bus_positions, VM_STD] = v_measurements.std_dev.values
         bus_append[bus_positions, VM_IDX] = v_measurements.index.values
 
-    p_measurements = meas_bus[(meas_bus.measurement_type == "p")]
-    if len(p_measurements):
-        bus_positions = map_bus[p_measurements.element.values.astype(int)]
-        unique_bus_positions = np.unique(bus_positions)
-        if len(unique_bus_positions) < len(bus_positions):
-            std_logger.warning("P Measurement duplication will be automatically merged!")
-            for bus in unique_bus_positions:
-                p_meas_on_bus = p_measurements.iloc[np.argwhere(bus_positions==bus).ravel(), :]
-                bus_append[bus, P] = p_meas_on_bus.value.sum()
-                bus_append[bus, P_STD] = p_meas_on_bus.std_dev.max()
-                bus_append[bus, P_IDX] = p_meas_on_bus.index[0]
-        else:
-            bus_append[bus_positions, P] = p_measurements.value.values
-            bus_append[bus_positions, P_STD] = p_measurements.std_dev.values
-            bus_append[bus_positions, P_IDX] = p_measurements.index.values
-
-    q_measurements = meas_bus[(meas_bus.measurement_type == "q")]
-    if len(q_measurements):
-        bus_positions = map_bus[q_measurements.element.values.astype(int)]
-        unique_bus_positions = np.unique(bus_positions)
-        if len(unique_bus_positions) < len(bus_positions):
-            std_logger.warning("Q Measurement duplication will be automatically merged!")
-            for bus in unique_bus_positions:
-                q_meas_on_bus = q_measurements.iloc[np.argwhere(bus_positions==bus).ravel(), :]
-                bus_append[bus, Q] = q_meas_on_bus.value.sum()
-                bus_append[bus, Q_STD] = q_meas_on_bus.std_dev.max()
-                bus_append[bus, Q_IDX] = q_meas_on_bus.index[0]
-        else:
-            bus_positions = map_bus[q_measurements.element.values.astype(int)]
-            bus_append[bus_positions, Q] = q_measurements.value.values
-            bus_append[bus_positions, Q_STD] = q_measurements.std_dev.values
-            bus_append[bus_positions, Q_IDX] = q_measurements.index.values
+    injection_meters = {}
+    for kind, fields in (("p", (P, P_STD, P_IDX)), ("q", (Q, Q_STD, Q_IDX))):
+        meters = meas_bus[meas_bus.measurement_type == kind]
+        positions = map_bus[meters.element.values.astype(int)]
+        injection_meters[kind] = _add_bus_power_meters(bus_append, meters, positions, sizes, fields)
+    ppci["internal"]["injection_meters"] = injection_meters
 
     #add zero injection measurement and labels defined in parameter zero_injection
     bus_append = _add_zero_injection(net, ppci, bus_append, zero_injection)
@@ -327,7 +333,9 @@ def _build_measurement_vectors(ppci):
                                       ppci["bus"][v_bus_not_nan, bus_cols + VM_IDX],
                                       ppci["branch"][i_line_f_not_nan, branch_cols + IM_FROM_IDX],
                                       ppci["branch"][i_line_t_not_nan, branch_cols + IM_TO_IDX]
-                                      )).real.astype(int)
+                                      )).real
+    missing = ~np.isfinite(pp_meas_indices)
+    pp_meas_indices = np.ma.array(np.where(missing, 0, pp_meas_indices).astype(int), mask=missing)
     # Covariance matrix R
     r_cov = np.concatenate((ppci["bus"][p_bus_not_nan, bus_cols + P_STD],
                             ppci["branch"][p_line_f_not_nan, branch_cols + P_FROM_STD],
