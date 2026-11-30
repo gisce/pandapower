@@ -76,7 +76,8 @@ jobs:
       - if: always()
         run: |
           mkdir -p reports
-          python3 tools/report_tests.py reports | tee reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/report_tests.py reports > reports/summary.md
+          cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

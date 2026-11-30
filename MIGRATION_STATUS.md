@@ -1,13 +1,13 @@
 # GISCE migration ledger
 
-## Acceptance status — 29 November 2026
+## Acceptance status — 30 November 2026
 
 | Area | Local evidence and remaining work |
 |---|---|
-| Packaging | On 043883c1 all six interpreters installed the wheel, sdist and local Git commit in fresh environments. All 18 passed pip check and the installed IEEE 14-bus smoke test. Two clean builds matched byte-for-byte. The later six metadata change requires the same check on the final artifacts. |
-| Power flow and file exchange | Six interpreters passed independent generator/branch, ZIP and short-circuit regressions. JSON and protocol-2 pickle passed all 36 writer/reader pairs, including nested geometry tuples. |
-| Full suite and coverage | At 043883c1 the accelerated suites for Python 3.13 and 3.14 each passed 444, skipped 6, and had 1 expected failure with 84.57% combined statement/branch coverage. The other partial logs are not full passes. A new run of 8f019883 checkpoints each group and verifies its collected test manifest. The release gate is 90%. |
-| Documentation | Sphinx built 250 HTML pages with 2,190 distinct internal link targets and zero broken targets. Seven electrical examples passed in each language. At this checkpoint 383 of 3,036 English source messages have approved translations in each catalog. The total includes mathematical expressions, data values and identifiers. Historical API prose still needs translation. |
+| Packaging | At 13e8787a all 18 clean wheel, sdist and local Git installations passed pip check and the installed IEEE 14-bus smoke test across the six interpreters. Two independent builds matched byte-for-byte and passed Twine and SHA-256 checks. |
+| Power flow and file exchange | Six interpreters passed the generator, branch, ZIP and short-circuit regressions. JSON and protocol-2 pickle passed 36 writer/reader pairs. At 6bd3d050 the loader also preserved the measured -960 kvar shunt in a versionless partial export and preserved the specified ZIP fraction when only one column was present. Six interpreters passed the 15 import and numerical checks. |
+| Full suite and coverage | At 8f019883 CPython 3.14 passed 449 tests without Numba and 450 with Numba, with 7/6 skips and one expected failure in each run. Coverage was 84.90% combined. The earlier six-interpreter run at dda53624 is recorded below. Partial reports from later revisions are retained for resumption. Release requires 90% on each interpreter. |
+| Documentation | At 13e8787a Sphinx built 250 HTML pages, checked 2,190 distinct internal targets and found zero broken targets. Eight examples passed in each language. The Catalan and Spanish catalogs each contain reviewed translations for 405 of 3,021 current source messages, including the diagnostic guide and API options. |
 | CI and release | Local tox smoke tests passed in the six environments. Offline archive metadata, checksums, changelog preparation and release-tool tests passed. Hosted Actions, Pages and hosted release rehearsal are pending. Publication also depends on the coverage and vulnerability gates. |
 | Delivery | The local PR draft and raw qualification artifacts are in build/qualification. Remote publication remains subject to the local-only instruction. |
 
