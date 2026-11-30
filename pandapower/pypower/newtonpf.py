@@ -11,7 +11,7 @@
 """Solves the power flow using a full Newton's method.
 """
 
-from numpy import angle, exp, linalg, conj, r_, Inf, arange, zeros, max, zeros_like, column_stack
+from numpy import angle, exp, linalg, conj, r_, inf as Inf, arange, zeros, max, zeros_like, column_stack
 from scipy.sparse.linalg import spsolve
 
 from pandapower.pf.iwamoto_multiplier import _iwamoto_step
@@ -120,7 +120,7 @@ def newtonpf(Ybus, Sbus, V0, pv, pq, ppci, options):
             Va_it=column_stack((Va_it,Va))
 
         if voltage_depend_loads:
-            Sbus = makeSbus(baseMVA, bus, gen, vm=Vm)
+            Sbus = makeSbus(baseMVA, bus, gen, vm=Vm, zip_power=ppci["internal"].get("zip_power"))
 
         F = _evaluate_Fx(Ybus, V, Sbus, pv, pq)
 

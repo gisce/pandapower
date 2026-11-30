@@ -13,7 +13,7 @@ The following introduction shows the basic idea behind his network concepts and 
 strategies in all classes and voltage levels of the electrical power networks. To get reliable results on
 loadability of low voltage networks statistically firm network models are required. A strategy for the classification
 of low voltage networks, exemplary results and a method for the generation of reference networks are shown."*
-(source: https:/mediatum.ub.tum.de/doc/681082/681082.pdf)
+(source: https://mediatum.ub.tum.de/doc/681082/681082.pdf)
 
 
 .. warning::
@@ -24,8 +24,8 @@ of low voltage networks, exemplary results and a method for the generation of re
 
 .. seealso::
 
-	- Georg Kerber, `Aufnahmefähigkeit von Niederspannungsverteilnetzen für die Einspeisung aus Photovoltaikkleinanlagen <https:/mediatum.ub.tum.de/doc/998003/998003.pdf>`_, Dissertation
-	- Georg Kerber, `Statistische Analyse von NS-Verteilungsnetzen und Modellierung von Referenznetzen <https:/mediatum.ub.tum.de/doc/681082/681082.pdf>`_
+	- Georg Kerber, `Aufnahmefähigkeit von Niederspannungsverteilnetzen für die Einspeisung aus Photovoltaikkleinanlagen <https://mediatum.ub.tum.de/doc/998003/998003.pdf>`__, Dissertation
+	- Georg Kerber, `Statistische Analyse von NS-Verteilungsnetzen und Modellierung von Referenznetzen <https://mediatum.ub.tum.de/doc/681082/681082.pdf>`__
 
 
 
@@ -263,8 +263,8 @@ Since more rare network combination exist, the total number of extreme grids is 
 
 .. seealso::
 
-	- Georg Kerber, `Aufnahmefähigkeit von Niederspannungsverteilnetzen für die Einspeisung aus Photovoltaikkleinanlagen <http:/mediatum.ub.tum.de/doc/998003/998003.pdf>`_, Dissertation
-	- Georg Kerber, `Statistische Analyse von NS-Verteilungsnetzen und Modellierung von Referenznetzen <http:/mediatum.ub.tum.de/doc/681082/681082.pdf>`_
+	- Georg Kerber, `Aufnahmefähigkeit von Niederspannungsverteilnetzen für die Einspeisung aus Photovoltaikkleinanlagen <https://mediatum.ub.tum.de/doc/998003/998003.pdf>`__, Dissertation
+	- Georg Kerber, `Statistische Analyse von NS-Verteilungsnetzen und Modellierung von Referenznetzen <https://mediatum.ub.tum.de/doc/681082/681082.pdf>`__
 
 .. tabularcolumns:: |l|l|l|l|l|
 .. csv-table::

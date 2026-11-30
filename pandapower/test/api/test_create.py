@@ -158,6 +158,21 @@ def test_create_buses():
         pp.create_buses(net, 2, 110, geodata=geodata)
 
 
+def test_bus_batch_geodata_and_busbars():
+    net = pp.create_empty_network()
+    segments = [[(0., 1.), (0., 3.)], [(2., 2.), (4., 2.)]]
+    pp.create_buses(net, 2, 20., index=[11, 7], geodata=[(0., 2.), (3., 2.)], coords=segments)
+    assert list(net.bus_geodata.index) == [11, 7]
+    assert net.bus_geodata.coords.at[7] == segments[1]
+    assert net.bus_geodata.x.at[11] == 0.
+    with pytest.raises(ValueError):
+        pp.create_buses(net, 3, 20., index=[21, 22, 23], geodata=[(1., 1.), (2., 2.)])
+    with pytest.raises(ValueError):
+        pp.create_buses(net, 2, 20., index=[4, 4])
+    assert list(net.bus.index) == [11, 7]
+    assert list(net.bus_geodata.index) == [11, 7]
+
+
 def test_create_line_alpha_temperature():
     net=pp.create_empty_network()
     b = pp.create_buses(net, 5, 110)

@@ -15,7 +15,7 @@ from time import time
 from pandapower.estimation.ppc_conversions import _add_measurements_to_ppc, \
                                                   _init_ppc, _add_aux_elements_for_bb_switch, \
                                                   _drop_aux_elements_for_bb_switch
-from pandapower.estimation.results import _copy_power_flow_results, _rename_results
+from pandapower.estimation.results import _allocate_fused_injections, _copy_power_flow_results, _rename_results
 from pandapower.estimation.estimator.wls import WLSEstimator, WLSEstimatorZeroInjectionConstraints
 
 try:
@@ -32,48 +32,17 @@ ESTIMATOR_MAPPING = {
 
 def estimate(net, algorithm='wls', init='flat', tolerance=1e-6, maximum_iterations=10,
              calculate_voltage_angles=True, zero_injection='aux_bus', fuse_buses_with_bb_switch='all'):
-    """
-    Wrapper function for WLS state estimation.
+    """Estimate bus voltages and branch flows by weighted least squares.
 
-    INPUT:
-        **net** - The net within this line should be created
-
-        **init** - (string) Initial voltage for the estimation. 'flat' sets 1.0 p.u. / 0° for all
-        buses, 'results' uses the values from *res_bus_est* if available and 'slack' considers the
-        slack bus voltage (and optionally, angle) as the initial values. Default is 'flat'
-
-    OPTIONAL:
-        **tolerance** - (float) - When the maximum state change between iterations is less than
-        tolerance, the process stops. Default is 1e-6
-
-        **maximum_iterations** - (integer) - Maximum number of iterations. Default is 10
-
-        **calculate_voltage_angles** - (boolean) - Take into account absolute voltage angles and phase
-        shifts in transformers, if init is 'slack'. Default is True
-        
-        **zero_injection** - (str, iterable, None) - Defines which buses are zero injection bus or the method
-        to identify zero injection bus, with 'wls_estimator' virtual measurements will be added, with 
-        'wls_estimator with zero constraints' the buses will be handled as constraints
-        "auto": all bus without p,q measurement, without p, q value (load, sgen...) and aux buses will be
-            identified as zero injection bus  
-        "aux_bus": only aux bus will be identified as zero injection bus
-        None: no bus will be identified as zero injection bus
-        iterable: the iterable should contain index of the zero injection bus and also aux bus will be identified
-            as zero-injection bus
-
-        **fuse_buses_with_bb_switch** - (str, iterable, None) - Defines how buses with closed bb switches should 
-        be handled, if fuse buses will only fused to one for calculation, if not fuse, an auxiliary bus and 
-        auxiliary line will be automatically added to the network to make the buses with different p,q injection
-        measurements identifieble
-        "all": all buses with bb-switches will be fused, the same as the default behaviour in load flow
-        None: buses with bb-switches and individual p,q measurements will be reconfigurated
-            by auxiliary elements
-        iterable: the iterable should contain the index of buses to be fused, the behaviour is contigous e.g.
-            if one of the bus among the buses connected through bb switch is given, then all of them will still
-            be fused
-
-    OUTPUT:
-        **successful** (boolean) - Was the state estimation successful?
+    :param net: Network and meter table.
+    :param init: Start from a flat voltage profile, previous results or the slack voltage using ``flat``, ``results`` or ``slack``.
+    :param tolerance: Stopping threshold for the largest change in the state vector between iterations.
+    :param maximum_iterations: Maximum number of estimator iterations.
+    :param calculate_voltage_angles: Include the reference angle and transformer phase shifts in the initial voltage calculation.
+    :param algorithm: Choose ``wls`` or ``wls_with_zero_constraint`` to enforce zero injections as equality constraints.
+    :param zero_injection: Select auxiliary buses (``aux_bus``), detect unloaded unmetered buses (``auto``), pass bus indices, or disable zero injections with ``None``.
+    :param fuse_buses_with_bb_switch: Fuse ideal bus switches with ``all``, specify buses to keep fused, or use ``None`` to model separately metered buses with auxiliary elements.
+    :returns: Whether the estimator converged.
     """
 
     if algorithm not in ESTIMATOR_MAPPING:
@@ -98,31 +67,15 @@ def estimate(net, algorithm='wls', init='flat', tolerance=1e-6, maximum_iteratio
 
 def remove_bad_data(net, init='flat', tolerance=1e-6, maximum_iterations=10,
                     calculate_voltage_angles=True, rn_max_threshold=3.0):
-    """
-    Wrapper function for bad data removal.
+    """Identify suspect measurements by their largest normalized residual and repeat the estimate after removing a reading.
 
-    INPUT:
-        **net** - The net within this line should be created
-
-        **init** - (string) Initial voltage for the estimation. 'flat' sets 1.0 p.u. / 0° for all
-        buses, 'results' uses the values from *res_bus_est* if available and 'slack' considers the
-        slack bus voltage (and optionally, angle) as the initial values. Default is 'flat'
-
-    OPTIONAL:
-        **tolerance** - (float) - When the maximum state change between iterations is less than
-        tolerance, the process stops. Default is 1e-6
-
-        **maximum_iterations** - (integer) - Maximum number of iterations. Default is 10
-
-        **calculate_voltage_angles** - (boolean) - Take into account absolute voltage angles and phase
-        shifts in transformers, if init is 'slack'. Default is True
-
-        **rn_max_threshold** (float) - Identification threshold to determine
-        if the largest normalized residual reflects a bad measurement
-        (default value of 3.0)
-
-    OUTPUT:
-        **successful** (boolean) - Was the state estimation successful?
+    :param net: Network and meter table.
+    :param init: Start from a flat voltage profile, previous results or the slack voltage using ``flat``, ``results`` or ``slack``.
+    :param tolerance: Stopping threshold for the largest change in the state vector between iterations.
+    :param maximum_iterations: Maximum number of estimator iterations.
+    :param calculate_voltage_angles: Include the reference angle and transformer phase shifts in the initial voltage calculation.
+    :param rn_max_threshold: Threshold for the largest normalized residual.
+    :returns: True when the remaining residuals pass the test. The operation can modify the meter table.
     """
     wls = StateEstimation(net, tolerance, maximum_iterations, algorithm="wls")
     v_start = None
@@ -143,30 +96,16 @@ def remove_bad_data(net, init='flat', tolerance=1e-6, maximum_iterations=10,
 
 def chi2_analysis(net, init='flat', tolerance=1e-6, maximum_iterations=10,
                   calculate_voltage_angles=True, chi2_prob_false=0.05):
-    """
-    Wrapper function for the chi-squared test.
+    """Test whether the weighted residual exceeds its chi-squared threshold.
 
-    INPUT:
-        **net** - The net within this line should be created.
-
-        **init** - (string) Initial voltage for the estimation. 'flat' sets 1.0 p.u. / 0° for all
-        buses, 'results' uses the values from *res_bus_est* if available and 'slack' considers the
-        slack bus voltage (and optionally, angle) as the initial values. Default is 'flat'
-
-    OPTIONAL:
-        **tolerance** - (float) - When the maximum state change between iterations is less than
-        tolerance, the process stops. Default is 1e-6
-
-        **maximum_iterations** - (integer) - Maximum number of iterations. Default is 10
-
-        **calculate_voltage_angles** - (boolean) - Take into account absolute voltage angles and phase
-        shifts in transformers, if init is 'slack'. Default is True
-
-        **chi2_prob_false** (float) - probability of error / false alarms
-        (default value: 0.05)
-
-    OUTPUT:
-        **bad_data_detected** (boolean) - Returns true if bad data has been detected
+    :param net: Network and meter table.
+    :param init: Start from a flat voltage profile, previous results or the slack voltage using ``flat``, ``results`` or ``slack``.
+    :param tolerance: Stopping threshold for the largest change in the state vector between iterations.
+    :param maximum_iterations: Maximum number of estimator iterations.
+    :param calculate_voltage_angles: Include the reference angle and transformer phase shifts in the initial voltage calculation.
+    :param chi2_prob_false: False-alarm probability for the test.
+    :returns: True when the test detects bad data.
+    :raises ValueError: The measurement set has no redundant observations.
     """
     wls = StateEstimation(net, tolerance, maximum_iterations, algorithm="wls")
     v_start = None
@@ -237,21 +176,28 @@ class StateEstimation(object):
             **zero_injection** - (str, iterable, None) - Defines which buses are zero injection bus or the method
             to identify zero injection bus, with 'wls_estimator' virtual measurements will be added, with 
             'wls_estimator with zero constraints' the buses will be handled as constraints
-            "auto": all bus without p,q measurement, without p, q value (load, sgen...) and aux buses will be
+
+            - "auto": all bus without p,q measurement, without p, q value (load, sgen...) and aux buses will be
                 identified as zero injection bus  
-            "aux_bus": only aux bus will be identified as zero injection bus
-            None: no bus will be identified as zero injection bus
-            iterable: the iterable should contain index of the zero injection bus and also aux bus will be identified
+
+            - "aux_bus": only aux bus will be identified as zero injection bus
+
+            - None: no bus will be identified as zero injection bus
+
+            - iterable: the iterable should contain index of the zero injection bus and also aux bus will be identified
                 as zero-injection bus
     
             **fuse_buses_with_bb_switch** - (str, iterable, None) - Defines how buses with closed bb switches should 
             be handled, if fuse buses will only fused to one for calculation, if not fuse, an auxiliary bus and 
             auxiliary line will be automatically added to the network to make the buses with different p,q injection
             measurements identifieble
-            "all": all buses with bb-switches will be fused, the same as the default behaviour in load flow
-            None: buses with bb-switches and individual p,q measurements will be reconfigurated
+
+            - "all": all buses with bb-switches will be fused, the same as the default behaviour in load flow
+
+            - None: buses with bb-switches and individual p,q measurements will be reconfigurated
                 by auxiliary elements
-            iterable: the iterable should contain the index of buses to be fused, the behaviour is contigous e.g.
+
+            - iterable: the iterable should contain the index of buses to be fused, the behaviour is contigous e.g.
                 if one of the bus among the buses connected through bb switch is given, then all of them will still
                 be fused
         OUTPUT:
@@ -267,6 +213,9 @@ class StateEstimation(object):
         """
         if self.net is None:
             raise UserWarning("Component was not initialized with a network.")
+        sigma = self.net.measurement.std_dev.values
+        if not np.all(np.isfinite(sigma) & (sigma > 0)):
+            raise ValueError("Measurement standard deviations must be finite and positive")
         t0 = time()
 
         # change the configuration of the pp net to avoid auto fusing of buses connected
@@ -303,12 +252,9 @@ class StateEstimation(object):
         # store results for all elements
         # calculate bus power injections
         v_cpx = v_m * np.exp(1j * delta)
-        bus_powers_conj = np.zeros(len(v_cpx), dtype=np.complex128)
-        for i in range(len(v_cpx)):
-            bus_powers_conj[i] = np.dot(ppci['internal']['Y_bus'][i, :], v_cpx) * np.conjugate(v_cpx[i])
-
-        ppci["bus"][:, 2] = bus_powers_conj.real  # saved in per unit
-        ppci["bus"][:, 3] = - bus_powers_conj.imag  # saved in per unit
+        injection = v_cpx * np.conj(ppci['internal']['Y_bus'].dot(v_cpx)) * ppci["baseMVA"]
+        ppci["bus"][:, 2] = injection.real
+        ppci["bus"][:, 3] = injection.imag
         ppci["bus"][:, 7] = v_m
         ppci["bus"][:, 8] = delta * 180 / np.pi  # convert to degree
 
@@ -344,6 +290,7 @@ class StateEstimation(object):
                                                  mapping_table)
         self.net.res_bus_est.q_mvar = - get_values(ppc["bus"][:, 3], self.net.bus.index.values,
                                                    mapping_table)
+        _allocate_fused_injections(self.net, ppci)
         _clean_up(self.net)
         # clear the aux elements and calculation results created for the substitution of bb switches
         if fuse_buses_with_bb_switch != 'all' and not self.net.switch.empty:
@@ -401,13 +348,12 @@ class StateEstimation(object):
         self.estimate(v_in_out, delta_in_out, calculate_voltage_angles)
 
         # Performance index J(hx)
-        J = np.dot(self.estimator.r.T, np.dot(self.estimator.R_inv, self.estimator.r))
+        J = np.dot(self.estimator.r.T, np.dot(self.estimator.R_inv, self.estimator.r)).item()
 
-        # Number of measurements
-        m = len(self.net.measurement)
-
-        # Number of state variables (the -1 is due to the reference bus)
-        n = len(self.estimator.V) + len(self.estimator.delta) - 1
+        # Use independent residual rows and free voltage variables after fusion.
+        m, n = self.estimator.H.shape
+        if m <= n:
+            raise ValueError("The chi-squared test requires redundant measurements")
 
         # Chi^2 test threshold
         test_thresh = chi2.ppf(1 - chi2_prob_false, m - n)
@@ -505,14 +451,14 @@ class StateEstimation(object):
                 # Compute normalized residuals (r^N_i = |r_i|/sqrt{Omega_ii}):
                 rN = np.dot(OmegaInv, np.absolute(self.estimator.r))
 
-                if max(rN) <= rn_max_threshold:
+                if rN.max() <= rn_max_threshold:
                     self.logger.debug("Largest normalized residual test passed. "
                                       "No bad data detected.")
                     return True
                 else:
                     self.logger.debug(
                         "Largest normalized residual test failed (%.1f > %.1f)."
-                        % (max(rN), rn_max_threshold))
+                        % (rN.max(), rn_max_threshold))
 
                     # Identify bad data: Determine index corresponding to max(rN):
                     idx_rN = np.argsort(rN, axis=0)[-1]
@@ -520,13 +466,18 @@ class StateEstimation(object):
                     # Determine pandapower index of measurement to be removed:
                     meas_idx = self.estimator.pp_meas_indices[idx_rN]
 
+                    if np.ma.is_masked(meas_idx):
+                        self.logger.warning("The largest residual is for a combined or virtual measurement. "
+                                            "No individual meter can be identified for removal.")
+                        return False
+
                     # Remove bad measurement:
                     self.logger.debug("Removing measurement: %s"
                                       % self.net.measurement.loc[meas_idx].values[0])
                     self.net.measurement.drop(meas_idx, inplace=True)
                     self.logger.debug("Bad data removed from the set of measurements.")
 
-            except np.linalg.linalg.LinAlgError:
+            except np.linalg.LinAlgError:
                 self.logger.error("A problem appeared while using the linear algebra methods."
                                   "Check and change the measurement set.")
                 return False

@@ -1,0 +1,2234 @@
+# Spanish translations for GISCE pandapower.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the GISCE pandapower project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GISCE pandapower 2.0.2.dev0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-27 00:00+0000\n"
+"PO-Revision-Date: 2026-11-27 00:00+0000\n"
+"Last-Translator: GISCE\n"
+"Language: es\n"
+"Language-Team: es\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid ""
+"\"auto\" - init defaults to \"dc\" if calculate_voltage_angles is True or \"flat\" "
+"otherwise"
+msgstr ""
+"«auto» selecciona «dc» cuando calculate_voltage_angles es True y «flat» en los demás "
+"casos."
+
+msgid ""
+"\"auto\": all buses are initialized with the mean value of all voltage controlled "
+"elements in the grid"
+msgstr ""
+"«auto» inicializa los módulos con la media de las consignas de los elementos que regulan "
+"la tensión."
+
+msgid ""
+"\"auto\": voltage angles are initialized from DC power flow if angles are calculated or "
+"as 0 otherwise"
+msgstr ""
+"«auto» toma los ángulos del flujo DC si se ha activado el cálculo de ángulos y utiliza "
+"cero en los demás casos."
+
+msgid "\"bfsw\" backward/forward sweep (specially suited for radial and weakly-meshed networks)"
+msgstr ""
+"«bfsw» aplica el barrido hacia atrás y hacia delante, especialmente indicado para redes "
+"radiales o poco malladas."
+
+msgid ""
+"\"current\"- transformer loading is given as ratio of current flow and rated current of "
+"the transformer. This is the recommended setting, since thermal as well as magnetic "
+"effects in the transformer depend on the current."
+msgstr ""
+"«current» divide la corriente de cada lado por su corriente nominal. Es el criterio "
+"recomendado porque los efectos térmicos y magnéticos dependen de la corriente."
+
+msgid ""
+"\"dc\" - initial DC loadflow before the AC loadflow. The results of the DC loadflow are "
+"used as initial solution for the AC loadflow."
+msgstr ""
+"«dc» resuelve primero el flujo DC y utiliza sus resultados como estimación inicial del "
+"flujo AC."
+
+msgid "\"dc\": voltage angles are initialized from DC power flow"
+msgstr "«dc» obtiene los ángulos iniciales a partir del flujo DC."
+
+msgid "\"fdbx\" fast-decoupled (pypower implementation)"
+msgstr "«fdbx» utiliza la variante BX del método desacoplado rápido de PYPOWER."
+
+msgid "\"fdxb\" fast-decoupled (pypower implementation)"
+msgstr "«fdxb» utiliza la variante XB del método desacoplado rápido de PYPOWER."
+
+msgid "\"flat\" for flat start from 0"
+msgstr "«flat» inicializa los ángulos a cero."
+
+msgid "\"flat\" for flat start from 1.0"
+msgstr "«flat» aplica un módulo inicial de 1,0 pu."
+
+msgid ""
+"\"flat\"- flat start with voltage of 1.0pu and angle of 0° at all PQ-buses and 0° for PV "
+"buses as initial solution"
+msgstr ""
+"«flat» inicializa las barras PQ a 1,0 pu y 0°. El ángulo inicial de las barras PV también"
+" es de 0°."
+
+msgid "\"gs\" gauss-seidel (pypower implementation)"
+msgstr "«gs» aplica el método de Gauss-Seidel de PYPOWER."
+
+msgid ""
+"\"iwamoto_nr\" Newton-Raphson with Iwamoto multiplier (maybe slower than NR but more "
+"robust)"
+msgstr ""
+"«iwamoto_nr» aplica Newton-Raphson con el multiplicador de Iwamoto. Puede mejorar la "
+"convergencia y requerir más tiempo de cálculo."
+
+msgid "\"nr\" Newton-Raphson (pypower implementation with numba accelerations)"
+msgstr ""
+"«nr» aplica Newton-Raphson con la implementación de PYPOWER y aceleración opcional con "
+"Numba."
+
+msgid ""
+"\"pi\" - transformer is modeled as equivalent PI-model. This is not recommended, since it"
+" is less exact than the T-model. It is only recommended for valdiation with other "
+"software that uses the pi-model."
+msgstr ""
+"«pi» utiliza el circuito equivalente en π. Se recomienda el modelo en T por su precisión."
+" El modelo en π permite comparar resultados con otros programas que usan ese circuito."
+
+msgid ""
+"\"power\" - transformer loading is given as ratio of apparent power flow to the rated "
+"apparent power of the transformer."
+msgstr ""
+"«power» divide la potencia aparente de cada lado por la potencia aparente nominal del "
+"transformador."
+
+msgid ""
+"\"results\" - voltage vector of last loadflow from net.res_bus is used as initial "
+"solution. This can be useful to accelerate convergence in iterative loadflows like time "
+"series calculations."
+msgstr ""
+"«results» toma el vector de tensiones de net.res_bus del último cálculo. Puede acelerar "
+"la convergencia en cálculos sucesivos, por ejemplo en series temporales."
+
+msgid "\"results\": voltage angle vector is taken from result table"
+msgstr "«results» recupera los ángulos de la tabla de resultados."
+
+msgid "\"results\": voltage magnitude vector is taken from result table"
+msgstr "«results» recupera los módulos de la tabla de resultados."
+
+msgid "\"t\" - transformer is modeled as equivalent with the T-model."
+msgstr "«t» utiliza el circuito equivalente en T del transformador."
+
+msgid "**Datatype**"
+msgstr "**Tipo de dato**"
+
+msgid "**Explanation**"
+msgstr "**Descripción**"
+
+msgid "**KWARGS:**"
+msgstr "**Argumentos adicionales**"
+
+msgid "**Parameter**"
+msgstr "**Parámetro**"
+
+msgid "**Value Range**"
+msgstr "**Intervalo de valores**"
+
+msgid "**algorithm** (str, \"nr\") - algorithm that is used to solve the power flow problem."
+msgstr "**algorithm** (str, \"nr\") selecciona el algoritmo de resolución del flujo de potencia."
+
+msgid ""
+"**calculate_voltage_angles** (bool, \"auto\") - consider voltage angles in loadflow "
+"calculation"
+msgstr ""
+"**calculate_voltage_angles** (bool, \"auto\") incorpora los ángulos de tensión al flujo "
+"de potencia."
+
+msgid ""
+"**check_connectivity** (bool, True) - Perform an extra connectivity test after the "
+"conversion from pandapower to PYPOWER"
+msgstr ""
+"**check_connectivity** (bool, True) comprueba la conectividad después de convertir la red"
+" al formato de PYPOWER."
+
+msgid ""
+"**consider_line_temperature** (bool, False) - adjustment of line impedance based on "
+"provided"
+msgstr ""
+"**consider_line_temperature** (bool, False) ajusta la impedancia de la línea en función "
+"de la"
+
+msgid "**delta_q** - margin applied to reactive power limits in MVAr."
+msgstr "**delta_q** amplía los límites de potencia reactiva con un margen expresado en MVAr."
+
+msgid "**enforce_q_lims** (bool, False) - respect generator reactive power limits"
+msgstr ""
+"**enforce_q_lims** (bool, False) aplica los límites de potencia reactiva de los "
+"generadores."
+
+msgid "**in_service** (boolean) - True for in_service or False for out of service"
+msgstr ""
+"**in_service** (boolean) - True si el elemento está en servicio y False si está fuera de "
+"servicio"
+
+msgid "**in_service** (boolean, True) - True for in_service or False for out of service"
+msgstr ""
+"**in_service** (boolean, True) - True si el elemento está en servicio y False si está "
+"fuera de servicio"
+
+msgid "**index** (int) - The unique ID of the created element"
+msgstr "**index** (int) - Identificador único del elemento creado"
+
+msgid ""
+"**init** (str, \"auto\") - initialization method of the loadflow pandapower supports four"
+" methods for initializing the loadflow:"
+msgstr ""
+"**init** (str, \"auto\") selecciona uno de los cuatro métodos de inicialización del flujo"
+" de potencia."
+
+msgid ""
+"**init_va_degree** (string/float/array/Series, None) - Allows to define initialization "
+"specifically for voltage angles. Only works with init == \"auto\"!"
+msgstr ""
+"**init_va_degree** (texto, float, vector o Series, None) especifica los ángulos iniciales"
+" en grados cuando init es «auto»."
+
+msgid ""
+"**init_vm_pu** (string/float/array/Series, None) - Allows to define initialization "
+"specifically for voltage magnitudes. Only works with init == \"auto\"!"
+msgstr ""
+"**init_vm_pu** (texto, float, vector o Series, None) especifica los módulos de tensión "
+"iniciales cuando init es «auto»."
+
+msgid ""
+"**max_iteration** (int, \"auto\") - maximum number of iterations carried out in the power"
+" flow algorithm."
+msgstr ""
+"**max_iteration** (int, \"auto\") fija el número máximo de iteraciones del flujo de "
+"potencia."
+
+msgid "**max_loading_percent (float)** - maximum current loading (only needed for OPF)"
+msgstr ""
+"**max_loading_percent (float)** - límite de carga por intensidad, en porcentaje (solo "
+"para el OPF)"
+
+msgid ""
+"**neglect_open_switch_branches** (bool, False) - If True no auxiliary buses are created "
+"for branches when switches are opened at the branch. Instead branches are set out of "
+"service"
+msgstr ""
+"**neglect_open_switch_branches** (bool, False) deja fuera de servicio la rama con un "
+"interruptor abierto cuando se activa esta opción. En ese caso no se crean barras "
+"auxiliares."
+
+msgid "**net** (pandapowerNet) - The pandapower network in which the element is created"
+msgstr "**net** (pandapowerNet) - Red de pandapower en la que se crea el elemento"
+
+msgid "**net** - The pandapower format network"
+msgstr "**net** - Red en formato pandapower"
+
+msgid "**net** - pandapower network"
+msgstr "**net** - Red de pandapower"
+
+msgid "**numba** (bool, True) - Activation of numba JIT compiler in the newton solver"
+msgstr "**numba** (bool, True) activa la compilación JIT con Numba en el método de Newton."
+
+msgid ""
+"**recycle** (dict, none) - Reuse of internal powerflow variables for time series "
+"calculation"
+msgstr ""
+"**recycle** (dict, None) reutiliza los datos internos del flujo de potencia en cálculos "
+"sucesivos de una serie temporal."
+
+msgid ""
+"**switch_rx_ratio** (float, 2) - rx_ratio of bus-bus-switches. If impedance is zero, "
+"buses connected by a closed bus-bus switch are fused to model an ideal bus. Otherwise, "
+"they are modelled as branches with resistance defined as z_ohm column in switch table and"
+" this parameter"
+msgstr ""
+"**switch_rx_ratio** (float, 2) es la relación R/X de los interruptores entre barras. Si "
+"la impedancia es cero y el interruptor está cerrado, las barras se fusionan. Con "
+"impedancia finita, la rama equivalente se calcula a partir de z_ohm y de la relación R/X."
+
+msgid ""
+"**tolerance_mva** (float, 1e-8) - loadflow termination condition referring to P / Q "
+"mismatch of node power in MVA"
+msgstr ""
+"**tolerance_mva** (float, 1e-8) fija la tolerancia del desequilibrio nodal de potencia "
+"activa y reactiva en MVA."
+
+msgid ""
+"**trafo3w_losses** - defines where open loop losses of three-winding transformers are "
+"considered. Valid options are \"hv\", \"mv\", \"lv\" for HV/MV/LV side or \"star\" for "
+"the star point."
+msgstr ""
+"**trafo3w_losses** fija dónde se asignan las pérdidas en vacío del transformador de tres "
+"devanados. «hv», «mv» y «lv» representan los lados de alta, media y baja tensión. «star» "
+"las asigna al punto estrella."
+
+msgid "**trafo_loading** (str, \"current\") - mode of calculation for transformer loading"
+msgstr "**trafo_loading** (str, \"current\") selecciona el criterio de carga del transformador."
+
+msgid ""
+"**trafo_model** (str, \"t\")  - transformer equivalent circuit model pandapower provides "
+"two equivalent circuit models for the transformer:"
+msgstr ""
+"**trafo_model** (str, \"t\") selecciona uno de los dos circuitos equivalentes del "
+"transformador."
+
+msgid ""
+"**v_debug** (bool, False) - if True, voltage values in each newton-raphson iteration are "
+"logged in the ppc"
+msgstr ""
+"**v_debug** (bool, False) guarda las tensiones de cada iteración de Newton-Raphson en el "
+"caso interno de PYPOWER."
+
+msgid ""
+"**voltage_depend_loads** (bool, True) - consideration of voltage-dependent loads. If "
+"False, net.load.const_z_percent and net.load.const_i_percent are not considered, i.e. "
+"net.load.p_mw and net.load.q_mvar are considered as constant-power loads."
+msgstr ""
+"**voltage_depend_loads** (bool, True) activa las cargas dependientes de la tensión. Con "
+"False, la potencia de la carga se mantiene en net.load.p_mw y net.load.q_mvar y se "
+"ignoran los porcentajes de corriente e impedancia constantes."
+
+msgid "10 for \"nr\""
+msgstr "10 para «nr»"
+
+msgid "100 for \"bfsw\""
+msgstr "100 para «bfsw»"
+
+msgid "10000 for \"gs\""
+msgstr "10.000 para «gs»"
+
+msgid "30 for \"fdbx\""
+msgstr "30 para «fdbx»"
+
+msgid "30 for \"fdxb\""
+msgstr "30 para «fdxb»"
+
+msgid ""
+"A bus represents an electrical node. The slack bus supplies the power imbalance and fixes"
+" the phase reference. A per-unit voltage is the ratio of the measured voltage to the "
+"nominal voltage at the bus. Line loading is expressed relative to permissible current. A "
+"radial network has a single path between connected nodes, while a meshed network contains"
+" a closed path."
+msgstr ""
+"Un nudo representa un punto de conexión eléctrica. El nudo de referencia compensa el "
+"desequilibrio de potencia y fija la referencia de fase. La tensión por unidad es el "
+"cociente entre la tensión medida y la nominal del nudo. La carga de una línea se expresa "
+"respecto de la intensidad admisible. En una red radial hay un único camino entre dos "
+"nudos conectados. Una red mallada contiene algún camino cerrado."
+
+msgid ""
+"A positive marginal cost penalises generation. A negative marginal cost favours "
+"production up to the specified maximum. For controllable demand, a negative cost per MW "
+"rewards consumption. Choose finite operating limits so the objective has a physical "
+"meaning."
+msgstr ""
+"Un coste marginal positivo penaliza la generación. Si es negativo, favorece la producción"
+" hasta el máximo especificado. En una demanda regulable, un coste negativo por MW "
+"incentiva el consumo. Elija límites de explotación finitos para que el objetivo tenga "
+"sentido físico."
+
+msgid ""
+"A switching study can identify which customers lose supply if a feeder opens. In this "
+"radial example the remote bus has a path to the source until the line switch opens."
+msgstr ""
+"Un estudio de maniobras permite identificar qué clientes pierden el suministro al abrir "
+"una salida. En este ejemplo radial, la barra del extremo tiene un camino hasta la fuente "
+"mientras el interruptor de línea está cerrado."
+
+msgid ""
+"AC power flow determines bus voltages, branch currents and losses from a balanced network"
+" model. DC power flow gives a linear approximation to active power transfers and voltage "
+"angles. Choose the AC model when voltage magnitudes, reactive power or losses matter."
+msgstr ""
+"El flujo de potencia en corriente alterna calcula tensiones de barra, corrientes de rama "
+"y pérdidas a partir de un modelo de red equilibrada. El flujo DC aproxima de forma lineal"
+" los intercambios de potencia activa y los ángulos de tensión. Utilice el modelo AC "
+"cuando necesite conocer los módulos de tensión, la potencia reactiva o las pérdidas."
+
+msgid "About pandapower"
+msgstr "Acerca de pandapower"
+
+msgid ""
+"At a 20 kV bus supplied by a 250 MVA short-circuit source, the three-phase short-circuit "
+"current equals the short-circuit power divided by the line-to-line voltage and the square"
+" root of three. A passive feeder increases the impedance to a fault at its remote end."
+msgstr ""
+"En un nudo de 20 kV alimentado por una fuente con una potencia de cortocircuito de 250 "
+"MVA, la corriente de cortocircuito trifásica es la potencia de cortocircuito dividida por"
+" la tensión entre fases y por la raíz cuadrada de tres. Una línea pasiva aumenta la "
+"impedancia hasta una falta en el extremo alejado."
+
+msgid "Authors"
+msgstr "Autoría"
+
+msgid "Basic Standard Types"
+msgstr "Tipos estándar básicos"
+
+msgid "Branch Elements"
+msgstr "Elementos de rama"
+
+msgid "Branches with zero impedance will lead to a non-converging power flow:"
+msgstr "Una rama de impedancia nula impide la convergencia del flujo de potencia."
+
+msgid ""
+"Build each language using ``sphinx-build -b html -D language=ca doc build/docs/ca``, "
+"replacing both language codes for English or Spanish. Extract messages using the gettext "
+"builder, then update the PO files under ``doc/locale``. Keep code blocks and cross-"
+"reference targets consistent across languages."
+msgstr ""
+"Genere la documentación con ``sphinx-build -b html -D language=ca doc build/docs/ca``. "
+"Para inglés o castellano, cambie ambos códigos de idioma. Extraiga los mensajes con el "
+"constructor gettext y actualice los archivos PO de ``doc/locale``. Mantenga los bloques "
+"de código y los destinos de las referencias coherentes en todos los idiomas."
+
+msgid "Built-in plot functions"
+msgstr "Funciones de dibujo disponibles"
+
+msgid "Bus"
+msgstr "Nudo"
+
+msgid "CIGRE Networks"
+msgstr "Redes CIGRE"
+
+msgid "Change Log"
+msgstr "Historial de cambios"
+
+msgid ""
+"Check whether the bus is in service, whether its switches are closed and whether it has a"
+" path to an external grid. A successful calculation may leave disconnected buses without "
+"results. For a connected network that fails to converge, check the transformer ratio, the"
+" impedance units and the reactive power limits."
+msgstr ""
+"Compruebe si el nudo está en servicio, si los interruptores están cerrados y si existe un"
+" camino hasta una red externa. El cálculo puede converger y dejar sin resultados los "
+"nudos desconectados. Si una red conectada no converge, revise la relación de "
+"transformación, las unidades de la impedancia y los límites de potencia reactiva."
+
+msgid "Choosing a calculation"
+msgstr "Elección del cálculo"
+
+msgid ""
+"Considering the voltage angles might lead to non-convergence of the power flow in flat "
+"start. That is why in \"auto\" mode, init defaults to \"dc\" if calculate_voltage_angles "
+"is True or \"flat\" otherwise"
+msgstr ""
+"Con un inicio plano, los desfases pueden dificultar la convergencia. Por ese motivo, el "
+"modo «auto» utiliza la inicialización DC cuando se calculan los ángulos."
+
+msgid ""
+"Contains a dict with the following parameters: _is_elements: If True in service elements "
+"are not filtered again and are taken from the last result in net[\"_is_elements\"] ppc: "
+"If True the ppc is taken from net[\"_ppc\"] and gets updated instead of reconstructed "
+"entirely Ybus: If True the admittance matrix (Ybus, Yf, Yt) is taken from "
+"ppc[\"internal\"] and not reconstructed"
+msgstr ""
+"Las claves del diccionario controlan qué datos se reutilizan. _is_elements conserva la "
+"selección de elementos en servicio de net[\"_is_elements\"]. ppc actualiza el caso "
+"existente en net[\"_ppc\"]. Ybus recupera las matrices Ybus, Yf e Yt del diccionario "
+"interno."
+
+msgid "Converter"
+msgstr "Conversión de modelos"
+
+msgid "Costs and dispatch"
+msgstr "Costes y reparto de la generación"
+
+msgid "Create & Draw Traces"
+msgstr "Creación y dibujo de trazados"
+
+msgid "Create Collections"
+msgstr "Creación de colecciones"
+
+msgid "Create Colormaps"
+msgstr "Creación de mapas de colores"
+
+msgid "Create Function"
+msgstr "Función de creación"
+
+msgid "Create networkx graph"
+msgstr "Creación de un grafo de NetworkX"
+
+msgid "Current Source Elements"
+msgstr "Elementos que actúan como fuentes de corriente"
+
+msgid "DC Line"
+msgstr "Línea de corriente continua"
+
+msgid "DC Power flow"
+msgstr "Flujo de potencia en corriente continua"
+
+msgid "Datastructure and Elements"
+msgstr "Estructura de datos y elementos"
+
+msgid ""
+"Define piecewise linear costs as consecutive intervals with a marginal price for each "
+"interval. Use a polynomial to add fixed, linear and quadratic terms. The implementation "
+"supports a separate cost for reactive power. Mixing quadratic and piecewise linear terms "
+"in one network raises an error."
+msgstr ""
+"Defina los costes lineales por tramos mediante intervalos consecutivos con un precio "
+"marginal por intervalo. Un polinomio permite combinar términos fijos, lineales y "
+"cuadráticos. Se puede establecer un coste separado para la potencia reactiva. Combinar "
+"términos cuadráticos y lineales por tramos en una misma red provoca un error."
+
+msgid "Development and verification"
+msgstr "Desarrollo y verificación"
+
+msgid "Diagnostic Function"
+msgstr "Función de diagnóstico"
+
+msgid "Dickert LV Networks"
+msgstr "Redes de baja tensión de Dickert"
+
+msgid "Draw Collections"
+msgstr "Dibujo de colecciones"
+
+msgid "EXAMPLE:"
+msgstr "EJEMPLO"
+
+msgid "Electric Model"
+msgstr "Modelo eléctrico"
+
+msgid "Electrical terminology"
+msgstr "Terminología eléctrica"
+
+msgid "Empty Network"
+msgstr "Red vacía"
+
+msgid "Example Networks"
+msgstr "Redes de ejemplo"
+
+msgid "Examples"
+msgstr "Ejemplos"
+
+msgid "Extended Ward"
+msgstr "Equivalente de Ward ampliado"
+
+msgid "External Grid"
+msgstr "Red externa"
+
+msgid "False otherwise"
+msgstr "False en los demás casos."
+
+msgid ""
+"For fault currents, configure the external grid short-circuit power and impedance ratio "
+"and follow :doc:`shortcircuit`. For switching studies, build a graph with :doc:`topology`"
+" and identify buses disconnected from a source. Specify transformer taps and line lengths"
+" in the units of the :doc:`elements` reference."
+msgstr ""
+"Para calcular corrientes de falta, configure la potencia de cortocircuito y la relación "
+"de impedancias de la red externa y siga :doc:`shortcircuit`. Para estudiar maniobras, "
+"construya un grafo con :doc:`topology` e identifique los nudos desconectados de la "
+"alimentación. Indique las tomas de los transformadores y las longitudes de las líneas en "
+"las unidades de la referencia :doc:`elements`."
+
+msgid "Generator"
+msgstr "Generador"
+
+msgid "Generic Coordinates"
+msgstr "Coordenadas genéricas"
+
+msgid "How do I reproduce a discrepancy?"
+msgstr "¿Cómo puedo reproducir una discrepancia?"
+
+msgid "INPUT:"
+msgstr "ENTRADA"
+
+msgid ""
+"If Newton iteration fails, inspect inputs with ``pp.diagnostic(net)``, check the voltage "
+"levels and initialisation, and confirm each energised island has a reference. Use the "
+"same network and parameters when comparing solver algorithms. See :doc:`networks` for "
+"radial and meshed examples."
+msgstr ""
+"Si el método de Newton no converge, revise los datos con ``pp.diagnostic(net)``, "
+"compruebe los niveles de tensión y la inicialización, y verifique que cada isla en "
+"tensión tiene una referencia. Compare los algoritmos con la misma red y los mismos "
+"parámetros. Encontrará ejemplos de redes radiales y malladas en :doc:`networks`."
+
+msgid ""
+"If True, an extra connectivity test based on SciPy Compressed Sparse Graph Routines is "
+"perfomed. If check finds unsupplied buses, they are set out of service in the ppc"
+msgstr ""
+"Si se activa, las rutinas de grafos dispersos de SciPy identifican las barras sin "
+"alimentación. Estas barras quedan fuera de servicio en el caso de PYPOWER."
+
+msgid ""
+"If True, the reactive power limits in net.gen.max_q_mvar/min_q_mvar are respected in the "
+"loadflow. This is done by running a second loadflow if reactive power limits are violated"
+" at any generator, so that the runtime for the loadflow will increase if reactive power "
+"has to be curtailed."
+msgstr ""
+"Si un generador supera un límite de net.gen.min_q_mvar o net.gen.max_q_mvar, se ajusta la"
+" potencia reactiva y se vuelve a resolver el flujo. Este proceso puede aumentar el tiempo"
+" de cálculo."
+
+msgid ""
+"If True, voltage angles of ext_grids and transformer shifts are considered in the "
+"loadflow calculation. Considering the voltage angles is only necessary in meshed networks"
+" that are usually found in higher voltage levels. calculate_voltage_angles in \"auto\" "
+"mode defaults to:"
+msgstr ""
+"Si se activa, el cálculo incorpora los ángulos de las redes externas y los desfases de "
+"los transformadores. El modo «auto» selecciona el valor a partir del nivel de tensión."
+
+msgid ""
+"If set to True, the numba JIT compiler is used to generate matrices for the powerflow, "
+"which leads to significant speed improvements."
+msgstr ""
+"Cuando se activa, Numba compila las rutinas de construcción de matrices. El coste inicial"
+" de compilación se puede amortizar en cálculos repetidos."
+
+msgid ""
+"If you are interested in the pypower casefile that pandapower is using for power flow, "
+"you can find it in net[\"_ppc\"]. However all necessary informations are written into the"
+" pandpower format net, so the pandapower user should not usually have to deal with "
+"pypower."
+msgstr ""
+"El caso interno de PYPOWER se puede consultar en net[\"_ppc\"]. Las tablas de resultados "
+"de pandapower contienen las magnitudes necesarias para interpretar el flujo de potencia."
+
+msgid ""
+"If you want to directly connect to buses without voltage drop, use a :ref:`bus-bus "
+"switch<switch_model>`."
+msgstr ""
+"Para conectar dos barras sin caída de tensión, utilice un :ref:`interruptor de "
+"barra<switch_model>`."
+
+msgid "Impedance"
+msgstr "Impedancia"
+
+msgid "In \"auto\" mode, the default value depends on the power flow solver:"
+msgstr "En modo «auto», cada algoritmo tiene un límite de iteraciones predeterminado."
+
+msgid "Initial Short-Circuit Current"
+msgstr "Corriente inicial de cortocircuito"
+
+msgid "Input Parameters"
+msgstr "Parámetros de entrada"
+
+msgid "Input:"
+msgstr "Entrada"
+
+msgid "Installation"
+msgstr "Instalación"
+
+msgid ""
+"JSON is suitable for exchanging element tables and public results. This example preserves"
+" the original bus index, network name and MVA base. Recalculate the restored network "
+"before relying on previously saved results."
+msgstr ""
+"El formato JSON permite intercambiar tablas de elementos y resultados públicos. En este "
+"ejemplo se conservan el índice original de la barra, el nombre de la red y la potencia "
+"base en MVA. Vuelva a calcular la red recuperada antes de utilizar los resultados "
+"guardados."
+
+msgid "Kerber Networks"
+msgstr "Redes de Kerber"
+
+msgid "Known Problems and Caveats"
+msgstr "Problemas conocidos y limitaciones"
+
+msgid "License"
+msgstr "Licencia"
+
+msgid "Line"
+msgstr "Línea"
+
+msgid "Load"
+msgstr "Carga"
+
+msgid "Manage Standard Types"
+msgstr "Gestión de los tipos estándar"
+
+msgid "Matplotlib Network Plots"
+msgstr "Representación de redes con Matplotlib"
+
+msgid "Maximum active power"
+msgstr "Potencia activa máxima"
+
+msgid "Maximum reactive power"
+msgstr "Potencia reactiva máxima"
+
+msgid "Measurement"
+msgstr "Medida"
+
+msgid "Minimum active power"
+msgstr "Potencia activa mínima"
+
+msgid "Minimum reactive power"
+msgstr "Potencia reactiva mínima"
+
+msgid "Modelling a distribution feeder"
+msgstr "Modelado de una línea de distribución"
+
+msgid "Network Elements"
+msgstr "Elementos de red"
+
+msgid "Networks"
+msgstr "Redes"
+
+msgid "Newton and BFSW solvers support reactive power limits."
+msgstr "Los métodos de Newton y BFSW disponen de control de límites de potencia reactiva."
+
+msgid "OPTIONAL:"
+msgstr "PARÁMETROS OPCIONALES"
+
+msgid "OUTPUT:"
+msgstr "RESULTADO"
+
+msgid "Operating limits"
+msgstr "Límites de explotación"
+
+msgid "Operation and maintenance"
+msgstr "Explotación y mantenimiento"
+
+msgid "Optimal Power Flow"
+msgstr "Flujo óptimo de potencia"
+
+msgid ""
+"Optimal power flow (OPF) finds a feasible dispatch that minimises the sum of the element "
+"costs. An AC solution enforces active and reactive power balance, voltage bounds and "
+"branch loading limits. A DC solution uses a linear active-power balance and fixed voltage"
+" magnitudes."
+msgstr ""
+"El flujo óptimo de potencia (OPF) encuentra un reparto viable de la generación que "
+"minimiza la suma de los costes de los elementos. En corriente alterna se imponen el "
+"balance de potencia activa y reactiva, los límites de tensión y los de carga de las "
+"ramas. En corriente continua se utiliza un balance lineal de potencia activa con módulos "
+"de tensión fijos."
+
+msgid ""
+"Optimal power flow chooses a feasible dispatch that minimises the specified costs. Enter "
+"the operating limits of each controllable element before solving. Check the resulting bus"
+" voltages, generator dispatch, branch loading and total cost."
+msgstr ""
+"El flujo óptimo de potencia determina un despacho factible que minimiza los costes "
+"especificados. Introduzca los límites de funcionamiento de cada elemento controlable "
+"antes de resolver el problema. Compruebe las tensiones de barra, el despacho de los "
+"generadores, la carga de las ramas y el coste total."
+
+msgid "Optimisation problem"
+msgstr "Problema de optimización"
+
+msgid "Optimization with PYPOWER"
+msgstr "Optimización con PYPOWER"
+
+msgid "Optimization with PowerModels.jl"
+msgstr "Optimización con PowerModels.jl"
+
+msgid "Peak Short-Circuit Current"
+msgstr "Corriente de cresta de cortocircuito"
+
+msgid "Plotly Network Plots"
+msgstr "Representación de redes con Plotly"
+
+msgid "Plotting Networks"
+msgstr "Representación de redes"
+
+msgid "Power Flow"
+msgstr "Flujo de potencia"
+
+msgid "Power System Test Cases"
+msgstr "Casos de prueba de sistemas eléctricos"
+
+msgid "Result Parameters"
+msgstr "Parámetros de resultado"
+
+msgid ""
+"Run ``tox -e legacy,py311`` from the checkout with Docker and a local Python 3.11 "
+"interpreter available. To inspect performance, run ``OPENBLAS_NUM_THREADS=1 python "
+"tools/benchmark.py case118`` with the package installed. Compare cold imports separately "
+"from solver time. The migration ledger records measured versions and outstanding "
+"qualification work."
+msgstr ""
+"Ejecute ``tox -e legacy,py311`` desde el repositorio con Docker y un intérprete local de "
+"Python 3.11. Para medir el rendimiento, ejecute ``OPENBLAS_NUM_THREADS=1 python "
+"tools/benchmark.py case118`` con el paquete instalado. Mida por separado el tiempo de la "
+"primera importación y el del cálculo. El registro de migración recoge las versiones "
+"verificadas y las validaciones pendientes."
+
+msgid "Run a Power Flow"
+msgstr "Cálculo de un flujo de potencia"
+
+msgid ""
+"Run the release workflow manually for a dry run. A release requires a matching version "
+"and tag, clean artifact installations, passing tests and at least 90 percent coverage. "
+"The changelog records changes to the distribution. The migration ledger records "
+"qualification results and known limitations."
+msgstr ""
+"Ejecute manualmente el flujo de publicación para hacer una simulación. Para publicar, la "
+"versión debe coincidir con la etiqueta, los paquetes deben instalarse en entornos "
+"limpios, las pruebas deben pasar y la cobertura debe alcanzar el 90 por ciento. El "
+"historial de cambios describe las novedades de la distribución. El registro de migración "
+"recoge los resultados de la validación y las limitaciones conocidas."
+
+msgid "Running a Short-Circuit Calculation"
+msgstr "Ejecución de un cálculo de cortocircuito"
+
+msgid "Runs a power flow"
+msgstr "Ejecuta un flujo de potencia."
+
+msgid "Save and Load Networks"
+msgstr "Guardar y cargar redes"
+
+msgid ""
+"Save the network before running the calculation. Record the package revision, Python and "
+"dependency versions, solver, MVA base, transformer model, switch states, tolerance and "
+"use of Numba. Compare bus results by index and include both the unit and the reference "
+"value. Report security issues privately to the maintainers."
+msgstr ""
+"Guarde la red antes del cálculo. Anote la revisión del paquete, las versiones de Python y"
+" de las dependencias, el algoritmo, la potencia base en MVA, el modelo del transformador,"
+" el estado de los interruptores, la tolerancia y si utiliza Numba. Compare los resultados"
+" de los nudos por su índice e indique la unidad y el valor de referencia. Comunique en "
+"privado los problemas de seguridad al equipo de mantenimiento."
+
+msgid "Saving and maintaining networks"
+msgstr "Guardado y mantenimiento de redes"
+
+msgid ""
+"Set the lower and upper limits on each controllable element. Use MW for active power and "
+"MVAr for reactive power. Positive generator output supplies the network. Positive load "
+"consumes power. Specify the current limit of a line in kA and its allowed loading as a "
+"percentage of the rated current."
+msgstr ""
+"Fije los límites inferior y superior de cada elemento regulable. Exprese la potencia "
+"activa en MW y la reactiva en MVAr. La potencia positiva de un generador corresponde a "
+"una inyección en la red y la de una carga, a un consumo. Indique la intensidad admisible "
+"de una línea en kA y el límite de carga como porcentaje de la intensidad nominal."
+
+msgid "Short-Circuit"
+msgstr "Cortocircuito"
+
+msgid "Short-Circuit Currents"
+msgstr "Corrientes de cortocircuito"
+
+msgid "Shunt"
+msgstr "Elemento en derivación"
+
+msgid "Simple Plotting"
+msgstr "Representación básica"
+
+msgid "Simple pandapower Test Networks"
+msgstr "Redes de prueba sencillas de pandapower"
+
+msgid "Standard Type Libraries"
+msgstr "Catálogos de tipos estándar"
+
+msgid "State Estimation"
+msgstr "Estimación de estado"
+
+msgid "Static Generator"
+msgstr "Generador estático"
+
+msgid "Storage"
+msgstr "Almacenamiento"
+
+msgid "Support and releases"
+msgstr "Soporte y publicación de versiones"
+
+msgid "Switch"
+msgstr "Interruptor"
+
+msgid "Synthetic Voltage Control LV Networks"
+msgstr "Redes sintéticas de baja tensión para estudiar el control de tensión"
+
+msgid ""
+"The GISCE distribution uses the import name ``pandapower``. Keep the upstream "
+"distribution in a separate environment. Python 2.7 reached the end of upstream support in"
+" 2020. Isolate legacy workers and use trusted input files. Each supported interpreter has"
+" its own dependency constraints and test reports."
+msgstr ""
+"La distribución de GISCE se importa con el nombre ``pandapower``. Instale la distribución"
+" original en un entorno separado. El soporte oficial de Python 2.7 terminó en 2020. Aísle"
+" los procesos que todavía lo necesiten y utilice archivos de entrada de confianza. Cada "
+"intérprete admitido tiene sus propias restricciones de dependencias e informes de "
+"pruebas."
+
+msgid ""
+"The ZIP model splits nominal complex power into impedance, current and constant-power "
+"shares. The three shares scale with squared voltage magnitude, voltage magnitude and "
+"unity, respectively. The current share follows the bus voltage angle and preserves its "
+"power factor. To compare with a fixed current phasor, evaluate its complex power at the "
+"actual complex bus voltage."
+msgstr ""
+"El modelo ZIP divide la potencia compleja nominal en tres partes: impedancia, corriente y"
+" potencia constante. La primera varía con el cuadrado del módulo de la tensión, la "
+"segunda con el módulo y la tercera permanece constante. La componente de corriente sigue "
+"el ángulo de tensión de la barra y conserva el factor de potencia. Para compararla con un"
+" fasor de corriente fijo, evalúe la potencia compleja de ese fasor con la tensión "
+"compleja real de la barra."
+
+msgid ""
+"The difference between the external grid injection and 0.015 MW accounts for network "
+"losses. Read line loading from ``res_line.loading_percent`` and transformer loading from "
+"``res_trafo.loading_percent``. Check open switches and islands before interpreting "
+"missing voltages."
+msgstr ""
+"La diferencia entre la potencia inyectada por la red externa y los 0,015 MW corresponde a"
+" las pérdidas. Consulte el porcentaje de carga de las líneas en "
+"``res_line.loading_percent`` y el de los transformadores en "
+"``res_trafo.loading_percent``. Si faltan valores de tensión, compruebe si hay "
+"interruptores abiertos o islas sin alimentación."
+
+msgid ""
+"The example supplies a fixed 10 MW demand from a local generator and an external grid. "
+"The cheaper generator reaches its 6 MW limit. The slack supplies the remaining 4 MW. Both"
+" sources are on the same bus so there are no branch losses."
+msgstr ""
+"En este ejemplo, un generador local y una red externa alimentan una demanda fija de 10 "
+"MW. El generador más económico alcanza su límite de 6 MW y la red externa aporta los 4 MW"
+" restantes. Las dos fuentes están conectadas al mismo nudo, por lo que no hay pérdidas en"
+" las ramas."
+
+msgid ""
+"The external grid sets the voltage reference. A transformer supplies a low-voltage line "
+"with a load and a static generator at its far end. Positive load power denotes "
+"consumption and positive generator power denotes injection. Bus voltages are expressed "
+"relative to the nominal voltage."
+msgstr ""
+"La red externa fija la tensión de referencia. Un transformador alimenta una línea de baja"
+" tensión con una carga y un generador estático en su extremo. Una potencia positiva "
+"indica consumo en una carga e inyección en un generador. Las tensiones de los nudos se "
+"expresan con respecto a la tensión nominal."
+
+msgid "The following algorithms are available:"
+msgstr "Se pueden seleccionar los siguientes algoritmos."
+
+msgid ""
+"The network voltage level is defined as the maximum rated voltage of any bus in the "
+"network that is connected to a line."
+msgstr ""
+"El nivel de tensión corresponde a la mayor tensión nominal entre las barras conectadas a "
+"una línea."
+
+msgid ""
+"The public creation functions populate element tables such as ``net.trafo``. The "
+"converter builds the bus, branch and generator arrays used by the solver. The result "
+"mapper writes voltages and powers back to tables such as ``net.res_bus``, using the "
+"original element indices. Run the calculation again after editing a table."
+msgstr ""
+"Las funciones públicas de creación rellenan tablas de elementos como ``net.trafo``. El "
+"convertidor crea las matrices de nudos, ramas y generadores que utiliza el método de "
+"cálculo. Las tensiones y potencias calculadas se guardan en tablas como ``net.res_bus``, "
+"con los índices originales de los elementos. Vuelva a ejecutar el cálculo después de "
+"modificar una tabla."
+
+msgid "The short-circuit impedance is calculated as:"
+msgstr "La impedancia de cortocircuito se calcula mediante la siguiente expresión."
+
+msgid "Thermal Short-Circuit Current"
+msgstr "Corriente térmica equivalente de cortocircuito"
+
+msgid ""
+"This calculation uses an equivalent voltage source at the fault location. The external "
+"grid short-circuit power and its resistance-to-reactance ratio define the source "
+"impedance. The calculated initial symmetrical current is reported in kA in "
+"``net.res_bus_sc.ikss_ka``."
+msgstr ""
+"El cálculo utiliza una fuente de tensión equivalente en el punto de falta. La potencia de"
+" cortocircuito de la red externa y la relación entre resistencia y reactancia determinan "
+"la impedancia de la fuente. La corriente simétrica inicial calculada se expresa en kA en "
+"``net.res_bus_sc.ikss_ka``."
+
+msgid ""
+"This fork maintains the balanced network model from pandapower 2.0.1. Its public module "
+"is called ``pandapower``. Install the GISCE distribution in a dedicated environment "
+"because both distributions provide this module."
+msgstr ""
+"Este fork mantiene el modelo de red equilibrada de pandapower 2.0.1. Su módulo público se"
+" llama ``pandapower``. Instale la distribución de GISCE en un entorno propio porque ambas"
+" distribuciones proporcionan el mismo módulo."
+
+msgid ""
+"This is due to the fact that the power flow is based on admittances, which would be "
+"infinite for an impedance of zero. The same problem might occur with impedances very "
+"close to zero."
+msgstr ""
+"El cálculo utiliza admitancias. Una impedancia nula correspondería a una admitancia "
+"infinita. Las impedancias muy pequeñas también pueden causar problemas numéricos."
+
+msgid "Three Winding Transformer"
+msgstr "Transformador de tres devanados"
+
+msgid ""
+"To run an AC power flow with DC power flow initialization, use the AC power flow with "
+"init=\"dc\"."
+msgstr ""
+"Para inicializar un flujo AC con los resultados del flujo DC, ejecute el flujo AC con "
+"init=\"dc\"."
+
+msgid "Toolbox"
+msgstr "Funciones auxiliares"
+
+msgid "Topological Searches"
+msgstr "Búsquedas topológicas"
+
+msgid "Transformer"
+msgstr "Transformador"
+
+msgid ""
+"Transformer loading can be calculated relative to the rated current or the rated power. "
+"In both cases the overall transformer loading is defined as the maximum loading on the "
+"two sides of the transformer."
+msgstr ""
+"Se calcula la carga de cada lado respecto a la corriente nominal o la potencia nominal. "
+"El valor más alto de ambos lados determina la carga del transformador."
+
+msgid "Transforming network geodata from any projection to lat/long"
+msgstr "Transformación de las coordenadas proyectadas de la red a latitud y longitud"
+
+msgid "True, if the network voltage level is above 70 kV"
+msgstr "True si el nivel de tensión supera los 70 kV."
+
+msgid "Unit System and Conventions"
+msgstr "Sistema de unidades y convenciones"
+
+msgid "Update to pandapower 2.0"
+msgstr "Migración a pandapower 2.0"
+
+msgid ""
+"Use :doc:`powerflow` for AC or DC steady-state calculations and :doc:`opf` to optimise "
+"dispatch with explicit costs and operating limits. DC load flow estimates active power "
+"and voltage angles. Use the AC model to study reactive power and voltage magnitudes."
+msgstr ""
+"Consulte :doc:`powerflow` para el régimen permanente con modelos AC o DC y :doc:`opf` "
+"para optimizar el despacho con costes y límites de operación explícitos. El flujo DC "
+"estima la potencia activa y los ángulos de tensión. Para estudiar la potencia reactiva y "
+"los módulos de tensión, utilice el modelo AC."
+
+msgid ""
+"Use CPython 2.7.18 with virtualenv or CPython 3.11 with venv. From the repository root "
+"run the matching installation command inside the activated environment."
+msgstr ""
+"Utilice CPython 2.7.18 con virtualenv o CPython 3.11 con venv. Active el entorno y "
+"ejecute la orden de instalación correspondiente desde la raíz del repositorio."
+
+msgid ""
+"Use NetworkX to study electrical connectivity. Each in-service bus becomes a graph node. "
+"Lines, transformers and closed bus switches connect the nodes. Parallel circuits can have"
+" the same end nodes and different edge keys."
+msgstr ""
+"NetworkX permite estudiar la conectividad eléctrica. Cada barra en servicio se representa"
+" mediante un nodo del grafo. Las líneas, los transformadores y los interruptores de barra"
+" cerrados conectan los nodos. Dos circuitos en paralelo pueden compartir los nodos "
+"extremos y tener claves de arista distintas."
+
+msgid ""
+"Use ``fault=\"3ph\"`` for a balanced three-phase fault or ``fault=\"2ph\"`` for a line-"
+"to-line fault. Maximum single-phase ground faults use ``fault=\"1ph\"`` and require zero-"
+"sequence data. The solver raises ``NotImplementedError`` for minimum single-phase faults."
+" Branch fault-current results are experimental, particularly for transformers."
+msgstr ""
+"Utilice ``fault=\"3ph\"`` para un cortocircuito trifásico equilibrado y ``fault=\"2ph\"``"
+" para un cortocircuito entre dos fases. Para calcular la corriente máxima de una falta "
+"monofásica a tierra, utilice ``fault=\"1ph\"`` y especifique los datos de secuencia cero."
+" El cálculo de la corriente mínima de una falta monofásica genera la excepción "
+"``NotImplementedError``. Los resultados de corriente de falta en las ramas son "
+"experimentales, especialmente en transformadores."
+
+msgid ""
+"Use the JSON reader for legacy GISCE files and preserve a copy before conversion. Network"
+" format version 2.0.1 uses MW and MVAr. The distribution version is tracked separately. "
+"Only load pickle files and legacy object serialisations from trusted producers. See "
+":doc:`file_io` for supported formats."
+msgstr ""
+"Para abrir archivos antiguos de GISCE, utilice el lector JSON y conserve una copia antes "
+"de la conversión. El formato de red 2.0.1 utiliza MW y MVAr. La distribución tiene su "
+"propia versión. Cargue archivos pickle y objetos serializados antiguos únicamente si "
+"confía en su procedencia. Consulte los formatos admitidos en :doc:`file_io`."
+
+msgid ""
+"Use the extra ``excel`` for spreadsheets, ``plot`` for Matplotlib and ``test`` for the "
+"test suite. To install a specific revision from Git, replace the final dot with "
+"``git+https://github.com/gisce/pandapower.git@COMMIT`` and supply the full commit hash."
+msgstr ""
+"Añada el extra ``excel`` para trabajar con hojas de cálculo, ``plot`` para utilizar "
+"Matplotlib y ``test`` para ejecutar las pruebas. Para instalar una revisión concreta "
+"desde Git, sustituya el punto final por "
+"``git+https://github.com/gisce/pandapower.git@COMMIT`` e indique el identificador "
+"completo del commit."
+
+msgid ""
+"Use the functions below for distance, connectivity and supply studies. Distances use the "
+"edge weights in the converted graph. A closed ideal bus switch adds no line length."
+msgstr ""
+"Las siguientes funciones permiten estudiar distancias, conexiones y continuidad del "
+"suministro. Las distancias se calculan a partir de los pesos de las aristas del grafo. Un"
+" interruptor de barra ideal cerrado no añade longitud de línea."
+
+msgid "Using the GISCE distribution"
+msgstr "Uso de la distribución de GISCE"
+
+msgid "Voltage Source Elements"
+msgstr "Elementos que actúan como fuentes de tensión"
+
+msgid "Voltage-dependent loads"
+msgstr "Cargas dependientes de la tensión"
+
+msgid "Where are the inputs and results?"
+msgstr "¿Dónde están los datos de entrada y los resultados?"
+
+msgid "Why is a bus voltage missing?"
+msgstr "¿Por qué falta la tensión de un nudo?"
+
+msgid "Zero Impedance Branches"
+msgstr "Ramas de impedancia nula"
+
+msgid "Zero impedance branches occur for:"
+msgstr "Compruebe los siguientes casos."
+
+msgid "a float with which all voltage angles are initialized"
+msgstr "Un valor de tipo float fija el ángulo inicial de todas las barras."
+
+msgid "a float with which all voltage magnitudes are initialized"
+msgstr "Un valor de tipo float fija el módulo inicial de todas las barras."
+
+msgid ""
+"a pandas Series with a voltage angle value for each bus (indexes have to match the "
+"indexes in net.bus)"
+msgstr "Una Series de pandas proporciona un ángulo por barra con índices coincidentes con net.bus."
+
+msgid ""
+"a pandas Series with a voltage magnitude value for each bus (indexes have to match the "
+"indexes in net.bus)"
+msgstr "Una Series de pandas proporciona un módulo por barra con índices coincidentes con net.bus."
+
+msgid ""
+"an iterable with a voltage angle value for each bus (length and order has to match with "
+"the buses in net.bus)"
+msgstr ""
+"Un iterable proporciona un ángulo por barra en el mismo orden y con la misma longitud que"
+" net.bus."
+
+msgid ""
+"an iterable with a voltage magnitude value for each bus (length and order has to match "
+"with the buses in net.bus)"
+msgstr ""
+"Un iterable proporciona un módulo por barra en el mismo orden y con la misma longitud que"
+" net.bus."
+
+msgid "index of connected bus"
+msgstr "índice del nudo de conexión"
+
+msgid ""
+"line temperature. If True, net.line must contain a column \"temperature_degree_celsius\"."
+" The temperature dependency coefficient alpha must be provided in the net.line.alpha "
+"column, otherwise the default value of 0.004 is used"
+msgstr ""
+"temperatura del conductor. Si se activa, net.line debe contener la columna "
+"«temperature_degree_celsius». El coeficiente de temperatura se toma de net.line.alpha y "
+"su valor predeterminado es 0,004."
+
+msgid "lines with length_km = 0"
+msgstr "Líneas con length_km = 0."
+
+msgid "lines with r_ohm_per_km = 0 and x_ohm_per_km = 0"
+msgstr "Líneas con r_ohm_per_km = 0 y x_ohm_per_km = 0."
+
+msgid "naming conventions:"
+msgstr "Convenciones de nomenclatura"
+
+msgid "pandapower provides an AC and linearized (DC) powerflow."
+msgstr "pandapower permite calcular el flujo AC y la aproximación lineal DC."
+
+msgid "pandapower uses PYPOWER to solve the DC power flow problem:"
+msgstr "pandapower utiliza PYPOWER para resolver el flujo DC."
+
+msgid "pandapower uses PYPOWER to solve the power flow problem:"
+msgstr "pandapower utiliza PYPOWER para resolver el flujo de potencia."
+
+msgid "specifies if the generator is in service."
+msgstr "indica si el generador está en servicio."
+
+msgid "transformers with vk_percent=0"
+msgstr "Transformadores con vk_percent = 0."
+
+msgid "**read as**"
+msgstr "**interpretación**"
+
+msgid ""
+"A suffix identifies the unit of a quantity. The prefixes ``min_`` and ``max_`` denote "
+"its lower and upper bounds. Use the same conventions when adding a parameter."
+msgstr ""
+"El sufijo indica la unidad de la magnitud. Los prefijos ``min_`` y ``max_`` indican sus "
+"límites inferior y superior. Siga la misma convención al añadir un parámetro."
+
+msgid ""
+"At each line or transformer terminal, a positive value denotes power entering the "
+"branch. Adding the active powers at both terminals gives the branch losses. In this "
+"single-bus example the external grid supplies the difference between a load and a static"
+" generator."
+msgstr ""
+"En cada terminal de una línea o de un transformador, un valor positivo indica potencia "
+"que entra en la rama. La suma de las potencias activas en ambos terminales da las "
+"pérdidas de la rama. En este ejemplo de una sola barra, la red externa aporta la "
+"diferencia entre el consumo de la carga y la producción del generador estático."
+
+msgid "Balanced three-phase quantities"
+msgstr "Magnitudes trifásicas en régimen equilibrado"
+
+msgid ""
+"Each bus uses its nominal line-to-line voltage ``net.bus.vn_kv`` as its voltage base. "
+"For a 20 kV bus, 0.98 pu corresponds to 19.6 kV. The system apparent power base "
+"``net.sn_mva`` defaults to 1 MVA. Specify the original base when importing per-unit "
+"impedances."
+msgstr ""
+"La base de tensión de cada barra es su tensión nominal entre fases, ``net.bus.vn_kv``. "
+"En una barra de 20 kV, 0,98 pu equivale a 19,6 kV. La base de potencia aparente de la "
+"red, ``net.sn_mva``, es de 1 MVA por defecto. Al importar impedancias por unidad, "
+"indique la base original."
+
+msgid ""
+"For ``gen``, ``sgen`` and ``ext_grid``, positive P and Q indicate injection into the "
+"network. For ``load``, ``shunt``, ``ward``, ``xward``, ``storage`` and the net demand in"
+" ``res_bus``, positive P and Q indicate absorption. For example, charging storage "
+"consumes active power."
+msgstr ""
+"Para ``gen``, ``sgen`` y ``ext_grid``, P y Q positivas indican inyección en la red. Para"
+" ``load``, ``shunt``, ``ward``, ``xward``, ``storage`` y la demanda neta de ``res_bus``,"
+" P y Q positivas indican absorción. Por ejemplo, un sistema de almacenamiento consume "
+"potencia activa durante la carga."
+
+msgid "Frequency"
+msgstr "Frecuencia"
+
+msgid "Parameter names"
+msgstr "Nombres de los parámetros"
+
+msgid "Per-unit values"
+msgstr "Valores por unidad"
+
+msgid "Power signs"
+msgstr "Signo de las potencias"
+
+msgid ""
+"The network defaults to 50 Hz. Line charging susceptance depends on frequency and "
+"capacitance. Series reactance is supplied in ohms per kilometre. Choose reactances "
+"appropriate to the modelled frequency. Frequency also enters the short-circuit peak "
+"factor :math:`\\kappa`."
+msgstr ""
+"La frecuencia predeterminada es de 50 Hz. La susceptancia capacitiva de la línea depende"
+" de la frecuencia y de la capacidad. La reactancia serie se introduce en ohmios por "
+"kilómetro. Elija reactancias adecuadas a la frecuencia del modelo. La frecuencia también"
+" interviene en el factor de pico :math:`\\kappa` de la corriente de cortocircuito."
+
+#, python-brace-format
+msgid ""
+"Voltages are line-to-line RMS values. Currents are RMS line currents. Active power in "
+"MW, reactive power in Mvar and apparent power in MVA are totals for all three phases. "
+"Their magnitudes satisfy :math:`|S| = \\sqrt{3}\\,V_{LL}\\,|I|`. Transformer iron losses"
+" are entered in kW as ``pfe_kw``."
+msgstr ""
+"Las tensiones son valores eficaces entre fases y las corrientes son valores eficaces de "
+"línea. Las potencias activa en MW, reactiva en Mvar y aparente en MVA son totales de las"
+" tres fases. Sus módulos cumplen :math:`|S| = \\sqrt{3}\\,V_{LL}\\,|I|`. Las pérdidas en"
+" el hierro de los transformadores se introducen en kW con ``pfe_kw``."
+
+msgid "Asynchronous Motor"
+msgstr "Motor asíncrono"
+
+msgid ""
+"In the equivalent voltage source method, a single source is applied at the fault "
+"location. Each upstream source contributes its internal impedance to the network "
+"admittance matrix. Loads and ordinary shunts are omitted from this fault model."
+msgstr ""
+"En el método de la fuente de tensión equivalente se aplica una única fuente en el punto "
+"de defecto. Cada fuente de alimentación contribuye a la matriz de admitancias de la red "
+"con su impedancia interna. El modelo de defecto omite las cargas y los elementos en "
+"derivación ordinarios."
+
+msgid ""
+"Model converter-fed generators, such as photovoltaic inverters, as static generators "
+"with ``current_source=True``. Set the nameplate apparent power ``sn_mva`` and the ratio "
+"``k`` of short-circuit current to rated current. An asynchronous motor uses its "
+"impedance model."
+msgstr ""
+"Modele los generadores conectados mediante convertidores, como los inversores "
+"fotovoltaicos, como generadores estáticos con ``current_source=True``. Indique la "
+"potencia aparente nominal ``sn_mva`` y el cociente ``k`` entre la corriente de "
+"cortocircuito y la corriente nominal. Los motores asíncronos utilizan el modelo de "
+"impedancia."
+
+msgid ""
+"Represent an induction motor with a static generator of ``type=\"motor\"``. Supply its "
+"rating in MVA, the locked-rotor to rated current ratio ``k`` and the resistance-to-"
+"reactance ratio ``rx``. Its admittance adds to the admittances of other machines "
+"connected at the same bus. For a 0.5 MVA motor at 0.4 kV with k = 7, the impedance "
+"magnitude is approximately 0.0457 ohms."
+msgstr ""
+"Represente un motor de inducción con un generador estático de ``type=\"motor\"``. "
+"Indique la potencia nominal en MVA, la relación ``k`` entre la corriente con el rotor "
+"bloqueado y la corriente nominal, y la relación resistencia/reactancia ``rx``. Su "
+"admitancia se suma a las de las demás máquinas conectadas a la misma barra. Para un "
+"motor de 0,5 MVA a 0,4 kV con k = 7, el módulo de la impedancia es de unos 0,0457 "
+"ohmios."
+
+msgid ""
+"Select the fault level and R/X ratio for the calculation case from the external grid "
+"table. Use ``s_sc_max_mva`` and ``rx_max`` for the maximum current, or ``s_sc_min_mva`` "
+"and ``rx_min`` for the minimum. With line-to-line voltage in kV and fault level in MVA, "
+"the following expressions give ohms."
+msgstr ""
+"Seleccione la potencia de cortocircuito y la relación R/X en la tabla de la red externa."
+" Para la corriente máxima, utilice ``s_sc_max_mva`` y ``rx_max``. Para la mínima, "
+"``s_sc_min_mva`` y ``rx_min``. Con la tensión entre fases en kV y la potencia de "
+"cortocircuito en MVA, las expresiones siguientes dan el resultado en ohmios."
+
+msgid ""
+"Specify the machine rating ``sn_mva``, rated voltage ``vn_kv``, subtransient reactance "
+"``xdss_pu`` and power factor ``cos_phi`` in the generator table. The calculation uses "
+"the internal resistance ``rdss_pu`` when supplied. Otherwise it estimates resistance "
+"from the reactance, rated voltage and machine rating."
+msgstr ""
+"Indique en la tabla de generadores la potencia nominal ``sn_mva``, la tensión nominal "
+"``vn_kv``, la reactancia subtransitoria ``xdss_pu`` y el factor de potencia ``cos_phi``."
+" El cálculo utiliza la resistencia interna ``rdss_pu`` cuando está especificada. Si "
+"falta, la estima a partir de la reactancia, la tensión nominal y la potencia nominal de "
+"la máquina."
+
+msgid "Synchronous Generator"
+msgstr "Generador síncrono"
+
+msgid ""
+"This expression gives generator impedance per unit on the system base. The angle is "
+"obtained from the rated power factor."
+msgstr ""
+"Esta expresión da la impedancia del generador por unidad sobre la base del sistema. El "
+"ángulo se obtiene a partir del factor de potencia nominal."
+
+msgid ""
+"With rated power in MVA and nominal line-to-line bus voltage in kV, the source current "
+"is in kA. Its contribution at a different fault bus depends on the transfer impedance "
+"between the two buses."
+msgstr ""
+"Con la potencia nominal en MVA y la tensión nominal entre fases de la barra en kV, la "
+"corriente de la fuente se obtiene en kA. Su contribución a un defecto en otra barra "
+"depende de la impedancia de transferencia entre ambas barras."
+
+msgid "Branches are represented by a single short circuit impedance:"
+msgstr "En el cálculo de cortocircuito, cada rama se representa con una impedancia serie."
+
+msgid ""
+"For the short-circuit calculation, the loss parameters are neglected and the transformer"
+" correction factor is applied for the equivalent two-winding transformers as follows:"
+msgstr ""
+"El cálculo de cortocircuito prescinde de las pérdidas en vacío y aplica los factores de "
+"corrección a las tensiones de cortocircuito de cada par de devanados."
+
+msgid ""
+"Note that the correction factor has to be applied to the transformers before the wye-"
+"delta and not on the resulting two-winding transformers."
+msgstr ""
+"Aplique los factores a los valores entre pares de devanados antes de calcular las "
+"impedancias de la estrella equivalente."
+
+msgid "Shunt admittances are neglected for all branch elements."
+msgstr "El modelo omite las admitancias transversales de todas las ramas."
+
+msgid ""
+"The conversion from one two to three two winding transformer parameter is described "
+":ref:`here<trafo3w_model>`."
+msgstr ""
+"La :ref:`conversión del modelo de tres devanados <trafo3w_model>` describe cómo se "
+"calculan los parámetros equivalentes."
+
+msgid ""
+"The end temperature in degree after a fault has to be defined with the parameter "
+"endtemp\\_degree in the line table."
+msgstr ""
+"Indique la temperatura final del conductor después del defecto, en grados Celsius, en "
+"``net.line.endtemp_degree``."
+
+msgid ""
+"The impedance element is a generic element that is not desribed in the standard. It is "
+"considered in the short-circuit calculation just as in the power flow as described "
+":ref:`here <impedance_model>`."
+msgstr ""
+"El elemento genérico de impedancia utiliza el mismo :ref:`modelo eléctrico "
+"<impedance_model>` que en el flujo de potencia. La norma no define un modelo específico "
+"para este elemento."
+
+msgid ""
+"The ratio of the transformer is considered to be the nominal ratio, the tap changer "
+"positions are not considered according to the standard."
+msgstr ""
+"El cálculo utiliza la relación de transformación nominal y omite la posición del "
+"cambiador de tomas."
+
+msgid "Three Winding Transformers are modelled by three two-winding transformers:"
+msgstr ""
+"Un transformador de tres devanados se representa mediante tres transformadores "
+"equivalentes de dos devanados."
+
+msgid "Three equivalent windings connected to a common star point"
+msgstr "Tres devanados equivalentes conectados a un punto de estrella común"
+
+msgid "Three-Winding Transformer"
+msgstr "Transformador de tres devanados"
+
+msgid "Two-Winding Transformer"
+msgstr "Transformador de dos devanados"
+
+#, python-brace-format
+msgid ""
+"where :math:`c_{max}` is the :ref:`voltage correction factor <c>` on the low voltage "
+"side of the transformer and :math:`x_T` is the per-unit transformer reactance on its own"
+" rating."
+msgstr ""
+"Aquí :math:`c_{max}` es el :ref:`factor de tensión <c>` en el lado de baja tensión del "
+"transformador y :math:`x_T` es la reactancia por unidad referida a los valores nominales"
+" del transformador."
+
+msgid "where the correction factor :math:`K_T` is defined in the standard as:"
+msgstr ""
+"El factor de corrección del transformador, :math:`K_T`, se calcula con la expresión "
+"siguiente."
+
+msgid "where the correction factor for the short-circuit resistance  :math:`K_L` is defined as:"
+msgstr "La resistencia de la línea incorpora el factor de corrección :math:`K_L`."
+
+msgid "*\"CHP\"* - combined heating and power system"
+msgstr "*\"CHP\"* – sistema de cogeneración"
+
+msgid "*\"PV\"* - photovoltaic system"
+msgstr "*\"PV\"* – sistema fotovoltaico"
+
+msgid "*\"WP\"* - wind power system"
+msgstr "*\"WP\"* – sistema eólico"
+
+msgid "*\"b\"* - busbar"
+msgstr "*\"b\"* – barra colectora"
+
+msgid "*\"cs\"* - underground cable system"
+msgstr "*\"cs\"* – cable subterráneo"
+
+msgid "*\"m\"* - muff"
+msgstr "*\"m\"* – manguito de unión"
+
+msgid "*\"n\"* - node"
+msgstr "*\"n\"* – nodo"
+
+msgid "*\"ol\"* - overhead line"
+msgstr "*\"ol\"* – línea aérea"
+
+msgid ":ref:`Unit Systems and Conventions <conventions>`"
+msgstr ":ref:`Sistema de unidades y convenciones <conventions>`"
+
+msgid "Active power transmitted from 'from_bus' to 'to_bus'"
+msgstr "Potencia activa transmitida de from_bus a to_bus"
+
+msgid ""
+"Bus power values are given in the consumer system. Therefore a bus with positive p_mw "
+"value consumes power while a bus with negative active power supplies power."
+msgstr ""
+"Los resultados de barra siguen la convención de consumo. Un valor positivo de p_mw "
+"indica consumo neto y un valor negativo indica inyección neta."
+
+msgid ""
+"Bus voltage limits can not be set for slack buses and will be ignored by the optimal "
+"power flow."
+msgstr ""
+"En las barras de referencia, el flujo óptimo utiliza la consigna de tensión de la red "
+"externa. Los límites de tensión de la barra no intervienen."
+
+msgid "Current at from bus [kA]"
+msgstr "Corriente en el terminal de origen [kA]"
+
+msgid "Current at to bus [kA]"
+msgstr "Corriente en el terminal de destino [kA]"
+
+msgid ""
+"Defining a line with length zero leads to a division by zero in the power flow and is "
+"therefore not allowed. Lines with a very low impedance might lead to convergence "
+"problems in the power flow for the same reason. If you want to directly connect two "
+"buses, please use the switch element instead of a line with a small impedance!"
+msgstr ""
+"Una línea de longitud nula provoca una división por cero. Una impedancia muy baja "
+"también puede impedir la convergencia del flujo de potencia. Para conectar directamente "
+"dos barras, utilice un interruptor entre barras."
+
+msgid "Index of bus where the dc line ends"
+msgstr "Índice de la barra de destino de la línea de corriente continua"
+
+msgid "Index of bus where the dc line starts"
+msgstr "Índice de la barra de origen de la línea de corriente continua"
+
+msgid "Index of bus where the line ends"
+msgstr "Índice de la barra de destino de la línea"
+
+msgid "Index of bus where the line starts"
+msgstr "Índice de la barra de origen de la línea"
+
+msgid ""
+"Lines can be either created from the standard type library (create_line) or with custom "
+"values (create_line_from_parameters)."
+msgstr ""
+"Puede crear una línea a partir de un tipo estándar con create_line o especificar sus "
+"parámetros con create_line_from_parameters."
+
+msgid ""
+"Loads are modelled as PQ-buses in the power flow calculation, with an option to use the "
+"so-called ZIP load model, where a load is represented as a composition of constant power"
+" (P), constant current (I) and constant impedance (Z):"
+msgstr ""
+"El flujo de potencia modela las cargas como inyecciones PQ. El modelo ZIP permite "
+"repartir la carga entre potencia constante (P), corriente constante (I) e impedancia "
+"constante (Z)."
+
+msgid ""
+"Loads should always have a positive p_mw value, since all power values are given in the "
+"consumer system. If you want to model constant generation, use a Static Generator (sgen "
+"element) instead of a negative load."
+msgstr ""
+"Una carga utiliza la convención de consumo, con p_mw positiva cuando absorbe potencia. "
+"Modele la generación constante mediante un generador estático (sgen)."
+
+msgid "Maximum active power [MW]"
+msgstr "Potencia activa máxima [MW]"
+
+msgid "Maximum active power transmission"
+msgstr "Potencia activa máxima transmitida"
+
+msgid "Maximum loading of the line"
+msgstr "Carga máxima de la línea"
+
+msgid "Maximum of i_from_ka and i_to_ka [kA]"
+msgstr "Valor máximo entre i_from_ka e i_to_ka [kA]"
+
+msgid "Maximum reactive power [MVar]"
+msgstr "Potencia reactiva máxima [Mvar]"
+
+msgid "Maximum reactive power at from bus"
+msgstr "Potencia reactiva máxima en el origen"
+
+msgid "Maximum reactive power at to bus"
+msgstr "Potencia reactiva máxima en el destino"
+
+msgid "Maximum voltage"
+msgstr "Tensión máxima"
+
+msgid "Minimum active power [MW]"
+msgstr "Potencia activa mínima [MW]"
+
+msgid "Minimum reactive power [MVar]"
+msgstr "Potencia reactiva mínima [Mvar]"
+
+msgid "Minimum reactive power at from bus"
+msgstr "Potencia reactiva mínima en el origen"
+
+msgid "Minimum reactive power at to bus"
+msgstr "Potencia reactiva mínima en el destino"
+
+msgid "Minimum voltage"
+msgstr "Tensión mínima"
+
+msgid "Naming conventions:"
+msgstr "Convenciones de nomenclatura"
+
+msgid ""
+"R/X ratio for short circuit impedance. Only relevant if type is specified as motor so "
+"that sgen is treated as asynchronous motor"
+msgstr "Relación R/X de la impedancia de cortocircuito del motor asíncrono (type=\"motor\")"
+
+msgid "Ratio of short-circuit current to rated current"
+msgstr "Cociente entre la corriente de cortocircuito y la corriente nominal"
+
+msgid "Relative transmission loss in percent of active power transmission"
+msgstr "Pérdidas relativas de transmisión, en porcentaje de la potencia activa transmitida"
+
+msgid "Short-Circuit end temperature of the line"
+msgstr "Temperatura del conductor al final del cortocircuito"
+
+msgid ""
+"States if load is controllable or not, load will not be used as a flexibilty if it is "
+"not controllable"
+msgstr "indica si el optimizador puede modificar la carga"
+
+msgid ""
+"States if sgen is controllable or not, sgen will not be used as a flexibilty if it is "
+"not controllable"
+msgstr "indica si el optimizador puede modificar la inyección del generador estático"
+
+msgid "Static Generators are modelled as PQ-buses in the power flow calculation:"
+msgstr "Los generadores estáticos se modelan mediante inyecciones PQ en el flujo de potencia."
+
+msgid ""
+"Static generators should always have a positive p_mw value, since all power values are "
+"given in the generator convention. If you want to model constant power consumption, it "
+"is recommended to use a load element instead of a static generator with negative active "
+"power value. If you want to model a voltage controlled generator, use the generator "
+"element."
+msgstr ""
+"El generador estático utiliza la convención de generación. Una p_mw positiva representa "
+"inyección de potencia activa. Utilice una carga para modelar un consumo constante y un "
+"generador regulado en tensión para modelar una barra PV."
+
+msgid "The PQ-Values are calculated from the parameter table values as:"
+msgstr "Las potencias activa y reactiva se calculan a partir de los parámetros de la tabla."
+
+msgid ""
+"The apparent power value sn_mva is provided as additional information for usage in "
+"controller or other applications based on panadapower. It is not considered in the power"
+" flow!"
+msgstr ""
+"La potencia aparente nominal sn_mva es información adicional para los controladores y "
+"otras aplicaciones. El flujo de potencia toma las potencias activa y reactiva de la "
+"carga."
+
+msgid "The load power values are then defines as:"
+msgstr "Las potencias de la carga se obtienen con las expresiones siguientes."
+
+msgid "The power flow bus results are defined as:"
+msgstr ""
+"Los resultados del flujo de potencia en las barras se calculan con las expresiones "
+"siguientes."
+
+msgid "The power flow results in the net.res_line table are defined as:"
+msgstr ""
+"Los resultados del flujo de potencia en net.res_line se definen con las expresiones "
+"siguientes."
+
+#, python-brace-format
+msgid ""
+"The power values in the net.res_load table are equivalent to :math:`P_{load}` and "
+":math:`Q_{load}`."
+msgstr "Las potencias de net.res_load corresponden a :math:`P_{load}` y :math:`Q_{load}`."
+
+#, python-brace-format
+msgid ""
+"The power values in the net.res_sgen table are equivalent to :math:`P_{sgen}` and "
+":math:`Q_{sgen}`."
+msgstr "Las potencias de net.res_sgen corresponden a :math:`P_{sgen}` y :math:`Q_{sgen}`."
+
+msgid ""
+"The state estimation results are put into *net.res_bus_est* with the same definition as "
+"in *net.res_bus*."
+msgstr ""
+"Los resultados de la estimación de estado se guardan en *net.res_bus_est*. Las "
+"magnitudes tienen la misma definición que en *net.res_bus*."
+
+msgid ""
+"The state estimation results are put into *net.res_line_est* with the same definition as"
+" in *net.res_line*."
+msgstr ""
+"Los resultados de la estimación de estado se guardan en *net.res_line_est* con las "
+"mismas definiciones que en *net.res_line*."
+
+msgid "Total transmission loss in MW"
+msgstr "Pérdidas de transmisión en MW"
+
+msgid "Voltage setpoint at from bus"
+msgstr "Consigna de tensión en la barra de origen"
+
+msgid "Voltage setpoint at to bus"
+msgstr "Consigna de tensión en la barra de destino"
+
+msgid ""
+"What part of the load is considered constant with constant power, constant current or "
+"constant impedance is defined as follows:"
+msgstr ""
+"Las fracciones de la carga a potencia, corriente e impedancia constantes se calculan de "
+"la siguiente manera."
+
+msgid "active power flow into the line at \"from\" bus [MW]"
+msgstr "potencia activa que entra en la línea por el terminal de origen [MW]"
+
+msgid "active power flow into the line at \"to\" bus [MW]"
+msgstr "potencia activa que entra en la línea por el terminal de destino [MW]"
+
+msgid "active power flow into the line at 'from_bus' [MW]"
+msgstr "potencia activa que entra en la línea por el terminal from_bus [MW]"
+
+msgid "active power flow into the line at 'to_bus' [MW]"
+msgstr "potencia activa que entra en la línea por el terminal to_bus [MW]"
+
+msgid "active power losses of the line [MW]"
+msgstr "pérdidas de potencia activa en la línea [MW]"
+
+msgid "active power of the load [MW]"
+msgstr "potencia activa de la carga [MW]"
+
+msgid "active power of the static generator [MW]"
+msgstr "potencia activa del generador estático [MW]"
+
+msgid "boolean"
+msgstr "booleano"
+
+msgid "can be used to group buses, for example network groups / regions"
+msgstr "permite agrupar las barras por red o por región"
+
+msgid "capacitance of the line [nano Farad per km]"
+msgstr "capacidad de la línea [nF/km]"
+
+msgid "derating factor (scaling) for max_i_ka"
+msgstr "factor de reducción de la intensidad admisible max_i_ka"
+
+msgid "dielectric conductance of the line [micro Siemens per km]"
+msgstr "conductancia dieléctrica de la línea [µS/km]"
+
+msgid "float"
+msgstr "número en coma flotante"
+
+msgid "integer"
+msgstr "entero"
+
+msgid "length of the line [km]"
+msgstr "longitud de la línea [km]"
+
+msgid "line loading [%]"
+msgstr "carga de la línea [%]"
+
+msgid "maximal thermal current [kilo Ampere]"
+msgstr "corriente térmica máxima admisible [kA]"
+
+msgid "name of the bus"
+msgstr "nombre de la barra"
+
+msgid "name of the generator"
+msgstr "nombre del generador"
+
+msgid "name of the line"
+msgstr "nombre de la línea"
+
+msgid "name of the load"
+msgstr "nombre de la carga"
+
+msgid "name of the static generator"
+msgstr "nombre del generador estático"
+
+msgid "number of parallel line systems"
+msgstr "número de circuitos de línea en paralelo"
+
+msgid ""
+"pandapower assumes that nominal voltage of from bus and to bus are equal, which means "
+"pandapower does not support lines that connect different voltage levels. If you want to "
+"connect different voltage levels, either use a transformer or an impedance element."
+msgstr ""
+"Los dos extremos de una línea deben tener la misma tensión nominal. Para conectar "
+"niveles de tensión diferentes, utilice un transformador o un elemento de impedancia."
+
+msgid ""
+"percentage of p_mw and q_mvar that is associated to constant current load at rated "
+"voltage [:math:`\\%`]"
+msgstr ""
+"porcentaje de p_mw y q_mvar que corresponde a corriente constante a la tensión nominal "
+"[%]"
+
+msgid ""
+"percentage of p_mw and q_mvar that is associated to constant impedance load at rated "
+"voltage [:math:`\\%`]"
+msgstr ""
+"porcentaje de p_mw y q_mvar que corresponde a impedancia constante a la tensión nominal "
+"[%]"
+
+msgid "rated power of the load [MVA]"
+msgstr "potencia aparente nominal de la carga [MVA]"
+
+msgid "rated power of the static generator [MVA]"
+msgstr "potencia aparente nominal del generador estático [MVA]"
+
+msgid "rated voltage of the bus [kV]"
+msgstr "tensión nominal entre fases de la barra [kV]"
+
+msgid "reactance of the line [Ohm per km]"
+msgstr "reactancia serie de la línea [Ω/km]"
+
+msgid "reactive power consumption of the line [MVar]"
+msgstr "consumo de potencia reactiva de la línea [Mvar]"
+
+msgid "reactive power flow into the line at \"from\" bus [MVar]"
+msgstr "potencia reactiva que entra en la línea por el terminal de origen [Mvar]"
+
+msgid "reactive power flow into the line at \"to\" bus [MVar]"
+msgstr "potencia reactiva que entra en la línea por el terminal de destino [Mvar]"
+
+msgid "reactive power flow into the line at 'from_bus' [Mvar]"
+msgstr "potencia reactiva que entra en la línea por el terminal from_bus [Mvar]"
+
+msgid "reactive power flow into the line at 'to_bus' [Mvar]"
+msgstr "potencia reactiva que entra en la línea por el terminal to_bus [Mvar]"
+
+msgid "reactive power of the load [MVar]"
+msgstr "potencia reactiva de la carga [Mvar]"
+
+msgid "reactive power of the static generator [MVar]"
+msgstr "potencia reactiva del generador estático [Mvar]"
+
+msgid "resistance of the line [Ohm per km]"
+msgstr "resistencia de la línea [Ω/km]"
+
+msgid "resulting active power demand [MW]"
+msgstr "demanda neta de potencia activa [MW]"
+
+msgid "resulting active power demand after scaling [MW]"
+msgstr "demanda de potencia activa tras aplicar el factor de escala [MW]"
+
+msgid "resulting active power demand after scaling and after considering voltage dependence [MW]"
+msgstr ""
+"demanda de potencia activa tras aplicar el factor de escala y la dependencia de la "
+"tensión [MW]"
+
+msgid "resulting reactive power demand [Mvar]"
+msgstr "demanda neta de potencia reactiva [Mvar]"
+
+msgid "resulting reactive power demand after scaling [MVar]"
+msgstr "demanda de potencia reactiva tras aplicar el factor de escala [Mvar]"
+
+msgid ""
+"resulting reactive power demand after scaling and after considering voltage dependence "
+"[MVar]"
+msgstr ""
+"demanda de potencia reactiva tras aplicar el factor de escala y la dependencia de la "
+"tensión [Mvar]"
+
+msgid "scaling factor for active and reactive power"
+msgstr "factor de escala de las potencias activa y reactiva"
+
+msgid "scaling factor for the active and reactive power"
+msgstr "factor de escala de las potencias activa y reactiva"
+
+msgid "specifies if DC line is in service"
+msgstr "indica si la línea de corriente continua está en servicio"
+
+msgid "specifies if the bus is in service."
+msgstr "indica si la barra está en servicio"
+
+msgid "specifies if the line is in service."
+msgstr "indica si la línea está en servicio"
+
+msgid "specifies if the load is in service."
+msgstr "indica si la carga está en servicio"
+
+msgid ""
+"standard type which can be used to easily define line parameters with the pandapower "
+"standard type library"
+msgstr "tipo de la biblioteca estándar que proporciona los parámetros de la línea"
+
+msgid "string"
+msgstr "cadena de texto"
+
+msgid "type of generator"
+msgstr "tipo de generador"
+
+msgid "type of line"
+msgstr "tipo de línea"
+
+msgid "type variable to classify buses"
+msgstr "campo de clasificación de la barra"
+
+msgid "voltage angle [degree]"
+msgstr "ángulo de la tensión [grados]"
+
+msgid "voltage angle at 'from_bus' [degree]"
+msgstr "ángulo de la tensión en la barra de origen [grados]"
+
+msgid "voltage angle at 'to_bus' [degree]"
+msgstr "ángulo de la tensión en la barra de destino [grados]"
+
+msgid "voltage magnitude [p.u]"
+msgstr "módulo de la tensión [pu]"
+
+msgid "voltage magnitude at 'from_bus' [p.u]"
+msgstr "módulo de la tensión en la barra de origen [pu]"
+
+msgid "voltage magnitude at 'to_bus' [p.u]"
+msgstr "módulo de la tensión en la barra de destino [pu]"
+
+msgid ""
+"This minimum-current example models the external grids as the only sources. Their "
+"specified fault level is 100 MVA at 110 kV. Converter fault contributions are disabled. "
+"The line resistance uses a final conductor temperature of 80 °C."
+msgstr ""
+"Este ejemplo de corriente mínima considera las redes externas como únicas fuentes. "
+"Tienen una potencia de cortocircuito de 100 MVA a 110 kV. Se han desactivado las "
+"aportaciones de los convertidores. La resistencia de las líneas se calcula con una "
+"temperatura final del conductor de 80 °C."
+
+msgid ""
+"Single-phase calculations in this fork provide maximum initial bus currents. Minimum "
+"single-phase current, single-phase branch currents, peak current and thermal current "
+"require a different calculation. Requesting those combinations raises an explicit error."
+msgstr ""
+"Para faltas monofásicas, esta versión calcula la corriente inicial máxima en las barras."
+" La corriente mínima, las corrientes de rama, la corriente de pico y la corriente "
+"térmica monofásicas requieren otro cálculo. Si se solicita alguna de estas "
+"combinaciones, la función devuelve un error explícito."
+
+msgid ""
+"Call :func:`pandapower.diagnostic` when a network fails to converge or when reviewing "
+"imported element tables. It runs independent checks and returns findings keyed by check "
+"name. Some checks run a power flow and update result tables. Use a copy if you need to "
+"keep the results of an earlier operating point."
+msgstr ""
+"Use :func:`pandapower.diagnostic` cuando una red no converja o al revisar tablas de "
+"elementos importadas. Ejecuta comprobaciones independientes y devuelve los resultados "
+"agrupados por el nombre de cada comprobación. Algunas comprobaciones ejecutan un flujo "
+"de potencia y actualizan las tablas de resultados. Trabaje con una copia si necesita "
+"conservar los resultados de un punto de funcionamiento anterior."
+
+msgid "Check the model"
+msgstr "Comprobación del modelo"
+
+msgid "Diagnosing power-flow failures"
+msgstr "Diagnóstico de los errores de convergencia"
+
+#, python-format
+msgid ""
+"If the power flow fails, the overload check retries with load or generation scaling set "
+"to 0.001 by default (0.1% of the specified power). A separate check retries with all "
+"switches closed. A successful retry helps locate the cause. Confirm the real switching "
+"state and operating powers before changing the model."
+msgstr ""
+"Si el flujo de potencia falla, la comprobación de sobrecarga lo vuelve a ejecutar con un"
+" factor de escala para la carga o la generación de 0,001 por defecto (el 0,1 % de la "
+"potencia especificada). Otra comprobación lo vuelve a intentar con todos los "
+"interruptores cerrados. Si uno de los intentos converge, el resultado ayuda a localizar "
+"la causa. Confirme el estado real de los interruptores y las potencias de funcionamiento"
+" antes de modificar el modelo."
+
+msgid ""
+"In this example a 20 kV bus supplies a load but the model lacks an external grid. The "
+"dictionary identifies the missing reference. Adding the known supply at that bus makes "
+"this one-bus model solvable."
+msgstr ""
+"En este ejemplo, una barra de 20 kV alimenta una carga, pero falta la red externa en el "
+"modelo. El diccionario indica que falta la referencia. Al añadir el punto de "
+"alimentación conocido en esa barra, se puede resolver el modelo de una sola barra."
+
+msgid "Inspect the findings"
+msgstr "Consulta de los resultados"
+
+msgid "Report options"
+msgstr "Opciones del informe"
+
+msgid ""
+"Start with bus references, in-service islands and the switch configuration. Check the "
+"nominal voltages on lines and transformer windings, voltage controllers sharing a bus, "
+"and the signs of load and generator powers. Compare element parameters with their "
+"standard types and inspect branches with very small resistance or reactance."
+msgstr ""
+"Empiece por las referencias a las barras, las islas en servicio y la posición de los "
+"interruptores. Revise las tensiones nominales de las líneas y de los devanados de los "
+"transformadores, los reguladores de tensión que comparten barra y el signo de las "
+"potencias de las cargas y los generadores. Compare los parámetros de los elementos con "
+"los de los tipos estándar y examine las ramas con resistencia o reactancia muy pequeñas."
+
+msgid ""
+"Use ``report_style=\"detailed\"`` for element-level explanations, ``\"compact\"`` for a "
+"summary, or ``None`` to collect findings without printing a report. With "
+"``warnings_only=True``, the report focuses on checks that found a problem."
+msgstr ""
+"Utilice ``report_style=\"detailed\"`` para obtener explicaciones por elemento, "
+"``\"compact\"`` para un resumen o ``None`` para recoger los resultados sin imprimir un "
+"informe. Con ``warnings_only=True``, el informe se centra en las comprobaciones que han "
+"detectado problemas."
+
+msgid ""
+"Use the element indices in a finding to look up the original rows. With a detailed or "
+"compact report, also inspect the log for checks that raised an exception. A missing "
+"dictionary key alone cannot distinguish a successful check from one that raised an "
+"exception."
+msgstr ""
+"Utilice los índices de elementos del resultado para localizar las filas originales. Si "
+"solicita un informe detallado o compacto, consulte también el registro para saber qué "
+"comprobaciones han lanzado una excepción. La ausencia de una clave en el diccionario "
+"puede indicar tanto que la comprobación ha ido bien como que ha lanzado una excepción."
+
+msgid "Absolute tolerance when comparing accelerated and unaccelerated results."
+msgstr "Tolerancia absoluta al comparar los resultados obtenidos con y sin aceleración."
+
+msgid "Allowed relative deviation between equipment and bus rated voltages."
+msgstr "Desviación relativa admisible entre las tensiones nominales del equipo y de la barra."
+
+msgid "Choose ``\"detailed\"``, ``\"compact\"`` or ``None``."
+msgstr "Elija ``\"detailed\"``, ``\"compact\"`` o ``None``."
+
+msgid "Findings by check name, or ``None`` when ``return_result_dict=False``."
+msgstr ""
+"Incidencias agrupadas por el nombre de la comprobación, o ``None`` cuando "
+"``return_result_dict=False``."
+
+msgid "Limit the report to findings and checks that raised an exception."
+msgstr ""
+"Limita el informe a las incidencias detectadas y a las comprobaciones que han lanzado "
+"una excepción."
+
+msgid "Load or generation scaling to try after a failed power flow."
+msgstr ""
+"Factor de escala de carga o de generación que se prueba cuando falla el flujo de "
+"potencia."
+
+msgid "Lower reactance threshold for impedance elements, per unit."
+msgstr "Umbral inferior de reactancia para los elementos de impedancia, en valores por unidad."
+
+msgid "Lower reactance threshold for lines and extended Ward equivalents, in ohms."
+msgstr "Umbral inferior de reactancia para líneas y equivalentes de Ward extendidos, en ohmios."
+
+msgid "Lower resistance threshold for impedance elements, per unit."
+msgstr "Umbral inferior de resistencia para los elementos de impedancia, en valores por unidad."
+
+msgid "Lower resistance threshold for lines and extended Ward equivalents, in ohms."
+msgstr "Umbral inferior de resistencia para líneas y equivalentes de Ward extendidos, en ohmios."
+
+msgid "Network to inspect. Diagnostic power flows update its result tables."
+msgstr ""
+"Red que se desea inspeccionar. Los flujos de potencia del diagnóstico actualizan sus "
+"tablas de resultados."
+
+msgid "Return a dictionary of findings keyed by check name."
+msgstr "Devuelve un diccionario con las incidencias agrupadas por el nombre de cada comprobación."
+
+msgid "Run network checks and optionally write a diagnostic report."
+msgstr "Ejecuta las comprobaciones de la red y, si se indica, escribe un informe de diagnóstico."
+
+msgid ""
+"At a branch terminal, measure P, Q or RMS line current (``i``, kA). Power entering the "
+"element at the measured terminal is positive. Specify ``from`` or ``to`` for a line, "
+"``hv`` or ``lv`` for a transformer, and ``hv``, ``mv`` or ``lv`` for a three-winding "
+"transformer. The terminal bus index is also accepted. Each winding uses its own rated "
+"bus voltage."
+msgstr ""
+"En un terminal de rama se pueden medir P, Q o el valor eficaz de la corriente de línea "
+"(``i``, kA). La potencia que entra en el elemento por el terminal donde se mide es "
+"positiva. Indique ``from`` o ``to`` para una línea, ``hv`` o ``lv`` para un "
+"transformador y ``hv``, ``mv`` o ``lv`` para un transformador de tres devanados. También"
+" se acepta el índice de la barra del terminal. Para cada devanado se utiliza la tensión "
+"nominal de su barra."
+
+msgid ""
+"At a bus, measure voltage magnitude (``v``, pu), active injection (``p``, MW) or "
+"reactive injection (``q``, MVAr). Power injected into the network is positive. The "
+"public bus result tables use the consumption convention, so a bus injection meter has "
+"the opposite sign to ``res_bus.p_mw`` or ``res_bus.q_mvar``."
+msgstr ""
+"En una barra se puede medir el módulo de la tensión (``v``, pu), la inyección de "
+"potencia activa (``p``, MW) o la de reactiva (``q``, MVAr). La potencia inyectada en la "
+"red es positiva. Las tablas de resultados de barra utilizan el convenio de consumo. Por "
+"tanto, una medida de inyección tiene el signo opuesto al de ``res_bus.p_mw`` o "
+"``res_bus.q_mvar``."
+
+msgid "Checking bad data"
+msgstr "Detección de medidas erróneas"
+
+msgid ""
+"Estimate voltage magnitudes and phase angles from the network model and SCADA readings. "
+"Weighted least squares fits the available measurements, giving more weight to "
+"instruments with smaller standard deviations. The estimated state is written to "
+"``res_bus_est``; branch results are also available for lines and transformers."
+msgstr ""
+"Estime los módulos y los ángulos de fase de las tensiones a partir del modelo de red y "
+"de las medidas del SCADA. El ajuste por mínimos cuadrados ponderados da más peso a los "
+"instrumentos con menor desviación estándar. Encontrará el estado estimado en "
+"``res_bus_est`` y los resultados de las líneas y los transformadores en sus tablas "
+"correspondientes."
+
+msgid ""
+"For :math:`n` active buses and :math:`k` fixed reference angles, the estimator has "
+":math:`2n-k` voltage variables. At least that many independent scalar measurements are "
+"needed for ordinary weighted least squares. Their placement matters. An unmetered island"
+" can be unobservable even when the total count is sufficient."
+msgstr ""
+"Para :math:`n` barras en servicio y :math:`k` ángulos de referencia fijados, el "
+"estimador tiene :math:`2n-k` variables de tensión. El método ordinario de mínimos "
+"cuadrados ponderados requiere al menos ese número de medidas escalares independientes. "
+"Su ubicación es determinante. Una isla sin medidas puede ser inobservable aunque el "
+"recuento global sea suficiente."
+
+msgid "Further reading"
+msgstr "Bibliografía"
+
+msgid "Meter types and signs"
+msgstr "Tipos de medidas y convenios de signos"
+
+msgid "Observability and uncertainty"
+msgstr "Observabilidad e incertidumbre"
+
+#, python-format
+msgid ""
+"Provide a finite, positive standard deviation in the physical unit of each meter. For "
+"example, a voltage uncertainty of 0.4% of nominal voltage corresponds to "
+"``std_dev=0.004`` pu. A current uncertainty of 4 A corresponds to ``std_dev=0.004`` kA. "
+"Use the instrument specification and additional uncertainty in the telemetry chain to "
+"select the value."
+msgstr ""
+"Indique una desviación estándar finita y positiva en la unidad física de cada medida. "
+"Por ejemplo, una incertidumbre de tensión del 0,4 % de la tensión nominal corresponde a "
+"``std_dev=0.004`` pu. Una incertidumbre de corriente de 4 A corresponde a "
+"``std_dev=0.004`` kA. Elija el valor a partir de las especificaciones del instrumento y "
+"de la incertidumbre adicional que introduce la cadena de telemedida."
+
+msgid "Run an estimate"
+msgstr "Ejecución de una estimación"
+
+msgid ""
+"The chi-squared test evaluates the weighted residual of the complete measurement set. A "
+"large residual can indicate a bad reading or a topology error. The largest normalized "
+"residual test attempts to identify and remove individual suspect measurements. It is "
+"more difficult to isolate several interacting errors. Save the original meter table "
+"before testing removal."
+msgstr ""
+"La prueba de ji cuadrado evalúa el residuo ponderado del conjunto de medidas. Un residuo"
+" elevado puede indicar una lectura errónea o un error de topología. La prueba del "
+"residuo normalizado máximo intenta identificar y eliminar medidas sospechosas "
+"individuales. Es más difícil aislar varios errores que interactúan. Guarde la tabla de "
+"medidas original antes de probar la eliminación."
+
+msgid ""
+"This example produces exact readings from a known operating point. It then recovers the "
+"voltage and line loading from the meter table on a 25 MVA system base. Real SCADA "
+"readings will have nonzero residuals."
+msgstr ""
+"Este ejemplo genera medidas exactas a partir de un punto de funcionamiento conocido. A "
+"continuación recupera la tensión y la carga de la línea a partir de la tabla de medidas "
+"con una potencia base de 25 MVA. Con medidas reales del SCADA, los residuos serán "
+"distintos de cero."
+
+msgid ""
+"An ideal closed bus switch fixes the same voltage on both sides. For active and reactive"
+" power separately, the estimator combines independent readings of the same bus by "
+"inverse variance. When every member has an injection meter, their total constrains the "
+"voltage estimate and the balance correction is allocated in proportion to the meter "
+"variances. A single unmetered member receives the remaining injection. With multiple "
+"unmetered members, their individual results are NaN. A combined residual cannot identify"
+" a faulty individual meter for automatic removal."
+msgstr ""
+"Un interruptor ideal cerrado impone la misma tensión en las dos barras. Para la potencia"
+" activa y la reactiva por separado, el estimador combina las medidas independientes de "
+"una misma barra ponderándolas por el inverso de la varianza. Si todas las barras del "
+"grupo tienen medida de inyección, la suma condiciona la estimación de tensiones y la "
+"corrección del balance se reparte proporcionalmente a las varianzas. Si solo hay una "
+"barra sin medida, se le asigna la inyección restante. Si hay varias, sus resultados "
+"individuales son NaN. Un residuo combinado no permite identificar un instrumento "
+"concreto para eliminar automáticamente su lectura."
+
+msgid "Branch terminal name or bus index. Leave empty for a bus measurement."
+msgstr "Nombre del terminal de rama o índice de barra. Para una medida de barra, déjelo vacío."
+
+msgid ""
+"Choose ``wls`` or ``wls_with_zero_constraint`` to enforce zero injections as equality "
+"constraints."
+msgstr ""
+"Elija ``wls`` o bien ``wls_with_zero_constraint`` para imponer las inyecciones nulas "
+"como restricciones de igualdad."
+
+msgid "Create a meter reading for state estimation."
+msgstr "Crea una medida para la estimación de estado."
+
+msgid "Estimate bus voltages and branch flows by weighted least squares."
+msgstr "Estima las tensiones de barra y los flujos de rama por mínimos cuadrados ponderados."
+
+msgid "False-alarm probability for the test."
+msgstr "Probabilidad de falsa alarma de la prueba."
+
+msgid "Finite, positive standard deviation in the same unit as the reading."
+msgstr "Desviación estándar finita y positiva en la misma unidad que la medida."
+
+msgid ""
+"Fuse ideal bus switches with ``all``, specify buses to keep fused, or use ``None`` to "
+"model separately metered buses with auxiliary elements."
+msgstr ""
+"Fusione las barras unidas por interruptores ideales con ``all``, indique las barras que "
+"deben permanecer fusionadas o use ``None`` para modelar con elementos auxiliares las "
+"barras que se miden por separado."
+
+msgid ""
+"Identify suspect measurements by their largest normalized residual and repeat the "
+"estimate after removing a reading."
+msgstr ""
+"Identifica medidas sospechosas mediante el residuo normalizado máximo y repite la "
+"estimación después de eliminar una lectura."
+
+msgid ""
+"Include the reference angle and transformer phase shifts in the initial voltage "
+"calculation."
+msgstr ""
+"Incluye el ángulo de referencia y los desfases de los transformadores en el cálculo de "
+"la tensión inicial."
+
+msgid "Index of the measured bus, line or transformer in its element table."
+msgstr ""
+"Índice de la barra, la línea o el transformador medido dentro de la tabla "
+"correspondiente."
+
+msgid "Index of the new or updated measurement."
+msgstr "Índice de la medida creada o actualizada."
+
+msgid "Maximum number of estimator iterations."
+msgstr "Número máximo de iteraciones del estimador."
+
+msgid "Metered table: ``bus``, ``line``, ``trafo`` or ``trafo3w``."
+msgstr "Tabla del elemento medido: ``bus``, ``line``, ``trafo`` o ``trafo3w``."
+
+msgid "Network and meter table."
+msgstr "Red y tabla de medidas."
+
+msgid "Optional index for the new meter."
+msgstr "Índice opcional de la medida nueva."
+
+msgid "Optional meter name."
+msgstr "Nombre opcional de la medida."
+
+msgid "Physical reading in pu, MW, MVAr or kA. Generation is a positive bus injection."
+msgstr "Valor medido en pu, MW, MVAr o kA. La generación es una inyección positiva en la barra."
+
+msgid "Replace an existing reading at the same element and side for the same quantity."
+msgstr "Sustituye una lectura existente de la misma magnitud en el mismo elemento y terminal."
+
+msgid ""
+"Select auxiliary buses (``aux_bus``), detect unloaded unmetered buses (``auto``), pass "
+"bus indices, or disable zero injections with ``None``."
+msgstr ""
+"Seleccione las barras auxiliares (``aux_bus``), detecte las barras sin carga ni medidas "
+"de inyección (``auto``), indique índices de barras o desactive las inyecciones nulas con"
+" ``None``."
+
+msgid ""
+"Start from a flat voltage profile, previous results or the slack voltage using ``flat``,"
+" ``results`` or ``slack``."
+msgstr ""
+"Inicie el cálculo con un perfil de tensión plano, los resultados anteriores o la tensión"
+" de referencia mediante ``flat``, ``results`` o ``slack``."
+
+msgid "Stopping threshold for the largest change in the state vector between iterations."
+msgstr "Umbral de parada para el cambio máximo del vector de estado entre iteraciones."
+
+msgid "Test whether the weighted residual exceeds its chi-squared threshold."
+msgstr "Comprueba si el residuo ponderado supera el umbral de la prueba de ji cuadrado."
+
+msgid "The measurement set has no redundant observations."
+msgstr "El conjunto de medidas no contiene observaciones redundantes."
+
+msgid "Threshold for the largest normalized residual."
+msgstr "Umbral para el residuo normalizado máximo."
+
+msgid ""
+"True when the remaining residuals pass the test. The operation can modify the meter "
+"table."
+msgstr ""
+"Devuelve True cuando los residuos restantes superan la prueba. La operación puede "
+"modificar la tabla de medidas."
+
+msgid "True when the test detects bad data."
+msgstr "Devuelve True cuando la prueba detecta medidas erróneas."
+
+msgid "Use ``v``, ``p``, ``q`` or ``i`` for voltage, active power, reactive power or current."
+msgstr ""
+"Use ``v``, ``p``, ``q`` o ``i`` para tensión, potencia activa, potencia reactiva o "
+"corriente."
+
+msgid "Whether the estimator converged."
+msgstr "Indica si el estimador ha convergido."

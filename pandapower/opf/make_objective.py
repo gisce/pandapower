@@ -63,7 +63,7 @@ def _map_costs_to_gen(net, cost):
 
 def _init_gencost(ppci, net):
     is_quadratic = net.poly_cost[["cp2_eur_per_mw2", "cq2_eur_per_mvar2"]].values.any()
-    q_costs = net.poly_cost[["cq1_eur_per_mvar", "cq2_eur_per_mvar2"]].values.any() or \
+    q_costs = net.poly_cost[["cq0_eur", "cq1_eur_per_mvar", "cq2_eur_per_mvar2"]].values.any() or \
               "q" in net.pwl_cost.power_type.values
     rows = len(ppci["gen"])*2 if q_costs else len(ppci["gen"])
     if len(net.pwl_cost):

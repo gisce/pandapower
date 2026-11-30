@@ -1,17 +1,14 @@
 Current Source Elements
-================================
+=======================
 
-Full converter elements, such as PV plants or wind parks, are modeled as current sources:
+Model converter-fed generators, such as photovoltaic inverters, as static generators with ``current_source=True``. Set the nameplate apparent power ``sn_mva`` and the ratio ``k`` of short-circuit current to rated current. An asynchronous motor uses its impedance model.
 
 .. image:: bus_current.png
-	:width: 8em
-	:align: center
-
-All static generator elements are assumed to be full converter elements except if the type is specified as "motor", in which case they are treated as asynchronous machines.
-    
-The inductive short circuit current is calculated from the parameters given in the sgen table as:
+   :width: 8em
+   :align: center
 
 .. math::
-    \underline{I}_k = -j \cdot \frac{k \cdot s\_n\_kva}{\sqrt{3} \cdot vn\_kv}
 
-where :math:`s\_n\_kva` is the rated power of the generator and :math:`k` is the ratio of nominal to short circuit current. :math:`vn\_kv` is the rated voltage of the bus the generator is connected to.
+   \underline I_k=-j\,\frac{k\,S_N}{\sqrt{3}\,U_N}
+
+With rated power in MVA and nominal line-to-line bus voltage in kV, the source current is in kA. Its contribution at a different fault bus depends on the transfer impedance between the two buses.

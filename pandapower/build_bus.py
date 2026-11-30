@@ -184,8 +184,8 @@ def create_bus_lookup(net, bus_index, bus_is_idx, gen_is_mask, eg_is_mask, numba
         # if there are any closed bus-bus switches find them
         closed_bb_switch_mask = ((net["switch"]["closed"].values == True) &
                                  (net["switch"]["et"].values == "b") &
-                                 np.in1d(net["switch"]["bus"].values, bus_is_idx) &
-                                 np.in1d(net["switch"]["element"].values, bus_is_idx))
+                                 np.isin(net["switch"]["bus"].values, bus_is_idx) &
+                                 np.isin(net["switch"]["element"].values, bus_is_idx))
 
     if switches_with_pos_z_ohm.any():
         net._impedance_bb_switches = closed_bb_switch_mask & switches_with_pos_z_ohm
@@ -348,6 +348,18 @@ def set_reference_buses(net, ppc, bus_lookup):
     if gen_slacks.any():
         slack_buses = net.gen["bus"].values[gen_slacks]
         ppc["bus"][bus_lookup[slack_buses], BUS_TYPE] = REF
+
+
+def _get_zip_power(net, nbus):
+    """Complex current and impedance shares in MVA, in internal solver order."""
+    loads = net.load.loc[net._is_elements["load"]]
+    buses = net._pd2ppc_lookups["bus"][loads.bus.values]
+    connected = (buses >= 0) & (buses < nbus)
+    power = (loads.p_mw.values + 1j * loads.q_mvar.values) * loads.scaling.values
+    shares = np.zeros((2, nbus), dtype=complex)
+    for row, fraction in zip(shares, (loads.const_i_percent, loads.const_z_percent)):
+        np.add.at(row, buses[connected], power[connected] * fraction.values[connected] / 100.)
+    return shares
 
 
 def _calc_pq_elements_and_add_on_ppc(net, ppc):
@@ -536,8 +548,8 @@ def _add_gen_sc_impedance(net, ppc):
     y_gen = 1 / z_gen
 
     buses, gs, bs = _sum_by_group(gen_buses_ppc, y_gen.real, y_gen.imag)
-    ppc["bus"][buses, GS] = gs
-    ppc["bus"][buses, BS] = bs
+    ppc["bus"][buses, GS] += gs
+    ppc["bus"][buses, BS] += bs
 
 
 def _add_motor_impedances_ppc(net, ppc):
@@ -546,20 +558,21 @@ def _add_motor_impedances_ppc(net, ppc):
         return
     motor = sgen[sgen.type == "motor"]
     for par in ["sn_mva", "rx", "k"]:
-        if any(pd.isnull(motor[par])):
+        if par not in motor or any(pd.isnull(motor[par])):
             raise UserWarning("%s needs to be specified for all motors in net.sgen.%s" % (par, par))
     bus_lookup = net["_pd2ppc_lookups"]["bus"]
     motor_buses = motor.bus.values
     motor_buses_ppc = bus_lookup[motor_buses]
 
-    z_motor = 1 / (motor.sn_mva.values * 1e-3) / motor.k  # vn_kv**2 becomes 1**2=1 in per unit
-    x_motor = z_motor / np.sqrt(motor.rx ** 2 + 1)
-    r_motor = motor.rx * x_motor
+    # Bus shunts use MW and Mvar at one per unit. The motor rating is in MVA.
+    z_motor = 1 / (motor.sn_mva.values * motor.k.values)
+    x_motor = z_motor / np.sqrt(motor.rx.values ** 2 + 1)
+    r_motor = motor.rx.values * x_motor
     y_motor = 1 / (r_motor + x_motor * 1j)
 
     buses, gs, bs = _sum_by_group(motor_buses_ppc, y_motor.real, y_motor.imag)
-    ppc["bus"][buses, GS] = gs
-    ppc["bus"][buses, BS] = bs
+    ppc["bus"][buses, GS] += gs
+    ppc["bus"][buses, BS] += bs
 
 
 def _add_c_to_ppc(net, ppc):

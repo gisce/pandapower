@@ -481,7 +481,6 @@ def test_bsfw_algorithm():
     assert np.allclose(va_nr, va_alg)
 
 
-@pytest.mark.xfail(reason="unknown")
 def test_bsfw_algorithm_multi_net():
     net = example_simple()
     add_grid_connection(net, vn_kv=110., zone="second")
@@ -548,6 +547,26 @@ def test_bsfw_algorithm_with_branch_loops():
     assert np.allclose(va_nr, va_alg)
 
 
+@pytest.mark.parametrize("base_mva", [1., 10.])
+def test_bfsw_circulating_current(base_mva):
+    # Equal leakage impedances put the unloaded LV bus halfway between the
+    # two ideal secondary phasors. The unequal angles drive circulating power.
+    net = pp.create_empty_network(sn_mva=base_mva)
+    hv = pp.create_bus(net, vn_kv=110)
+    lv = pp.create_bus(net, vn_kv=20)
+    pp.create_ext_grid(net, hv)
+    for shift in (0., 10.):
+        pp.create_transformer_from_parameters(net, hv, lv, 10., 110., 20.,
+                                              0.5, 10., 0., 0., shift_degree=shift)
+    pp.runpp(net, algorithm="bfsw", calculate_voltage_angles=True, numba=False)
+    expected = (1 + np.exp(-1j * np.deg2rad(10.))) / 2
+    assert np.isclose(net.res_bus.vm_pu.at[lv], abs(expected), rtol=0, atol=1e-9)
+    assert np.isclose(net.res_bus.va_degree.at[lv], np.angle(expected, deg=True), atol=1e-8)
+    assert net.res_trafo.i_lv_ka.min() > 0
+    assert np.isclose(net.res_trafo.p_lv_mw.sum(), 0, atol=1e-8)
+    assert np.isclose(net.res_ext_grid.p_mw.sum(), net.res_trafo.pl_mw.sum(), atol=1e-8)
+
+
 @pytest.mark.slow
 def test_pypower_algorithms_iter():
     alg_to_test = ['fdbx', 'fdxb', 'gs']
@@ -603,7 +622,6 @@ def test_recycle():
     assert np.allclose(net.res_gen.vm_pu.iloc[0], u_set)
 
 
-@pytest.mark.xfail
 def test_zip_loads_gridcal():
     # Tests newton power flow considering zip loads against GridCal's pf result
 
@@ -690,29 +708,49 @@ def test_zip_loads_gridcal():
     abs_path = os.path.join(pp.pp_dir, 'networks', 'power_system_test_case_jsons',
                             'case5_demo_gridcal.json')
     net = pp.from_json(abs_path)
+    net.sn_mva = 100.0  # base used by the GridCal admittance reference
 
     pp.runpp(net, voltage_depend_loads=True,
              recycle=dict(_is_elements=False, ppc=False, Ybus=True, bfsw=False))
 
-    # Test Ybus matrix
-    Ybus_pp = net["_ppc"]['internal']['Ybus'].todense()
-    bus_ord = net["_pd2ppc_lookups"]["bus"]
-    Ybus_pp = Ybus_pp[bus_ord, :][:, bus_ord]
+    # GridCal stamps the impedance share into Ybus and treats its current
+    # as a fixed phasor. The native ZIP law holds the load power factor
+    # fixed, so the current share of complex power is proportional to |V|.
+    nominal = 40 + 20j
+    vm_native = net.res_bus.vm_pu.at[1]
+    s_native = net.res_load.p_mw.at[0] + 1j * net.res_load.q_mvar.at[0]
+    np.testing.assert_allclose(s_native, nominal * (0.2 + 0.4*vm_native + 0.4*vm_native**2))
+    v_ref = vm_pu_gridcal * np.exp(1j * np.deg2rad(va_degree_gridcal))
+    s_ref = -v_ref * np.conj(Ybus_gridcal.dot(v_ref)) * net.sn_mva
+    np.testing.assert_allclose(s_ref[1], nominal * (0.2 + 0.4*v_ref[1]), rtol=0, atol=1e-6)
 
-    assert np.allclose(Ybus_pp, Ybus_gridcal)
-
-    # Test Results
-    assert np.allclose(net.res_bus.vm_pu, vm_pu_gridcal)
-    assert np.allclose(net.res_bus.va_degree, va_degree_gridcal)
-
-    # Test losses
-    losses_pp = net.res_bus.p_mw.sum() + 1.j * net.res_bus.q_mvar.sum()
-    assert np.isclose(losses_gridcal, - losses_pp / 1.e3)
-
-    # Test bfsw algorithm
-    pp.runpp(net, voltage_depend_loads=True, algorithm='bfsw')
-    assert np.allclose(net.res_bus.vm_pu, vm_pu_gridcal)
-    assert np.allclose(net.res_bus.va_degree, va_degree_gridcal)
+    # Translate the original GridCal inputs into a shunt and a load whose
+    # current share is evaluated at the solved voltage. Start each solver
+    # at flat voltage, independently of the stored reference.
+    pp.create_shunt(net, bus=1, p_mw=16, q_mvar=8)
+    net.load.at[0, "const_i_percent"] = 0
+    net.load.at[0, "const_z_percent"] = 0
+    for algorithm in ("nr", "bfsw"):
+        v = 1.0
+        for iteration in range(15):
+            power = nominal * (0.2 + 0.4*v)
+            net.load.at[0, "p_mw"] = power.real
+            net.load.at[0, "q_mvar"] = power.imag
+            pp.runpp(net, voltage_depend_loads=True, algorithm=algorithm,
+                     calculate_voltage_angles=True)
+            updated = net.res_bus.vm_pu.at[1] * np.exp(1j * np.deg2rad(net.res_bus.va_degree.at[1]))
+            if abs(updated - v) < 1e-10:
+                break
+            v = updated
+        else:
+            pytest.fail("Fixed-phasor current iteration did not converge")
+        buses = net["_pd2ppc_lookups"]["bus"]
+        ybus = net["_ppc"]["internal"]["Ybus"].toarray()
+        assert np.allclose(ybus[np.ix_(buses, buses)], Ybus_gridcal)
+        assert np.allclose(net.res_bus.vm_pu, vm_pu_gridcal)
+        assert np.allclose(net.res_bus.va_degree, va_degree_gridcal)
+        losses_pp = net.res_bus.p_mw.sum() + 1.j * net.res_bus.q_mvar.sum()
+        assert np.isclose(losses_gridcal, -losses_pp)
 
 
 def test_zip_loads_consistency():
@@ -1022,7 +1060,7 @@ def test_ext_grid_and_gen_at_one_bus():
     assert np.allclose(net.res_gen.q_mvar.values, net.gen.max_q_mvar.values)
 
 
-def two_ext_grids_at_one_bus():
+def test_two_ext_grids_at_one_bus():
     net = pp.create_empty_network()
     b1 = pp.create_bus(net, vn_kv=110, index=3)
     b2 = pp.create_bus(net, vn_kv=110, index=5)
@@ -1236,6 +1274,68 @@ def test_results_for_line_temperature():
 
     assert np.allclose(net.res_bus.vm_pu, vm_res_80, rtol=0, atol=1e-6)
     assert np.allclose(net.res_bus.va_degree, va_res_80, rtol=0, atol=1e-6)
+
+
+@pytest.mark.parametrize("algorithm", ["nr", "bfsw"])
+@pytest.mark.parametrize("numba", [False, True])
+def test_mixed_zip_injections_at_fused_buses(algorithm, numba):
+    net = pp.create_empty_network(sn_mva=10)
+    slack, end, fused = [pp.create_bus(net, vn_kv=10, index=i) for i in (6, 20, 13)]
+    pp.create_ext_grid(net, slack, vm_pu=1.03)
+    pp.create_line_from_parameters(net, slack, end, 1., 1., 2., 0., 1.)
+    pp.create_switch(net, end, fused, et="b")
+    pp.create_load(net, end, 2., q_mvar=0.25, const_z_percent=100)
+    pp.create_load(net, fused, 1., q_mvar=1., const_i_percent=100, scaling=0.5)
+    pp.create_load(net, end, 14., q_mvar=3., in_service=False)
+    pp.create_sgen(net, end, 2.5, q_mvar=0.125)
+    pp.create_load(net, slack, 1., q_mvar=0.4, const_z_percent=100)
+    for scale in (0.5, 0.8):
+        net.load.at[1, "scaling"] = scale
+        reuse = dict(_is_elements=False, ppc=True, Ybus=True, bfsw=True) if scale == 0.8 else None
+        pp.runpp(net, algorithm=algorithm, numba=numba, calculate_voltage_angles=True,
+                 recycle=reuse, tolerance_mva=1e-10)
+        v = net.res_bus.vm_pu.at[end]
+        # Powers delivered at the line terminals obey the individual ZIP
+        # laws even when nominal active load and static generation cancel.
+        demand = (2.+0.25j) * v**2 + scale*(1.+1j)*v - (2.5+0.125j)
+        delivered = -(net.res_line.p_to_mw.at[0] + 1j*net.res_line.q_to_mvar.at[0])
+        np.testing.assert_allclose(delivered, demand, rtol=0, atol=1e-8)
+        sending = net.res_line.p_from_mw.at[0] + 1j*net.res_line.q_from_mvar.at[0]
+        supply = net.res_ext_grid.p_mw.at[0] + 1j*net.res_ext_grid.q_mvar.at[0]
+        np.testing.assert_allclose(supply, sending + (1.+0.4j)*1.03**2, rtol=0, atol=1e-8)
+
+
+def test_single_slack_supplies_impedance_at_its_voltage_setpoint():
+    grid = pp.create_empty_network()
+    bus = pp.create_bus(grid, vn_kv=20.)
+    pp.create_ext_grid(grid, bus, vm_pu=1.04, va_degree=12.)
+    pp.create_load(grid, bus, p_mw=3., q_mvar=1., const_z_percent=100)
+    pp.runpp(grid, calculate_voltage_angles=True)
+    expected = (3. + 1j) * 1.04**2
+    supplied = grid.res_ext_grid.p_mw.at[0] + 1j * grid.res_ext_grid.q_mvar.at[0]
+    np.testing.assert_allclose(supplied, expected, rtol=1e-14)
+    np.testing.assert_allclose(grid.res_bus.va_degree.at[bus], 12., atol=1e-12)
+
+
+def test_iwamoto_phase_only_matches_lossless_power_transfer():
+    grid = pp.create_empty_network()
+    a, b = pp.create_buses(grid, 2, vn_kv=20)
+    pp.create_ext_grid(grid, a, vm_pu=1.02)
+    pp.create_line_from_parameters(grid, a, b, 3., 0., 0.6, 0., 1.)
+    pp.create_gen(grid, b, p_mw=2., vm_pu=1.01)
+    pp.runpp(grid, algorithm="iwamoto_nr", calculate_voltage_angles=True, tolerance_mva=1e-10)
+    vs, vr, x = 20.*1.02, 20.*1.01, 3.*0.6
+    angle = np.arcsin(2.*x/(vs*vr))
+    np.testing.assert_allclose(grid.res_bus.va_degree.at[b], np.rad2deg(angle), atol=1e-9)
+    np.testing.assert_allclose(grid.res_gen.q_mvar.at[0], (vr**2-vs*vr*np.cos(angle))/x, atol=1e-9)
+
+
+def test_iwamoto_meshed_pv_pq_matches_reference():
+    grid = pp.networks.case14()
+    pp.runpp(grid, algorithm="iwamoto_nr", calculate_voltage_angles=True)
+    np.testing.assert_allclose(grid.res_ext_grid.p_mw.sum(), 232.3932723516124,
+                               atol=1e-8, rtol=1e-10)
+    np.testing.assert_allclose(grid.res_bus.vm_pu.min(), 1.01, rtol=0, atol=1e-9)
 
 
 if __name__ == "__main__":

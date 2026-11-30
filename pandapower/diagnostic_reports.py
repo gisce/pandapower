@@ -43,7 +43,7 @@ def diagnostic_report(net, diag_results, diag_errors, diag_params, compact_repor
 
     logger.warning("\n\n_____________ PANDAPOWER DIAGNOSTIC TOOL _____________ \n")
     for key in report_methods:
-        if (key in diag_results) or not warnings_only:
+        if key in diag_results or key in diag_errors or not warnings_only:
             report_methods[key]()
             logger.warning(log_message_sep)
 
@@ -440,12 +440,12 @@ class DiagnosticReports:
 
                 else:
                     for bus in diag_result[feeder_type]:
-                        if feeder_type is "buses_with_mult_ext_grids":
+                        if feeder_type == "buses_with_mult_ext_grids":
                             logger.warning("External grids %s are connected to bus %s. Only one "
                                            "external grid per bus is allowed."
                                            % (list(self.net.ext_grid[self.net.ext_grid.bus
                                                                      == bus].index), bus))
-                        elif feeder_type is "buses_with_gens_and_ext_grids":
+                        elif feeder_type == "buses_with_gens_and_ext_grids":
                             logger.warning("Generator(s) %s and external grid(s) %s are connected "
                                            "to bus %s. Only one generator OR one external grid "
                                            "per bus is allowed."
@@ -480,7 +480,7 @@ class DiagnosticReports:
             # message body
             diag_result = self.diag_results["wrong_reference_system"]
             for element_type in diag_result:
-                if element_type is "loads":
+                if element_type == "loads":
                     if self.compact_report:
                         logger.warning("loads %s: wrong reference system."
                                        % (diag_result[element_type]))
@@ -491,24 +491,24 @@ class DiagnosticReports:
                                            % (load, self.net.load.name.at[load],
                                               self.net.load.p_mw.at[load]))
 
-                elif element_type is "gens":
+                elif element_type == "gens":
                     if self.compact_report:
                         logger.warning("gens %s: wrong reference system."
                                        % (diag_result[element_type]))
                     else:
                         for gen in diag_result[element_type]:
-                            logger.warning("Found gen %s: '%s' with p_mw = %s. In load reference "
-                                           "system p_mw should be negative."
+                            logger.warning("Found gen %s: '%s' with p_mw = %s. "
+                                           "Active power is positive for generation."
                                            % (gen, self.net.gen.name.at[gen], self.net.gen.p_mw.at[gen]))
 
-                elif element_type is "sgens":
+                elif element_type == "sgens":
                     if self.compact_report:
                         logger.warning("sgens %s: wrong reference system."
                                        % (diag_result[element_type]))
                     else:
                         for sgen in diag_result[element_type]:
-                            logger.warning("Found sgen %s: '%s' with p_mw = %s. In load reference "
-                                           "system p_mw should be negative."
+                            logger.warning("Found sgen %s: '%s' with p_mw = %s. "
+                                           "Active power is positive for generation."
                                            % (sgen, self.net.sgen.name.at[sgen], self.net.sgen.p_mw.at[sgen]))
 
                             # message summary
@@ -520,14 +520,12 @@ class DiagnosticReports:
                                    "was to model a constant generation, please use an sgen instead."
                                    % (len(diag_result['loads'])))
                 if 'gens' in diag_result:
-                    logger.warning("SUMMARY: Found %s gen(s) with positive p_mw. In load "
-                                   "reference system, p_mw should be negative. If the intention "
-                                   "was to model a load, please use a load instead."
+                    logger.warning("SUMMARY: Found %s gen(s) with negative p_mw. "
+                                   "Check whether this generator is intended to absorb active power."
                                    % (len(diag_result['gens'])))
                 if 'sgens' in diag_result:
-                    logger.warning("SUMMARY: Found %s sgen(s) with positive p_mw. In load "
-                                   "reference system, p_mw should be negative. If the intention "
-                                   "was to model a load, please use a load instead."
+                    logger.warning("SUMMARY: Found %s sgen(s) with negative p_mw. "
+                                   "Check whether this static generator is intended to absorb active power."
                                    % (len(diag_result['sgens'])))
 
         elif "wrong_reference_system" in self.diag_errors:

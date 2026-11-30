@@ -19,10 +19,12 @@ def create_std_type(net, data, name, element="line", overwrite=True, check_requi
     """
     Creates type data in the type database. The parameters that are used for
     the loadflow have to be at least contained in data. These parameters are:
+
         - c_nf_per_km, r_ohm_per_km, x_ohm_per_km and max_i_ka (for lines)
         - sn_mva, vn_hv_kv, vn_lv_kv, vk_percent, vkr_percent, pfe_kw, i0_percent, shift_degree* (for transformers)
         - sn_hv_mva, sn_mv_mva, sn_lv_mva, vn_hv_kv, vn_mv_kv, vn_lv_kv, vk_hv_percent, vk_mv_percent, vk_lv_percent, vkr_hv_percent, vkr_mv_percent, vkr_lv_percent, pfe_kw, i0_percent, shift_mv_degree*, shift_lv_degree* (for 3-winding-transformers)
-    additional parameters can be added and later loaded into pandapower with the function
+
+    Additional parameters can be added and later loaded into pandapower with the function
     "parameter_from_std_type".
 
     \* only considered in loadflow if calculate_voltage_angles = True

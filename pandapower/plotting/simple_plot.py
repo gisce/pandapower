@@ -41,11 +41,7 @@ def simple_plot(net, respect_switches=False, line_width=1.0, bus_size=1.0, ext_g
 
         **bus_size** (float, 1.0) - Relative size of buses to plot.
 
-            The value bus_size is multiplied with mean_distance_between_buses, which equals the
-            distance between
-            the max geoocord and the min divided by 200.
-            mean_distance_between_buses = sum((net['bus_geodata'].max()
-                                          - net['bus_geodata'].min()) / 200)
+            Scale the bus size by the sum of the x and y coordinate ranges divided by 200.
 
         **ext_grid_size** (float, 1.0) - Relative size of ext_grids to plot.
 

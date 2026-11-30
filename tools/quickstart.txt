@@ -1,0 +1,6 @@
+>>> import pandapower as pp
+>>> import pandapower.networks as nw
+>>> grid = nw.simple_four_bus_system()
+>>> pp.runpp(grid, numba=False)
+>>> round(float(grid.res_bus.vm_pu.min()), 6)
+0.902

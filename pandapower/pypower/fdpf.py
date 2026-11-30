@@ -7,7 +7,7 @@
 
 import sys
 
-from numpy import array, angle, exp, linalg, conj, r_, Inf
+from numpy import array, angle, exp, linalg, conj, r_, inf as Inf
 from scipy.sparse.linalg import splu
 
 from pandapower.pypower.ppoption import ppoption

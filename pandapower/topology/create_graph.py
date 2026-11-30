@@ -118,7 +118,7 @@ def create_nxgraph(net, respect_switches=True, include_lines=True,
             mask = (net.switch.et.values == "l") & open_sw
             if mask.any():
                 open_lines = net.switch.element.values[mask]
-                open_lines_mask = np.in1d(indices[:, INDEX], open_lines)
+                open_lines_mask = np.isin(indices[:, INDEX], open_lines)
                 in_service &= ~open_lines_mask
 
         parameter[:, WEIGHT] = line.length_km.values
@@ -161,7 +161,7 @@ def create_nxgraph(net, respect_switches=True, include_lines=True,
                 mask = (net.switch.et.values == "t") & open_sw
                 if mask.any():
                     open_trafos = net.switch.element.values[mask]
-                    open_trafos_mask = np.in1d(indices[:, INDEX], open_trafos)
+                    open_trafos_mask = np.isin(indices[:, INDEX], open_trafos)
                     in_service &= ~open_trafos_mask
 
             if calc_branch_impedances:
@@ -200,7 +200,7 @@ def create_nxgraph(net, respect_switches=True, include_lines=True,
                 indices[:, T_BUS] = trafo3w["%s_bus" % t].values
                 if respect_switches and len(open_trafo3w):
                     for BUS in [F_BUS, T_BUS]:
-                        open_switch = np.in1d(indices[:, INDEX] + indices[:, BUS] * 1j, open_trafo3w)
+                        open_switch = np.isin(indices[:, INDEX] + indices[:, BUS] * 1j, open_trafo3w)
                         in_service &= ~open_switch
                 if calc_branch_impedances:
                     parameter[:, BR_R] = (r[f] + r[t]) * baseR
@@ -280,12 +280,12 @@ def get_baseR(net, ppc, buses):
 
 def init_par(tab, calc_branch_impedances):
     n = tab.shape[0]
-    indices = np.zeros((n, 3), dtype=np.int)
+    indices = np.zeros((n, 3), dtype=int)
     indices[:, INDEX] = tab.index
     if calc_branch_impedances:
-        parameters = np.zeros((n, 4), dtype=np.float)
+        parameters = np.zeros((n, 4), dtype=float)
     else:
-        parameters = np.zeros((n, 1), dtype=np.float)
+        parameters = np.zeros((n, 1), dtype=float)
 
     if "in_service" in tab:
         return indices, parameters, tab.in_service.values.copy()

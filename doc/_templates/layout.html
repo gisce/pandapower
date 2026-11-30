@@ -1,0 +1,9 @@
+{% extends "!layout.html" %}
+{% block sidebartitle %}
+{{ super() }}
+<nav aria-label="Language">
+{% for code, name in [('ca', 'Català'), ('es', 'Castellano'), ('en', 'English')] %}
+<a lang="{{ code }}" href="{{ '../' * (pagename.count('/') + 1) }}{{ code }}/{{ pagename }}.html">{{ name }}</a>
+{% endfor %}
+</nav>
+{% endblock %}

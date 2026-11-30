@@ -6,37 +6,69 @@
 import pandas as pd
 import numpy as np
 import copy
+import six
 from packaging import version
 from pandapower.create import create_empty_network, create_poly_cost
 from pandapower.results import reset_results
-from pandapower import __version__
+from pandapower._version import FORMAT_VERSION
+
+def _uses_legacy_units(net):
+    if "sn_kva" in net:
+        return True
+    # Partial column-oriented exports may contain only a shunt or a transformer.
+    # Core loss pfe_kw is also used in modern networks and is not a discriminator.
+    signatures = (("load", "p_kw"), ("sgen", "p_kw"), ("gen", "p_kw"),
+                  ("storage", "p_kw"), ("shunt", "q_kvar"), ("ward", "ps_kw"),
+                  ("xward", "ps_kw"), ("dcline", "p_kw"), ("trafo", "sn_kva"),
+                  ("trafo3w", "sn_hv_kva"), ("impedance", "sn_kva"))
+    return any(column in net.get(table, {}) for table, column in signatures)
+
 
 def convert_format(net):
     """
     Converts old nets to new format to ensure consistency. The converted net is returned.
     """
-    if isinstance(net.version, str) and version.parse(__version__) < version.parse(__version__):
-        return net
+    stored_version = net.get("version")
+    if stored_version is None:
+        # Some GISCE exports omit the version but retain the original column
+        # names. Determine the unit system before filling missing tables.
+        legacy_units = _uses_legacy_units(net)
+    else:
+        revision = version.parse(six.text_type(stored_version))
+        if revision > version.parse(FORMAT_VERSION):
+            return net
+        legacy_units = revision < version.parse("2")
+
+    if legacy_units and len(net.get("piecewise_linear_cost", [])):
+        raise NotImplementedError("Legacy piecewise-linear costs need manual conversion")
+    migrated_costs = _legacy_costs(net, legacy_units)
     _add_nominal_power(net)
     _add_missing_tables(net)
     _rename_columns(net)
     _add_missing_columns(net)
-    _create_seperate_cost_tables(net)
-    if isinstance(net.version, float) and net.version < 2:
+    for (element_type, element), coefficients in sorted(migrated_costs.items()):
+        create_poly_cost(net, element, element_type, **coefficients)
+    for element_type in ("gen", "sgen", "ext_grid"):
+        table = net[element_type]
+        for column in ("cost_per_kw", "cost_per_kvar"):
+            if column in table:
+                del table[column]
+    if legacy_units:
         _convert_to_generation_system(net)
-        _convert_costs(net)
+        net.pop("polynomial_cost", None)
+        net.pop("piecewise_linear_cost", None)
         _convert_to_mw(net)
         _update_trafo_parameter_names(net)
         reset_results(net)
     _set_data_type_of_columns(net)
-    net.version = __version__
+    net.version = FORMAT_VERSION
     return net
 
 
 def _convert_to_generation_system(net):
-    net.sgen.p_kw *= -1
-    net.sgen.q_kvar *= -1
-    net.gen.p_kw *= -1
+    for element, column in (("sgen", "p_kw"), ("sgen", "q_kvar"), ("gen", "p_kw")):
+        if column in net[element]:
+            net[element][column] *= -1
     for element in ["gen", "sgen", "ext_grid"]:
         for suffix in ["p_kw", "q_kvar"]:
             constraints = {}
@@ -48,31 +80,42 @@ def _convert_to_generation_system(net):
                 del net[element]["max_%s" % suffix]
             for column, values in constraints.items():
                 net[element][column] = values
-    pq_measurements = net.measurement[net.measurement.measurement_type.isin(["p", "q"])].index
-    net.measurement.loc[pq_measurements, ["value", "std_dev"]] *= 1e-3
+    legacy_measurements = net.measurement.measurement_type.isin(["p", "q", "i"])
+    net.measurement.loc[legacy_measurements, ["value", "std_dev"]] *= 1e-3
         
-def _convert_costs(net):
-    if "polynomial_cost" in net:
+def _legacy_costs(net, legacy_units):
+    costs = {}
+    for et in ("gen", "sgen", "ext_grid"):
+        table = net.get(et)
+        if table is None:
+            continue
+        for old, new in (("cost_per_kw", "cp1_eur_per_mw"), ("cost_per_kvar", "cq1_eur_per_mvar")):
+            if old in table:
+                for element, value in table[old].dropna().items():
+                    entry = costs.setdefault((et, element), {"cp1_eur_per_mw": 0.})
+                    entry[new] = value * 1e3
+    if legacy_units and "polynomial_cost" in net:
         for cost in net.polynomial_cost.itertuples():
-            values = cost.c[0]
-            if len(values) == 2:
-                cp0 = values[1]
-                cp1 = values[0]
-                cp2 = 0
-            elif len(values) == 3:
-                cp0 = values[2]
-                cp1 = values[1]
-                cp2 = values[0]
-            create_poly_cost(net, et=cost.element_type, element=cost.element, cp0_eur=cp0,
-                             cp1_eur_per_mw=cp1*1e3, cp2_eur_per_mw2=cp2*1e6)
-        del net.polynomial_cost
-    if "piecewise_linear_cost" in net:
-        if len(net.piecewise_linear_cost) > 0:
-            raise NotImplementedError
-        del net.piecewise_linear_cost
+            et, kind = cost.element_type, cost.type
+            coefficients = np.asarray(cost.c, dtype=float).ravel()
+            if kind not in ("p", "q") or not 1 <= len(coefficients) <= 3:
+                raise ValueError("Unsupported legacy polynomial cost for %s %s" % (et, cost.element))
+            # Match the solver-coordinate objective in v1.6.1 make_objective.
+            # kW/kvar coefficients change by 1000 ** degree on MW/MVAr bases.
+            if kind == "p":
+                sign = 1 if et in ("load", "storage", "dcline") else -1
+                names = ("cp0_eur", "cp1_eur_per_mw", "cp2_eur_per_mw2")
+            else:
+                sign = -1 if et in ("dcline", "storage") else 1
+                names = ("cq0_eur", "cq1_eur_per_mvar", "cq2_eur_per_mvar2")
+            entry = costs.setdefault((et, cost.element), {"cp1_eur_per_mw": 0.})
+            for degree, value in enumerate(coefficients[::-1]):
+                entry[names[degree]] = sign * value * 1000. ** degree
+    return costs
+
 
 def _add_nominal_power(net):
-    if "sn_kva" not in net:
+    if "sn_kva" not in net and "sn_mva" not in net:
         net.sn_kva = 1e3
     if "sn_kva" in net.keys():
         net.sn_mva = net.pop("sn_kva") * 1e-3
@@ -85,40 +128,6 @@ def _add_missing_tables(net):
         elif key not in net.keys():
             net[key] = net_new[key]
     
-    
-def _create_seperate_cost_tables(net):
-    if "cost_per_kw" in net.gen:
-        for index, cost in net.gen.cost_per_kw.iteritems():
-            if not np.isnan(cost):
-                create_poly_cost(net, index, "gen", cp1_eur_per_mw=cost*1e3)
-
-    if "cost_per_kw" in net.sgen:
-        for index, cost in net.sgen.cost_per_kw.iteritems():
-            if not np.isnan(cost):
-                create_poly_cost(net, index, "sgen", cp1_eur_per_kw=cost)
-
-    if "cost_per_kw" in net.ext_grid:
-        for index, cost in net.ext_grid.cost_per_kw.iteritems():
-            if not np.isnan(cost):
-                create_poly_cost(net, index, "ext_grid", cp1_eur_per_kw=cost)
-
-    if "cost_per_kvar" in net.gen:
-        for index, cost in net.gen.cost_per_kvar.iteritems():
-            if not np.isnan(cost):
-                create_poly_cost(net, index, "ext_grid", cp1_eur_per_mw=0,
-                                 cq1_eur_per_mvar=cost*1e3)
-
-    if "cost_per_kvar" in net.sgen:
-        for index, cost in net.sgen.cost_per_kvar.iteritems():
-            if not np.isnan(cost):
-                create_poly_cost(net, index, "sgen", cp1_eur_per_mw=0,
-                                 cq1_eur_per_mvar=cost*1e3)
-
-    if "cost_per_kvar" in net.ext_grid:
-        for index, cost in net.ext_grid.cost_per_kvar.iteritems():
-            if not np.isnan(cost):
-                create_poly_cost(net, index, "ext_grid", cp1_eur_per_mw=0,
-                                 cq1_eur_per_mvar=cost*1e3)
     
 def _rename_columns(net):
     net.line.rename(columns={'imax_ka': 'max_i_ka'}, inplace=True)
@@ -156,9 +165,9 @@ def _add_missing_columns(net):
         net.trafo3w["tap_at_star_point"] = False
     if not "tap_step_degree" in net.trafo3w:
         net.trafo3w["tap_step_degree"] = 0
-    if "const_z_percent" not in net.load or "const_i_percent" not in net.load:
-        net.load["const_z_percent"] = np.zeros(net.load.shape[0])
-        net.load["const_i_percent"] = np.zeros(net.load.shape[0])
+    for column in ("const_z_percent", "const_i_percent"):
+        if column not in net.load:
+            net.load[column] = 0.
 
     if "vn_kv" not in net["shunt"]:
         net.shunt["vn_kv"] = net.bus.vn_kv.loc[net.shunt.bus.values].values
@@ -251,7 +260,7 @@ def _convert_to_mw(net):
 
     for element, std_types in net.std_types.items():
         for std_type, parameters in std_types.items():
-            for parameter, value in parameters.items():
+            for parameter, value in list(parameters.items()):
                 for old, new in replace:
                     if old in parameter and parameter != "pfe_kw":
                         parameters[parameter.replace(old, new)] = value*1e-3

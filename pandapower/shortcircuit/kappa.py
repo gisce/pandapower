@@ -40,7 +40,7 @@ def _kappa_method_c(net, ppc):
     ppc_c["branch"][:, BR_X] *= fc / net.f_hz
 
     zero_conductance = np.where(ppc["bus"][:,GS] == 0)
-    ppc["bus"][zero_conductance, BS] *= net.f_hz / fc
+    ppc_c["bus"][zero_conductance, BS] *= net.f_hz / fc
 
     conductance = np.where(ppc["bus"][:,GS] != 0)
     z_shunt = 1 / (ppc_c["bus"][conductance, GS] + 1j * ppc_c["bus"][conductance, BS])

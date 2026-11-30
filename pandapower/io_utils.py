@@ -13,7 +13,8 @@ import json
 import copy
 import networkx
 from networkx.readwrite import json_graph
-import importlib
+from io import StringIO
+from six import PY3, integer_types, string_types, text_type
 from numpy import ndarray
 from warnings import warn
 
@@ -83,7 +84,7 @@ def to_dict_of_dfs(net, include_results=False, fallback_to_pickle=True):
         elif item == "user_pf_options":
             if len(value) > 0:
                 dodfs["user_pf_options"] = pd.DataFrame(value, index=[0])
-        elif isinstance(value, (int, float, bool, str)):
+        elif isinstance(value, (int, float, bool) + string_types):
             # attributes of primitive types are just stored in a DataFrame "parameters"
             dodfs["parameters"].loc[item] = net[item]
         elif not isinstance(value, pd.DataFrame) and \
@@ -105,7 +106,7 @@ def collect_all_dtypes_df(net):
     for element, table in net.items():
         if not hasattr(table, "dtypes"):
             continue
-        for item, dtype in table.dtypes.iteritems():
+        for item, dtype in table.dtypes.items():
             dtypes.append((element, item, str(dtype)))
     return pd.DataFrame(dtypes, columns=["element", "column", "dtype"])
 
@@ -229,8 +230,12 @@ class PPJSONEncoder(json.JSONEncoder):
 
             return text
 
+        # CPython 3.13 expects indentation to be normalised by the caller.
+        indent = self.indent
+        if PY3 and isinstance(indent, integer_types):
+            indent = " " * indent
         _iterencode = _make_iterencode(
-            markers, self.default, _encoder, self.indent, floatstr,
+            markers, self.default, _encoder, indent, floatstr,
             self.key_separator, self.item_separator, self.sort_keys,
             self.skipkeys, _one_shot, isinstance=isinstance_partial)
         return _iterencode(o, 0)
@@ -266,17 +271,29 @@ def pp_hook(d):
             if isinstance(d[key], dict):
                 d[key] = pp_hook(d[key])
 
-        if class_name == 'Series':
-            return pd.read_json(obj, precise_float=True, **d)
-        elif class_name == "DataFrame":
-            df = pd.read_json(obj, precise_float=True, **d)
-            try:
-                df.set_index(df.index.astype(numpy.int64), inplace=True)
-            except (ValueError, TypeError, AttributeError):
-                logger.debug("failed setting int64 index")
-            return df
+        if class_name in ("Series", "DataFrame"):
+            tuple_cells = d.pop("tuple_cells", [])
+            table = pd.read_json(StringIO(text_type(obj)), precise_float=True, **d)
+            for row, col, paths in tuple_cells:
+                pos = row if class_name == "Series" else (row, col)
+                value = table.iat[pos]
+                for path in paths:
+                    parent = value
+                    for key in path[:-1]:
+                        parent = parent[key]
+                    if path:
+                        parent[path[-1]] = tuple(parent[path[-1]])
+                    else:
+                        value = tuple(value)
+                table.iat[pos] = value
+            if class_name == "DataFrame":
+                try:
+                    table.set_index(table.index.astype(numpy.int64), inplace=True)
+                except (ValueError, TypeError, AttributeError):
+                    logger.debug("failed setting int64 index")
+            return table
         elif GEOPANDAS_INSTALLED and class_name == 'GeoDataFrame':
-            df = gpd.GeoDataFrame.from_features(fiona.Collection(obj), crs=d['crs'])
+            df = gpd.GeoDataFrame.from_features(json.loads(obj)["features"], crs=d['crs'])
             if "id" in df:
                 df.set_index(df['id'].values.astype(numpy.int64), inplace=True)
             # coords column is not handled properly when using from_features
@@ -293,10 +310,15 @@ def pp_hook(d):
             return from_json_string(obj)
         elif module_name == "networkx":
             return json_graph.adjacency_graph(obj, attrs={'id': 'json_id', 'key': 'json_key'})
-        else:
-            module = importlib.import_module(module_name)
-            class_ = getattr(module, class_name)
-            return class_(obj, **d)
+        elif module_name in ("builtins", "__builtin__") and class_name in ("tuple", "set", "frozenset"):
+            return {"tuple": tuple, "set": set, "frozenset": frozenset}[class_name](obj)
+        elif (module_name, class_name) == ("numpy", "array"):
+            return numpy.array(obj, **d)
+        elif module_name == "pandas":
+            index_type = getattr(pd, class_name, None)
+            if isinstance(index_type, type) and issubclass(index_type, pd.Index):
+                return index_type(obj, **d)
+        raise ValueError("Unsupported network JSON type: %s.%s" % (module_name, class_name))
     else:
         return d
 
@@ -325,13 +347,40 @@ def json_net(obj):
     return d
 
 
+def _tuple_paths(value, path, paths):
+    # Record children first so that decoding can replace them before freezing their parents.
+    if isinstance(value, (list, tuple)):
+        for i, item in enumerate(value):
+            _tuple_paths(item, path + [i], paths)
+        if isinstance(value, tuple):
+            paths.append(path)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _tuple_paths(item, path + [text_type(key)], paths)
+
+
+def _record_tuple_cells(signature, columns):
+    cells = []
+    for col, series in columns:
+        if series.dtype == object:
+            for row, value in enumerate(series.values):
+                if isinstance(value, (list, tuple, dict)):
+                    paths = []
+                    _tuple_paths(value, [], paths)
+                    if paths:
+                        cells.append([row, col, paths])
+    if cells:
+        signature["tuple_cells"] = cells
+    return signature
+
+
 @to_serializable.register(pd.DataFrame)
 def json_dataframe(obj):
     logger.debug('DataFrame')
     d = with_signature(obj, obj.to_json(orient='split',
                                         default_handler=to_serializable, double_precision=15))
     d.update({'dtype': obj.dtypes.astype('str').to_dict(), 'orient': 'split'})
-    return d
+    return _record_tuple_cells(d, enumerate(series for _, series in obj.items()))
 
 
 if GEOPANDAS_INSTALLED:
@@ -347,9 +396,9 @@ if GEOPANDAS_INSTALLED:
 @to_serializable.register(pd.Series)
 def json_series(obj):
     logger.debug('Series')
-    d = with_signature(obj, obj.to_json(orient='split', default_handler=to_serializable))
+    d = with_signature(obj, obj.to_json(orient='split', default_handler=to_serializable, double_precision=15))
     d.update({'dtype': str(obj.dtypes), 'orient': 'split', 'typ': 'series'})
-    return d
+    return _record_tuple_cells(d, [(None, obj)])
 
 
 @to_serializable.register(numpy.ndarray)

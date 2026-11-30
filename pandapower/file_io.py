@@ -4,6 +4,7 @@
 # and Energy System Technology (IEE), Kassel. All rights reserved.
 
 
+from collections import OrderedDict
 import copy
 import json
 import os
@@ -27,7 +28,7 @@ import numpy
 
 from pandapower.auxiliary import pandapowerNet
 from pandapower.create import create_empty_network
-from pandapower.convert_format import convert_format
+from pandapower.convert_format import _uses_legacy_units, convert_format
 from pandapower.io_utils import to_dict_of_dfs, from_dict_of_dfs, PPJSONEncoder, PPJSONDecoder
 
 
@@ -46,10 +47,7 @@ def to_pickle(net, filename):
         >>> pp.to_pickle(net, "example2.p")  # relative path
 
     """
-    if hasattr(filename, 'write'):
-        pickle.dump(dict(net), filename, protocol=2)
-        return
-    if not filename.endswith(".p"):
+    if not hasattr(filename, 'write') and not filename.endswith(".p"):
         raise Exception("Please use .p to save pandapower networks!")
     save_net = dict()
     for key, item in net.items():
@@ -66,8 +64,11 @@ def to_pickle(net, filename):
                                                                  zip(item.columns, item.dtypes)}} \
             if isinstance(item, pd.DataFrame) else item
 
-    with open(filename, "wb") as f:
-        pickle.dump(save_net, f, protocol=2)  # use protocol 2 for py2 / py3 compatibility
+    if hasattr(filename, 'write'):
+        pickle.dump(save_net, filename, protocol=2)
+    else:
+        with open(filename, "wb") as f:
+            pickle.dump(save_net, f, protocol=2)
 
 
 def to_excel(net, filename, include_empty_tables=False, include_results=True):
@@ -94,7 +95,7 @@ def to_excel(net, filename, include_empty_tables=False, include_results=True):
     dict_net = to_dict_of_dfs(net, include_results=include_results)
     for item, table in dict_net.items():
         table.to_excel(writer, sheet_name=item)
-    writer.save()
+    writer.close()
 
 
 def to_json_string(net):
@@ -113,13 +114,9 @@ def to_json_string(net):
              >>> json = pp.to_json_string(net)
 
     """
-    json_string = "{"
-    for k in sorted(net.keys()):
-        if k[0] == "_":
-            continue
-        json_string += '"%s":%s,' % (k, json.dumps(net[k], cls=PPJSONEncoder, indent=4))
-    json_string = json_string[:-1] + "}\n"
-    return json_string
+    data = OrderedDict((key, net[key]) for key in sorted(net) if not key.startswith("_"))
+    return json.dumps(data, cls=PPJSONEncoder, indent=4)
+
 
 
 def to_json(net, filename=None):
@@ -158,6 +155,21 @@ def to_sqlite(net, filename, include_results=True):
     conn.close()
 
 
+class _NetworkUnpickler(pickle.Unpickler):
+    def find_class(self, module, name):
+        # Restore references stored by the scientific stack that wrote the file.
+        if (module == "pandas.core.indexes.numeric" and name in
+                ("Int64Index", "UInt64Index", "Float64Index") and
+                version.parse(pd.__version__) >= version.parse("2")):
+            return pd.Index
+        if (module == "numpy._core.multiarray" and name in ("_reconstruct", "scalar")
+                and numpy.__version__.split(".")[0] == "1"):
+            module = "numpy.core.multiarray"
+        if module in ("scipy.sparse._csc", "scipy.sparse._csr", "scipy.sparse._coo"):
+            module = "scipy.sparse"
+        return pickle.Unpickler.find_class(self, module, name)
+
+
 def from_pickle(filename, convert=True):
     """
     Load a pandapower format Network from pickle file
@@ -177,9 +189,9 @@ def from_pickle(filename, convert=True):
 
     def read(f):
         if sys.version_info >= (3, 0):
-            return pickle.load(f, encoding='latin1')
+            return _NetworkUnpickler(f, encoding='latin1').load()
         else:
-            return pickle.load(f)
+            return _NetworkUnpickler(f).load()
 
     if hasattr(filename, 'read'):
         net = read(filename)
@@ -201,7 +213,7 @@ def from_pickle(filename, convert=True):
             if "columns" in df_dict:
                 # make sure the index is Int64Index
                 try:
-                    df_index = pd.Int64Index(df_dict['index'])
+                    df_index = pd.Index(df_dict['index'], dtype='int64')
                 except TypeError:
                     df_index = df_dict['index']
                 if GEOPANDAS_INSTALLED and "geometry" in df_dict["columns"] \
@@ -331,15 +343,9 @@ def from_json(filename, convert=True):
     else:
         with open(filename) as fp:
             net = json.load(fp, cls=PPJSONDecoder)
-            # this can be removed in the future
-            # now net is saved with "_module", "_class", "_object"..., so json.load already returns
-            # pandapowerNet. Older files don't have it yet, and are loaded as dict.
-            # After some time, this part can be removed.
-            if not isinstance(net, pandapowerNet):
-                warn("This net is saved in older format, which will not be supported in future.\r\n"
-                     "Please resave your grid using the current pandapower version.",
-                     DeprecationWarning)
-                net = from_json_dict(net)
+    if not isinstance(net, pandapowerNet):
+        warn("Reading a legacy network. Resave it in the current JSON format.", DeprecationWarning)
+        net = from_json_dict(net)
     if convert:
         convert_format(net)
     return net
@@ -407,6 +413,10 @@ def from_json_dict(json_dict):
             net[key].set_index(net[key].index.astype(numpy.int64), inplace=True)
         else:
             net[key] = json_dict[key]
+    if ("version" not in json_dict and
+            "version" not in json_dict.get("parameters", {}).get("parameter", {}) and
+            _uses_legacy_units(net)):
+        net.pop("version", None)
     return net
 
 

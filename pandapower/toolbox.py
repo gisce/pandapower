@@ -4,7 +4,8 @@
 # and Energy System Technology (IEE), Kassel. All rights reserved.
 
 import copy
-from collections import Iterable, defaultdict
+from collections import defaultdict
+from six.moves.collections_abc import Iterable
 
 import numpy as np
 import pandas as pd
@@ -907,6 +908,8 @@ def set_element_status(net, buses, in_service):
     """
     Sets buses and all elements connected to them in or out of service.
     """
+    if isinstance(buses, (set, frozenset)):
+        buses = sorted(buses)
     net.bus.loc[buses, "in_service"] = in_service
 
     for element in net.keys():
@@ -914,7 +917,7 @@ def set_element_status(net, buses, in_service):
                 and "in_service" in net[element].columns:
             try:
                 idx = get_connected_elements(net, element, buses)
-                net[element].loc[idx, 'in_service'] = in_service
+                net[element].loc[list(idx), 'in_service'] = in_service
             except:
                 pass
 
@@ -926,7 +929,7 @@ def set_isolated_areas_out_of_service(net, respect_switches=True):
     closed_switches = set()
     unsupplied = unsupplied_buses(net, respect_switches=respect_switches)
     logger.info("set %d of %d unsupplied buses out of service" % (
-        len(net.bus.loc[unsupplied].query('~in_service')), len(unsupplied)))
+        len(net.bus.loc[sorted(unsupplied)].query('~in_service')), len(unsupplied)))
     set_element_status(net, unsupplied, False)
 
     # TODO: remove this loop after unsupplied_buses are fixed
@@ -974,6 +977,7 @@ def select_subnet(net, buses, include_switch_buses=False, include_results=False,
 
     p2 = create_empty_network()
 
+    buses = sorted(buses)
     p2.bus = net.bus.loc[buses]
     for elm in pp_elements(bus=False, bus_elements=True, branch_elements=False,
                            other_elements=False, res_elements=False):
@@ -1101,8 +1105,7 @@ def get_element_index(net, element, name, exact_match=True):
 
     OPTIONAL:
       **exact_match** (boolean, True) - True: Expects exactly one match, raises
-                                                UserWarning otherwise.
-                                        False: returns all indices containing the name
+                                                UserWarning otherwise. False: returns all indices containing the name
 
     OUTPUT:
       **index** - The indices of matching element(s).
@@ -1133,8 +1136,7 @@ def get_element_indices(net, element, name, exact_match=True):
 
     OPTIONAL:
       **exact_match** (boolean, True) - True: Expects exactly one match, raises
-                                                UserWarning otherwise.
-                                        False: returns all indices containing the name
+                                                UserWarning otherwise. False: returns all indices containing the name
 
     OUTPUT:
       **index** (list) - List of the indices of matching element(s).
@@ -1195,8 +1197,7 @@ def get_connected_elements(net, element, buses, respect_switches=True, respect_i
         **respect_switches** (boolean, True)    - True: open switches will be respected
                                                   False: open switches will be ignored
         **respect_in_service** (boolean, False) - True: in_service status of connected lines will be
-                                                        respected
-                                                  False: in_service status will be ignored
+                                                        respected False: in_service status will be ignored
      OUTPUT:
         **connected_elements** (set) - Returns connected elements.
 
@@ -1267,8 +1268,7 @@ def get_connected_buses(net, buses, consider=("l", "s", "t", "t3"), respect_swit
         **respect_switches** (boolean, True)        - True: open switches will be respected
                                                       False: open switches will be ignored
         **respect_in_service** (boolean, False)     - True: in_service status of connected buses
-                                                            will be respected
-                                                            False: in_service status will be
+                                                            will be respected False: in_service status will be
                                                             ignored
         **consider** (iterable, ("l", "s", "t"))    - Determines, which types of connections will
                                                       be will be considered.
@@ -1316,15 +1316,15 @@ def get_connected_buses(net, buses, consider=("l", "s", "t", "t3"), respect_swit
                                        (net.trafo.lv_bus.isin(buses)) & ~net.trafo.index.isin(
                                            opened_trafos) &
                                        (in_service_constr)])
-        cb |= set(net.trafo.loc[connected_lvb_trafos].hv_bus.values)
-        cb |= set(net.trafo.loc[connected_hvb_trafos].lv_bus.values)
+        cb |= set(net.trafo.loc[sorted(connected_lvb_trafos)].hv_bus.values)
+        cb |= set(net.trafo.loc[sorted(connected_hvb_trafos)].lv_bus.values)
 
     # Gives the lv mv and hv buses of a 3 winding transformer
     if "t3" in consider:
         ct3 = get_connected_elements(net, "trafo3w", buses, respect_switches, respect_in_service)
-        cb |= set(net.trafo3w.loc[ct3].hv_bus.values)
-        cb |= set(net.trafo3w.loc[ct3].mv_bus.values)
-        cb |= set(net.trafo3w.loc[ct3].lv_bus.values)
+        cb |= set(net.trafo3w.loc[sorted(ct3)].hv_bus.values)
+        cb |= set(net.trafo3w.loc[sorted(ct3)].mv_bus.values)
+        cb |= set(net.trafo3w.loc[sorted(ct3)].lv_bus.values)
 
     if respect_in_service:
         cb -= set(net.bus[~net.bus.in_service].index)
@@ -1349,8 +1349,7 @@ def get_connected_buses_at_element(net, element, et, respect_in_service=False):
 
      OPTIONAL:
         **respect_in_service** (boolean, False)     - True: in_service status of connected buses
-                                                            will be respected
-                                                      False: in_service status will be ignored
+                                                            will be respected False: in_service status will be ignored
      OUTPUT:
         **cl** (set) - Returns connected switches.
 
@@ -1664,7 +1663,7 @@ def replace_zero_branches_with_switches(net, elements=('line', 'impedance'),
             net[elm].loc[b, 'in_service'] = False
             affected_elements.add(b)
 
-        replaced[elm] = net[elm].loc[affected_elements]
+        replaced[elm] = net[elm].loc[sorted(affected_elements)]
 
         if drop_affected:
             net[elm] = net[elm][~net[elm].index.isin(affected_elements)]

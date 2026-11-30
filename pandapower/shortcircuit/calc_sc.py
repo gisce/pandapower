@@ -12,6 +12,7 @@ except ImportError:
 logger = logging.getLogger(__name__)
 #import time
 
+from numpy import isfinite
 from pandapower.auxiliary import _clean_up, _add_ppc_options, _add_sc_options, _add_auxiliary_elements
 from pandapower.pd2ppc import _pd2ppc
 from pandapower.pd2ppc_zero import _pd2ppc_zero
@@ -91,6 +92,11 @@ def calc_sc(net, fault="3ph", case='max', lv_tol_percent=10, topology="auto", ip
     if fault not in ["3ph", "2ph", "1ph"]:
         raise NotImplementedError(
             "Only 3ph, 2ph and 1ph short-circuit currents implemented")
+
+    if ith and (not isfinite(tk_s) or tk_s <= 0):
+        raise ValueError("Thermal short-circuit current requires a positive finite clearing time")
+    if fault == "1ph" and (ip or ith or branch_results):
+        raise NotImplementedError("Single-phase faults support initial bus currents only")
 
     if len(net.gen) and (ip or ith):
         logger.warning("aperiodic and thermal short-circuit currents are only implemented for "

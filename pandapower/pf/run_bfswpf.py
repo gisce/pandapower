@@ -14,7 +14,7 @@ from pandapower.pypower.idx_bus import BUS_I, BUS_TYPE, GS, BS
 from pandapower.pypower.idx_gen import GEN_BUS, QG, QMAX, QMIN, GEN_STATUS, VG
 from pandapower.pypower.makeSbus import makeSbus
 from scipy.sparse import csr_matrix, csgraph
-from six import iteritems
+from scipy.sparse.linalg import splu
 
 from pandapower.auxiliary import ppException
 from pandapower.pypower.bustypes import bustypes
@@ -71,6 +71,7 @@ def _make_bibc_bcbv(bus, branch, graph):
     data_BIBC = []
     data_BCBV = []
 
+    loop_column = nobus
     buses_ordered_bfs_nets = []
     for ref in refs:
         # ordering buses according to breadth-first-search (bfs)
@@ -81,8 +82,8 @@ def _make_bibc_bcbv(bus, branch, graph):
 
         # if multiple networks get subnetwork branches
         if norefs > 1:
-            branches_sub_mask = (np.in1d(branches_arr[:, 0], buses_ordered_bfs) &
-                                 np.in1d(branches_arr[:, 1], buses_ordered_bfs))
+            branches_sub_mask = (np.isin(branches_arr[:, 0], buses_ordered_bfs) &
+                                 np.isin(branches_arr[:, 1], buses_ordered_bfs))
             branches = np.sort(branches_arr[branches_sub_mask, :], axis=1)
         else:
             branches = np.sort(branches_arr, axis=1)
@@ -112,7 +113,7 @@ def _make_bibc_bcbv(bus, branch, graph):
             data_BIBC += [1] * len(tree_down)
 
         # branches from loops
-        for loop_i, brch_loop in enumerate(branches_loops):
+        for brch_loop in sorted(branches_loops):
             path_lens, path_preds = csgraph.shortest_path(G_tree, directed=False,
                                                           indices=brch_loop, return_predecessors=True)
             init, end = brch_loop
@@ -122,7 +123,8 @@ def _make_bibc_bcbv(bus, branch, graph):
                 loop.append(end)
 
             loop_size = len(loop)
-            coli_BIBC += [nobus + loop_i] * loop_size
+            coli_BIBC += [loop_column] * loop_size
+            loop_column += 1
             for i in range(len(loop)):
                 brch = (loop[i - 1], loop[i])
                 if np.argwhere(buses_ordered_bfs == brch[0]) < np.argwhere(buses_ordered_bfs == brch[1]):
@@ -144,19 +146,23 @@ def _make_bibc_bcbv(bus, branch, graph):
                 brchi += 1
 
     # construction of the BIBC matrix
-    # column indices correspond to buses: assuming root bus is always 0 after ordering indices are subtracted by 1
-    BIBC = csr_matrix((data_BIBC, (rowi_BIBC, np.array(coli_BIBC) - norefs)),
-                      shape=(nobranch, nobranch))
-    BCBV = csr_matrix((data_BCBV, (rowi_BIBC, np.array(coli_BIBC) - norefs)),
-                      shape=(nobranch, nobranch)).transpose()
+    # Compress bus indices after removing each island's reference bus.
+    non_reference = np.flatnonzero(bus[:, BUS_TYPE] != 3)
+    columns = np.empty(loop_column, dtype=int)
+    columns[non_reference] = np.arange(len(non_reference))
+    columns[nobus:] = np.arange(len(non_reference), loop_column - norefs)
+    indices = (rowi_BIBC, columns[np.asarray(coli_BIBC, dtype=int)])
+    shape = (nobranch, loop_column - norefs)
+    BIBC = csr_matrix((data_BIBC, indices), shape=shape)
+    BCBV = csr_matrix((data_BCBV, indices), shape=shape).transpose()
 
-    if BCBV.shape[0] > nobus - 1:  # if nbrch > nobus - 1 -> network has loops
+    if BCBV.shape[0] > len(non_reference):  # if nbrch > len(non_reference) -> network has loops
         DLF_loop = BCBV * BIBC
         # DLF = [A  M.T ]
         #       [M  N   ]
-        A = DLF_loop[0:nobus - 1, 0:nobus - 1]
-        M = DLF_loop[nobus - 1:, 0:nobus - 1]
-        N = DLF_loop[nobus - 1:, nobus - 1:].A
+        A = DLF_loop[0:len(non_reference), 0:len(non_reference)]
+        M = DLF_loop[len(non_reference):, 0:len(non_reference)]
+        N = DLF_loop[len(non_reference):, len(non_reference):].toarray()
         # considering the fact that number of loops is relatively small, N matrix is expected to be small and dense
         # ...in that case dense version is more efficient, i.e. N is transformed to dense and
         # inverted using sp.linalg.inv(N)
@@ -212,63 +218,29 @@ def _makeYsh_bfsw(bus, branch, baseMVA):
     return Ysh
 
 
-def _bfswpf(DLF, bus, gen, branch, baseMVA, Ybus, Sbus, V0, ref, pv, pq, buses_ordered_bfs_nets,
-            options, **kwargs):
+def _bfswpf(sweep, V_ref, pv_reactance, Ysh, bus, gen, baseMVA, Ybus, Sbus, V0, pv, pq,
+            options, zip_power=None, **kwargs):
     """
     distribution power flow solution according to [1]
-    :param DLF: direct-Load-Flow matrix which relates bus current injections to voltage drops from the root bus
-
-    :param bus: buses martix
-    :param gen: generators matrix
-    :param branch: branches matrix
-    :param baseMVA:
-    :param Ybus: bus admittance matrix
-    :param Sbus: vector of power injections
-    :param V0: initial voltage state vector
-    :param ref: reference bus index
-    :param pv: PV buses indices
-    :param pq: PQ buses indices
-    :param buses_ordered_bfs_nets: buses ordered according to breadth-first search
-
-    :return: power flow result
+    The sweep maps current injections at non-reference buses to voltage
+    changes relative to the open-circuit voltage V_ref. The PV control uses
+    the driving-point reactance at each voltage-controlled bus.
     """
     enforce_q_lims = options["enforce_q_lims"]
-    tolerance_mva = options["tolerance_mva"]
-    max_iteration = options["max_iteration"]
+    tolerance_pu = options["tolerance_mva"] / baseMVA
+    max_it = options["max_iteration"]
     voltage_depend_loads = options["voltage_depend_loads"]
-    # setting options
-    max_it = max_iteration  # maximum iterations
-    verbose = kwargs["VERBOSE"]  # verbose is set in run._runpppf() #
-
-    # tolerance for the inner loop for PV nodes
-    if 'tolerance_mva_pv' in kwargs:
-        tol_mva_inner = kwargs['tolerance_mva_pv']
-    else:
-        tol_mva_inner = 1.e-2
-
-    if 'max_iter_pv' in kwargs:
-        max_iter_pv = kwargs['max_iter_pv']
-    else:
-        max_iter_pv = 20
-
-    nobus = bus.shape[0]
-    ngen = gen.shape[0]
+    verbose = kwargs["VERBOSE"]
+    tol_mva_inner = kwargs.get("tolerance_mva_pv", 1.e-2)
+    max_iter_pv = kwargs.get("max_iter_pv", 100)
 
     mask_root = ~ (bus[:, BUS_TYPE] == 3)  # mask for eliminating root bus
-    norefs = len(ref)
-
-    Ysh = _makeYsh_bfsw(bus, branch, baseMVA)
 
     # detect generators on PV buses which have status ON
-    gen_pv = np.in1d(gen[:, GEN_BUS], pv) & (gen[:, GEN_STATUS] > 0)
-    qg_lim = np.zeros(ngen, dtype=bool)  # initialize generators which violated Q limits
+    gen_pv = np.isin(gen[:, GEN_BUS], pv) & (gen[:, GEN_STATUS] > 0)
 
     Iinj = np.conj(Sbus / V0) - Ysh * V0   # Initial current injections
 
-    # initiate reference voltage vector
-    V_ref = np.ones(nobus, dtype=complex)
-    for neti, buses_ordered_bfs in enumerate(buses_ordered_bfs_nets):
-        V_ref[buses_ordered_bfs] *= V0[ref[neti]]
     V = V0.copy()
 
     n_iter = 0
@@ -280,7 +252,7 @@ def _bfswpf(DLF, bus, gen, branch, baseMVA, Ybus, Sbus, V0, ref, pv, pq, buses_o
         n_iter_inner = 0
         n_iter += 1
 
-        deltaV = DLF * Iinj[mask_root]
+        deltaV = sweep(Iinj[mask_root])
         V[mask_root] = V_ref[mask_root] + deltaV
 
         # ##
@@ -289,45 +261,20 @@ def _bfswpf(DLF, bus, gen, branch, baseMVA, Ybus, Sbus, V0, ref, pv, pq, buses_o
         inner_loop_converged = False
         while not inner_loop_converged and len(pv) > 0:
 
-            pvi = pv - norefs  # internal PV buses indices, assuming reference node is always 0
-
-            Vmis = (np.abs(gen[gen_pv, VG])) ** 2 - (np.abs(V[pv])) ** 2
-            # TODO improve getting values from sparse DLF matrix - DLF[pvi, pvi] is unefficient
-            dQ = (Vmis / (2 * DLF[pvi, pvi].A1.imag)).flatten()
+            pv_buses = gen[gen_pv, GEN_BUS].astype(int)
+            Vmis = gen[gen_pv, VG] ** 2 - np.abs(V[pv_buses]) ** 2
+            dQ = baseMVA * Vmis / (2 * pv_reactance[pv_buses])
 
             gen[gen_pv, QG] += dQ
 
-            if enforce_q_lims:  # check Q violation limits
-                ## find gens with violated Q constraints
-                qg_max_lim = (gen[:, QG] > gen[:, QMAX]) & gen_pv
-                qg_min_lim = (gen[:, QG] < gen[:, QMIN]) & gen_pv
-
-                if qg_min_lim.any():
-                    gen[qg_min_lim, QG] = gen[qg_min_lim, QMIN]
-                    bus[gen[qg_min_lim, GEN_BUS].astype(int), BUS_TYPE] = 1  # convert to PQ bus
-
-                if qg_max_lim.any():
-                    gen[qg_max_lim, QG] = gen[qg_max_lim, QMAX]
-                    bus[gen[qg_max_lim, GEN_BUS].astype(int), BUS_TYPE] = 1  # convert to PQ bus
-
-                # TODO: correct: once all the PV buses are converted to PQ buses, conversion back to PV is not possible
-                qg_lim_new = qg_min_lim | qg_max_lim
-                if qg_lim_new.any():
-                    pq2pv = (qg_lim != qg_lim_new) & qg_lim
-                    # convert PQ to PV bus
-                    if pq2pv.any():
-                        bus[gen[qg_max_lim, GEN_BUS].astype(int), BUS_TYPE] = 2  # convert to PV bus
-
-                    qg_lim = qg_lim_new.copy()
-                    ref, pv, pq = bustypes(bus, gen)
-
             # avoid calling makeSbus, update only Sbus for pv nodes
-            Sbus = (makeSbus(baseMVA, bus, gen, vm=abs(V))
+            Sbus = (makeSbus(baseMVA, bus, gen, vm=abs(V), zip_power=zip_power)
                     if voltage_depend_loads else
                     makeSbus(baseMVA, bus, gen))
             Iinj = np.conj(Sbus / V) - Ysh * V
-            deltaV = DLF * Iinj[mask_root]
-            V[mask_root] = V_ref[mask_root] + deltaV
+            deltaV = sweep(Iinj[mask_root])
+            # Damping avoids oscillations when a PV bus supplies loop currents.
+            V[mask_root] = (V_ref[mask_root] + deltaV + V[mask_root]) / 2
 
             if n_iter_inner > max_iter_pv:
                 raise LoadflowNotConverged(" FBSW Power Flow did not converge - inner iterations for PV nodes "
@@ -340,10 +287,21 @@ def _bfswpf(DLF, bus, gen, branch, baseMVA, Ybus, Sbus, V0, ref, pv, pq, buses_o
 
         # testing termination criterion -
         if voltage_depend_loads:
-            Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V))
+            Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V), zip_power=zip_power)
         F = _evaluate_Fx(Ybus, V, Sbus, pv, pq)
         # check tolerance
-        converged = _check_for_convergence(F, tolerance_mva)
+        converged = _check_for_convergence(F, tolerance_pu)
+
+        if converged and enforce_q_lims:
+            limited = gen_pv & ((gen[:, QG] < gen[:, QMIN]) | (gen[:, QG] > gen[:, QMAX]))
+            if limited.any():
+                gen[limited, QG] = np.clip(gen[limited, QG], gen[limited, QMIN], gen[limited, QMAX])
+                bus[gen[limited, GEN_BUS].astype(int), BUS_TYPE] = 1
+                _, pv, pq = bustypes(bus, gen)
+                gen_pv = np.isin(gen[:, GEN_BUS], pv) & (gen[:, GEN_STATUS] > 0)
+                Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V) if voltage_depend_loads else None,
+                                zip_power=zip_power)
+                converged = False
 
         if converged and verbose:
             print("\nFwd-back sweep power flow converged in "
@@ -353,16 +311,6 @@ def _bfswpf(DLF, bus, gen, branch, baseMVA, Ybus, Sbus, V0, ref, pv, pq, buses_o
         Iinj = np.conj(Sbus / V) - Ysh * V
 
     return V, converged
-
-
-def _get_options(options):
-    enforce_q_lims = options['enforce_q_lims']
-    tolerance_mva = options['tolerance_mva']
-    max_iteration = options['max_iteration']
-    calculate_voltage_angles = options['calculate_voltage_angles']
-    numba = options["numba"]
-
-    return enforce_q_lims, tolerance_mva, max_iteration, calculate_voltage_angles, numba
 
 
 def _run_bfswpf(ppci, options, **kwargs):
@@ -380,78 +328,58 @@ def _run_bfswpf(ppci, options, **kwargs):
 
     baseMVA, bus, gen, branch, ref, pv, pq, _, gbus, V0, ref_gens = _get_pf_variables_from_ppci(ppci)
 
-    enforce_q_lims, tolerance_mva, max_iteration, calculate_voltage_angles, numba = _get_options(options)
-
-    numba, makeYbus = _import_numba_extensions_if_flag_is_true(numba)
+    _, makeYbus = _import_numba_extensions_if_flag_is_true(options["numba"])
 
     nobus = bus.shape[0]
     nobranch = branch.shape[0]
 
     # generate Sbus
-    Sbus = makeSbus(baseMVA, bus, gen)
+    zip_power = ppci["internal"].get("zip_power")
+    Sbus = makeSbus(baseMVA, bus, gen, vm=abs(V0) if zip_power is not None else None,
+                    zip_power=zip_power)
     # generate results for original bus ordering
     # Ybus, Yf, Yt = makeYbus(baseMVA, bus, branch)
     ppci, Ybus, Yf, Yt = _get_Y_bus(ppci, options, makeYbus, baseMVA, bus, branch)
 
-    # creating network graph from list of branches
-    bus_from = branch[:, F_BUS].real.astype(int)
-    bus_to = branch[:, T_BUS].real.astype(int)
-    G = csr_matrix((np.ones(nobranch), (bus_from, bus_to)),
-                   shape=(nobus, nobus))
-    # create spanning trees using breadth-first-search
-    # TODO add efficiency warning if a network is heavy-meshed
-    G_trees = []
-    for refbus in ref:
-        G_trees.append(csgraph.breadth_first_tree(G, refbus, directed=False))
+    non_ref = np.flatnonzero(bus[:, BUS_TYPE] != 3)
+    V_ref = V0.copy()
+    pv_reactance = np.zeros(nobus)
+    pv_rows = np.searchsorted(non_ref, pv)
 
-        # depth-first-search bus ordering and generating Direct Load Flow matrix DLF = BCBV * BIBC
-        ppci, DLF, buses_ordered_bfs_nets = _get_bibc_bcbv(ppci, options, bus, branch, G)
-
-    # if there are trafos with phase-shift calculate Ybus without phase-shift for bfswpf
-    any_trafo_shift = (branch[:, SHIFT] != 0).any()
-    if any_trafo_shift:
-        branch_noshift = branch.copy()
-        branch_noshift[:, SHIFT] = 0
-        Ybus_noshift, Yf_noshift, _ = makeYbus(baseMVA, bus, branch_noshift)
+    if np.any(branch[:, SHIFT]):
+        # A loop with a nonzero net phase shift carries a circulating current
+        # even at no load. Include complex taps in the linear network solve.
+        reduced = Ybus[non_ref, :][:, non_ref].tocsc()
+        sweep = splu(reduced).solve
+        V_ref[non_ref] = sweep(-Ybus[non_ref, :][:, ref].dot(V0[ref]))
+        V0 = V_ref.copy()
+        Ysh = 0  # The full admittance matrix already includes shunts.
+        unit = np.zeros(len(non_ref), dtype=complex)
+        for pv_bus, row in zip(pv, pv_rows):
+            unit[row] = 1
+            pv_reactance[pv_bus] = sweep(unit)[row].imag
+            unit[row] = 0
     else:
-        Ybus_noshift = Ybus.copy()
+        bus_from = branch[:, F_BUS].real.astype(int)
+        bus_to = branch[:, T_BUS].real.astype(int)
+        graph = csr_matrix((np.ones(nobranch), (bus_from, bus_to)),
+                           shape=(nobus, nobus))
+        ppci, DLF, islands = _get_bibc_bcbv(ppci, options, bus, branch, graph)
+        sweep = DLF.dot
+        pv_reactance[pv] = DLF.diagonal()[pv_rows].imag
+        Ysh = _makeYsh_bfsw(bus, branch, baseMVA)
+        for ref_bus, island in zip(ref, islands):
+            V_ref[island] = V0[ref_bus]
 
-    # #-----  run the power flow  -----
-    V_final, success = _bfswpf(DLF, bus, gen, branch, baseMVA, Ybus_noshift,
-                               Sbus, V0, ref, pv, pq, buses_ordered_bfs_nets,
-                               options, **kwargs)
-
-    # if phase-shifting trafos are present adjust final state vector angles accordingly
-    if calculate_voltage_angles and any_trafo_shift:
-        brch_shift_mask = branch[:, SHIFT] != 0
-        trafos_shift = dict(list(zip(list(zip(branch[brch_shift_mask, F_BUS].real.astype(int),
-                                              branch[brch_shift_mask, T_BUS].real.astype(int))),
-                                     branch[brch_shift_mask, SHIFT].real)))
-        for trafo_ind, shift_degree in iteritems(trafos_shift):
-            neti = 0
-            # if multiple reference nodes, find in which network trafo is located
-            if len(ref) > 0:
-                for refbusi in range(len(ref)):
-                    if trafo_ind[0] in buses_ordered_bfs_nets[refbusi]:
-                        neti = refbusi
-                        break
-            G_tree = G_trees[neti]
-            buses_ordered_bfs = buses_ordered_bfs_nets[neti]
-            if (np.argwhere(buses_ordered_bfs == trafo_ind[0]) <
-                    np.argwhere(buses_ordered_bfs == trafo_ind[1])):
-                lv_bus = trafo_ind[1]
-                shift_degree *= -1
-            else:
-                lv_bus = trafo_ind[0]
-
-            buses_shifted_from_root = csgraph.breadth_first_order(G_tree, lv_bus,
-                                                                  directed=True, return_predecessors=False)
-            V_final[buses_shifted_from_root] *= np.exp(1j * np.pi / 180 * shift_degree)
+    V_final, success = _bfswpf(sweep, V_ref, pv_reactance, Ysh, bus, gen,
+                               baseMVA, Ybus, Sbus, V0, pv, pq, options,
+                               zip_power=zip_power, **kwargs)
 
     # #----- output results to ppc ------
     ppci["et"] = time() - time_start  # pf time end
 
-    bus, gen, branch = pfsoln(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V_final, ref, ref_gens)
+    bus, gen, branch = pfsoln(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V_final, ref, ref_gens,
+                              zip_power=zip_power)
     # bus, gen, branch = pfsoln_bfsw(baseMVA, bus, gen, branch, V_final, ref, pv, pq, BIBC, ysh_f,ysh_t,Iinj, Sbus)
 
     ppci["success"] = success

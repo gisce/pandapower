@@ -13,16 +13,23 @@ from scipy.sparse import csr_matrix as sparse
 from pandapower.pypower.idx_bus import CID, CZD
 
 
-def _get_Sbus(baseMVA, bus, gen_on, Cg, vm=None):
+def _get_Sbus(baseMVA, bus, gen_on, Cg, vm=None, zip_power=None):
     # power injected by gens plus power injected by loads converted to p.u.
-    S_load = _get_Sload(bus, vm)
+    S_load = _get_Sload(bus, vm, zip_power)
     Sbus = (Cg * (gen_on[:, PG] + 1j * gen_on[:, QG])
             - S_load) / baseMVA
     return Sbus
 
 
-def _get_Sload(bus, vm):
+def _zip_adjustment(vm, zip_power):
+    current, impedance = zip_power
+    return (vm - 1.) * (current + (vm + 1.) * impedance)
+
+
+def _get_Sload(bus, vm, zip_power=None):
     S_load = bus[:, PD] + 1j * bus[:, QD]
+    if vm is not None and zip_power is not None:
+        return S_load + _zip_adjustment(vm, zip_power)
     if vm is not None:
         ci = bus[:, CID]
         cz = bus[:, CZD]
@@ -41,7 +48,7 @@ def _get_Cg(gen_on, bus):
     return sparse((ones(ngon), (gbus, range(ngon))), (nb, ngon))
 
 
-def makeSbus(baseMVA, bus, gen, vm=None):
+def makeSbus(baseMVA, bus, gen, vm=None, zip_power=None):
     """Builds the vector of complex bus power injections.
 
     Returns the vector of complex bus power injections, that is, generation
@@ -60,6 +67,6 @@ def makeSbus(baseMVA, bus, gen, vm=None):
     Cg = _get_Cg(gen_on, bus)
 
     ## power injected by gens plus power injected by loads converted to p.u.
-    Sbus = _get_Sbus(baseMVA, bus, gen_on, Cg, vm)
+    Sbus = _get_Sbus(baseMVA, bus, gen_on, Cg, vm, zip_power)
 
     return Sbus

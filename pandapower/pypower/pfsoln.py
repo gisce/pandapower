@@ -15,6 +15,7 @@
 from numpy import asarray, angle, pi, conj, zeros, ones, finfo, c_, ix_, real, flatnonzero as find,\
                   setdiff1d, intersect1d
 from pandapower.pypower.idx_brch import F_BUS, T_BUS, BR_STATUS, PF, PT, QF, QT
+from pandapower.pypower.makeSbus import _zip_adjustment
 from pandapower.pypower.idx_bus import VM, VA, PD, QD
 from pandapower.pypower.idx_gen import GEN_BUS, GEN_STATUS, PG, QG, QMIN, QMAX
 from scipy.sparse import csr_matrix
@@ -22,7 +23,7 @@ from scipy.sparse import csr_matrix
 EPS = finfo(float).eps
 
 
-def pfsoln(baseMVA, bus0, gen0, branch0, Ybus, Yf, Yt, V, ref, ref_gens, Ibus=None):
+def pfsoln(baseMVA, bus0, gen0, branch0, Ybus, Yf, Yt, V, ref, ref_gens, Ibus=None, zip_power=None):
     """Updates bus, gen, branch data structures to match power flow soln.
 
     @author: Ray Zimmerman (PSERC Cornell)
@@ -43,6 +44,8 @@ def pfsoln(baseMVA, bus0, gen0, branch0, Ybus, Yf, Yt, V, ref, ref_gens, Ibus=No
     Sbus = V[gbus] * conj(Ybus[gbus, :] * V - Ibus[gbus])
 
     _update_v(bus, V)
+    if zip_power is not None:
+        Sbus += _zip_adjustment(abs(V), zip_power)[gbus] / baseMVA
     _update_q(baseMVA, bus, gen, gbus, Sbus, on)
     _update_p(baseMVA, bus, gen, ref, gbus, on, Sbus, ref_gens)
 

@@ -19,6 +19,7 @@ except ImportError:
     from pandapower.pf.no_numba import jit
 
 from pandapower.pypower.idx_brch import F_BUS, T_BUS, PF, PT, QF, QT
+from pandapower.pypower.makeSbus import _zip_adjustment
 from pandapower.pypower.idx_bus import VM, VA, PD, QD
 from pandapower.pypower.idx_gen import GEN_BUS, GEN_STATUS, PG, QG
 from pandapower.pypower.pfsoln import _update_v, _update_q, _update_p
@@ -26,7 +27,7 @@ from pandapower.pypower.pfsoln import _update_v, _update_q, _update_p
 EPS = finfo(float).eps
 
 
-def pfsoln(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V, ref, ref_gens, Ibus=None):
+def pfsoln(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V, ref, ref_gens, Ibus=None, zip_power=None):
     """Updates bus, gen, branch data structures to match power flow soln.
 
     @author: Ray Zimmerman (PSERC Cornell)
@@ -41,6 +42,8 @@ def pfsoln(baseMVA, bus, gen, branch, Ybus, Yf, Yt, V, ref, ref_gens, Ibus=None)
     Sbus = V[gbus] * conj(Ybus[gbus, :] * V - Ibus[gbus])
 
     _update_v(bus, V)
+    if zip_power is not None:
+        Sbus += _zip_adjustment(abs(V), zip_power)[gbus] / baseMVA
     _update_q(baseMVA, bus, gen, gbus, Sbus, on)
     _update_p(baseMVA, bus, gen, ref, gbus, on, Sbus, ref_gens)
 

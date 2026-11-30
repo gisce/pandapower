@@ -1,0 +1,2205 @@
+# Catalan translations for GISCE pandapower.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the GISCE pandapower project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GISCE pandapower 2.0.2.dev0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-27 00:00+0000\n"
+"PO-Revision-Date: 2026-11-27 00:00+0000\n"
+"Last-Translator: GISCE\n"
+"Language: ca\n"
+"Language-Team: ca\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid ""
+"\"auto\" - init defaults to \"dc\" if calculate_voltage_angles is True or \"flat\" "
+"otherwise"
+msgstr "«auto» selecciona «dc» quan calculate_voltage_angles és True i «flat» en els altres casos."
+
+msgid ""
+"\"auto\": all buses are initialized with the mean value of all voltage controlled "
+"elements in the grid"
+msgstr ""
+"«auto» inicialitza els mòduls amb la mitjana de les consignes dels elements que regulen "
+"la tensió."
+
+msgid ""
+"\"auto\": voltage angles are initialized from DC power flow if angles are calculated or "
+"as 0 otherwise"
+msgstr ""
+"«auto» pren els angles del flux DC si s’ha activat el càlcul d’angles i utilitza zero en "
+"els altres casos."
+
+msgid "\"bfsw\" backward/forward sweep (specially suited for radial and weakly-meshed networks)"
+msgstr ""
+"«bfsw» aplica l’escombratge enrere i endavant, especialment adequat per a xarxes radials "
+"o poc mallades."
+
+msgid ""
+"\"current\"- transformer loading is given as ratio of current flow and rated current of "
+"the transformer. This is the recommended setting, since thermal as well as magnetic "
+"effects in the transformer depend on the current."
+msgstr ""
+"«current» divideix el corrent de cada costat pel corrent nominal corresponent. És el "
+"criteri recomanat perquè els efectes tèrmics i magnètics depenen del corrent."
+
+msgid ""
+"\"dc\" - initial DC loadflow before the AC loadflow. The results of the DC loadflow are "
+"used as initial solution for the AC loadflow."
+msgstr ""
+"«dc» resol primer el flux DC i n’utilitza els resultats com a estimació inicial del flux "
+"AC."
+
+msgid "\"dc\": voltage angles are initialized from DC power flow"
+msgstr "«dc» obté els angles inicials a partir del flux DC."
+
+msgid "\"fdbx\" fast-decoupled (pypower implementation)"
+msgstr "«fdbx» utilitza la variant BX del mètode desacoblat ràpid de PYPOWER."
+
+msgid "\"fdxb\" fast-decoupled (pypower implementation)"
+msgstr "«fdxb» utilitza la variant XB del mètode desacoblat ràpid de PYPOWER."
+
+msgid "\"flat\" for flat start from 0"
+msgstr "«flat» inicialitza els angles a zero."
+
+msgid "\"flat\" for flat start from 1.0"
+msgstr "«flat» aplica un mòdul inicial d’1,0 pu."
+
+msgid ""
+"\"flat\"- flat start with voltage of 1.0pu and angle of 0° at all PQ-buses and 0° for PV "
+"buses as initial solution"
+msgstr ""
+"«flat» inicia les barres PQ a 1,0 pu i 0°. L’angle inicial de les barres PV també és de "
+"0°."
+
+msgid "\"gs\" gauss-seidel (pypower implementation)"
+msgstr "«gs» aplica el mètode de Gauss-Seidel de PYPOWER."
+
+msgid ""
+"\"iwamoto_nr\" Newton-Raphson with Iwamoto multiplier (maybe slower than NR but more "
+"robust)"
+msgstr ""
+"«iwamoto_nr» aplica Newton-Raphson amb el multiplicador d’Iwamoto. Pot millorar la "
+"convergència i requerir més temps de càlcul."
+
+msgid "\"nr\" Newton-Raphson (pypower implementation with numba accelerations)"
+msgstr ""
+"«nr» aplica Newton-Raphson amb la implementació de PYPOWER i acceleració opcional amb "
+"Numba."
+
+msgid ""
+"\"pi\" - transformer is modeled as equivalent PI-model. This is not recommended, since it"
+" is less exact than the T-model. It is only recommended for valdiation with other "
+"software that uses the pi-model."
+msgstr ""
+"«pi» utilitza el circuit equivalent en π. El model en T és el recomanat per precisió. El "
+"model en π permet comparar resultats amb altres programes que utilitzen aquest circuit."
+
+msgid ""
+"\"power\" - transformer loading is given as ratio of apparent power flow to the rated "
+"apparent power of the transformer."
+msgstr ""
+"«power» divideix la potència aparent de cada costat per la potència aparent nominal del "
+"transformador."
+
+msgid ""
+"\"results\" - voltage vector of last loadflow from net.res_bus is used as initial "
+"solution. This can be useful to accelerate convergence in iterative loadflows like time "
+"series calculations."
+msgstr ""
+"«results» pren el vector de tensions de net.res_bus de l’últim càlcul. Pot accelerar la "
+"convergència en càlculs successius, per exemple en sèries temporals."
+
+msgid "\"results\": voltage angle vector is taken from result table"
+msgstr "«results» recupera els angles de la taula de resultats."
+
+msgid "\"results\": voltage magnitude vector is taken from result table"
+msgstr "«results» recupera els mòduls de la taula de resultats."
+
+msgid "\"t\" - transformer is modeled as equivalent with the T-model."
+msgstr "«t» utilitza el circuit equivalent en T del transformador."
+
+msgid "**Datatype**"
+msgstr "**Tipus de dada**"
+
+msgid "**Explanation**"
+msgstr "**Descripció**"
+
+msgid "**KWARGS:**"
+msgstr "**Arguments addicionals**"
+
+msgid "**Parameter**"
+msgstr "**Paràmetre**"
+
+msgid "**Value Range**"
+msgstr "**Interval de valors**"
+
+msgid "**algorithm** (str, \"nr\") - algorithm that is used to solve the power flow problem."
+msgstr "**algorithm** (str, \"nr\") selecciona l’algoritme de resolució del flux de potència."
+
+msgid ""
+"**calculate_voltage_angles** (bool, \"auto\") - consider voltage angles in loadflow "
+"calculation"
+msgstr ""
+"**calculate_voltage_angles** (bool, \"auto\") incorpora els angles de tensió al flux de "
+"potència."
+
+msgid ""
+"**check_connectivity** (bool, True) - Perform an extra connectivity test after the "
+"conversion from pandapower to PYPOWER"
+msgstr ""
+"**check_connectivity** (bool, True) comprova la connectivitat després de convertir la "
+"xarxa al format de PYPOWER."
+
+msgid ""
+"**consider_line_temperature** (bool, False) - adjustment of line impedance based on "
+"provided"
+msgstr "**consider_line_temperature** (bool, False) ajusta la impedància de la línia segons la"
+
+msgid "**delta_q** - margin applied to reactive power limits in MVAr."
+msgstr "**delta_q** amplia els límits de potència reactiva amb un marge expressat en MVAr."
+
+msgid "**enforce_q_lims** (bool, False) - respect generator reactive power limits"
+msgstr "**enforce_q_lims** (bool, False) aplica els límits de potència reactiva dels generadors."
+
+msgid "**in_service** (boolean) - True for in_service or False for out of service"
+msgstr "**in_service** (boolean) - True si l’element està en servei i False si està fora de servei"
+
+msgid "**in_service** (boolean, True) - True for in_service or False for out of service"
+msgstr ""
+"**in_service** (boolean, True) - True si l’element està en servei i False si està fora de"
+" servei"
+
+msgid "**index** (int) - The unique ID of the created element"
+msgstr "**index** (int) - Identificador únic de l’element creat"
+
+msgid ""
+"**init** (str, \"auto\") - initialization method of the loadflow pandapower supports four"
+" methods for initializing the loadflow:"
+msgstr ""
+"**init** (str, \"auto\") selecciona un dels quatre mètodes d’inicialització del flux de "
+"potència."
+
+msgid ""
+"**init_va_degree** (string/float/array/Series, None) - Allows to define initialization "
+"specifically for voltage angles. Only works with init == \"auto\"!"
+msgstr ""
+"**init_va_degree** (text, float, vector o Series, None) especifica els angles inicials en"
+" graus quan init és «auto»."
+
+msgid ""
+"**init_vm_pu** (string/float/array/Series, None) - Allows to define initialization "
+"specifically for voltage magnitudes. Only works with init == \"auto\"!"
+msgstr ""
+"**init_vm_pu** (text, float, vector o Series, None) especifica els mòduls de tensió "
+"inicials quan init és «auto»."
+
+msgid ""
+"**max_iteration** (int, \"auto\") - maximum number of iterations carried out in the power"
+" flow algorithm."
+msgstr "**max_iteration** (int, \"auto\") fixa el nombre màxim d’iteracions del flux de potència."
+
+msgid "**max_loading_percent (float)** - maximum current loading (only needed for OPF)"
+msgstr ""
+"**max_loading_percent (float)** - límit de càrrega per intensitat, en percentatge (només "
+"per a l’OPF)"
+
+msgid ""
+"**neglect_open_switch_branches** (bool, False) - If True no auxiliary buses are created "
+"for branches when switches are opened at the branch. Instead branches are set out of "
+"service"
+msgstr ""
+"**neglect_open_switch_branches** (bool, False) deixa fora de servei la branca amb un "
+"interruptor obert quan s’activa aquesta opció. En aquest cas no es creen barres "
+"auxiliars."
+
+msgid "**net** (pandapowerNet) - The pandapower network in which the element is created"
+msgstr "**net** (pandapowerNet) - Xarxa de pandapower on es crea l’element"
+
+msgid "**net** - The pandapower format network"
+msgstr "**net** - Xarxa en format pandapower"
+
+msgid "**net** - pandapower network"
+msgstr "**net** - Xarxa de pandapower"
+
+msgid "**numba** (bool, True) - Activation of numba JIT compiler in the newton solver"
+msgstr "**numba** (bool, True) activa la compilació JIT amb Numba en el mètode de Newton."
+
+msgid ""
+"**recycle** (dict, none) - Reuse of internal powerflow variables for time series "
+"calculation"
+msgstr ""
+"**recycle** (dict, None) reutilitza les dades internes del flux de potència en càlculs "
+"successius d’una sèrie temporal."
+
+msgid ""
+"**switch_rx_ratio** (float, 2) - rx_ratio of bus-bus-switches. If impedance is zero, "
+"buses connected by a closed bus-bus switch are fused to model an ideal bus. Otherwise, "
+"they are modelled as branches with resistance defined as z_ohm column in switch table and"
+" this parameter"
+msgstr ""
+"**switch_rx_ratio** (float, 2) és la relació R/X dels interruptors entre barres. Si la "
+"impedància és zero i l’interruptor és tancat, es fusionen les barres. Amb impedància "
+"finita, la branca equivalent es calcula a partir de z_ohm i de la relació R/X."
+
+msgid ""
+"**tolerance_mva** (float, 1e-8) - loadflow termination condition referring to P / Q "
+"mismatch of node power in MVA"
+msgstr ""
+"**tolerance_mva** (float, 1e-8) fixa la tolerància del desequilibri nodal de potència "
+"activa i reactiva en MVA."
+
+msgid ""
+"**trafo3w_losses** - defines where open loop losses of three-winding transformers are "
+"considered. Valid options are \"hv\", \"mv\", \"lv\" for HV/MV/LV side or \"star\" for "
+"the star point."
+msgstr ""
+"**trafo3w_losses** fixa on s’assignen les pèrdues en buit d’un transformador de tres "
+"debanats. «hv», «mv» i «lv» representen els costats d’alta, mitjana i baixa tensió. "
+"«star» les assigna al punt estrella."
+
+msgid "**trafo_loading** (str, \"current\") - mode of calculation for transformer loading"
+msgstr "**trafo_loading** (str, \"current\") selecciona el criteri de càrrega del transformador."
+
+msgid ""
+"**trafo_model** (str, \"t\")  - transformer equivalent circuit model pandapower provides "
+"two equivalent circuit models for the transformer:"
+msgstr ""
+"**trafo_model** (str, \"t\") selecciona un dels dos circuits equivalents del "
+"transformador."
+
+msgid ""
+"**v_debug** (bool, False) - if True, voltage values in each newton-raphson iteration are "
+"logged in the ppc"
+msgstr ""
+"**v_debug** (bool, False) desa les tensions de cada iteració de Newton-Raphson en el cas "
+"intern de PYPOWER."
+
+msgid ""
+"**voltage_depend_loads** (bool, True) - consideration of voltage-dependent loads. If "
+"False, net.load.const_z_percent and net.load.const_i_percent are not considered, i.e. "
+"net.load.p_mw and net.load.q_mvar are considered as constant-power loads."
+msgstr ""
+"**voltage_depend_loads** (bool, True) activa les càrregues dependents de la tensió. Amb "
+"False, la potència de la càrrega es manté a net.load.p_mw i net.load.q_mvar i s’ignoren "
+"els percentatges de corrent i impedància constants."
+
+msgid "10 for \"nr\""
+msgstr "10 per a «nr»"
+
+msgid "100 for \"bfsw\""
+msgstr "100 per a «bfsw»"
+
+msgid "10000 for \"gs\""
+msgstr "10.000 per a «gs»"
+
+msgid "30 for \"fdbx\""
+msgstr "30 per a «fdbx»"
+
+msgid "30 for \"fdxb\""
+msgstr "30 per a «fdxb»"
+
+msgid ""
+"A bus represents an electrical node. The slack bus supplies the power imbalance and fixes"
+" the phase reference. A per-unit voltage is the ratio of the measured voltage to the "
+"nominal voltage at the bus. Line loading is expressed relative to permissible current. A "
+"radial network has a single path between connected nodes, while a meshed network contains"
+" a closed path."
+msgstr ""
+"Un nus representa un punt de connexió elèctrica. El nus de referència compensa el "
+"desequilibri de potència i fixa la referència de fase. La tensió per unitat és el "
+"quocient entre la tensió mesurada i la nominal del nus. La càrrega d’una línia s’expressa"
+" respecte de la intensitat admissible. En una xarxa radial hi ha un únic camí entre dos "
+"nusos connectats. Una xarxa mallada conté algun camí tancat."
+
+msgid ""
+"A positive marginal cost penalises generation. A negative marginal cost favours "
+"production up to the specified maximum. For controllable demand, a negative cost per MW "
+"rewards consumption. Choose finite operating limits so the objective has a physical "
+"meaning."
+msgstr ""
+"Un cost marginal positiu penalitza la generació. Si és negatiu, afavoreix la producció "
+"fins al màxim especificat. En el cas d’una demanda regulable, un cost negatiu per MW "
+"incentiva el consum. Trieu límits d’explotació finits perquè l’objectiu tingui sentit "
+"físic."
+
+msgid ""
+"A switching study can identify which customers lose supply if a feeder opens. In this "
+"radial example the remote bus has a path to the source until the line switch opens."
+msgstr ""
+"Un estudi de maniobres permet identificar quins clients perden el subministrament si "
+"s’obre una sortida. En aquest exemple radial, la barra de l’extrem té un camí fins a la "
+"font mentre l’interruptor de línia és tancat."
+
+msgid ""
+"AC power flow determines bus voltages, branch currents and losses from a balanced network"
+" model. DC power flow gives a linear approximation to active power transfers and voltage "
+"angles. Choose the AC model when voltage magnitudes, reactive power or losses matter."
+msgstr ""
+"El flux de potència en corrent altern calcula les tensions de barra, els corrents de les "
+"branques i les pèrdues a partir d’un model de xarxa equilibrada. El flux DC aproxima "
+"linealment els intercanvis de potència activa i els angles de tensió. Trieu el model AC "
+"si cal conèixer els mòduls de tensió, la potència reactiva o les pèrdues."
+
+msgid "About pandapower"
+msgstr "Quant a pandapower"
+
+msgid ""
+"At a 20 kV bus supplied by a 250 MVA short-circuit source, the three-phase short-circuit "
+"current equals the short-circuit power divided by the line-to-line voltage and the square"
+" root of three. A passive feeder increases the impedance to a fault at its remote end."
+msgstr ""
+"En un nus de 20 kV alimentat per una font amb una potència de curtcircuit de 250 MVA, el "
+"corrent de curtcircuit trifàsic és la potència de curtcircuit dividida per la tensió "
+"entre fases i per l’arrel quadrada de tres. Una línia passiva augmenta la impedància fins"
+" a una falta a l’extrem allunyat."
+
+msgid "Authors"
+msgstr "Autoria"
+
+msgid "Basic Standard Types"
+msgstr "Tipus estàndard bàsics"
+
+msgid "Branch Elements"
+msgstr "Elements de branca"
+
+msgid "Branches with zero impedance will lead to a non-converging power flow:"
+msgstr "Una branca d’impedància nul·la impedeix la convergència del flux de potència."
+
+msgid ""
+"Build each language using ``sphinx-build -b html -D language=ca doc build/docs/ca``, "
+"replacing both language codes for English or Spanish. Extract messages using the gettext "
+"builder, then update the PO files under ``doc/locale``. Keep code blocks and cross-"
+"reference targets consistent across languages."
+msgstr ""
+"Genereu la documentació amb ``sphinx-build -b html -D language=ca doc build/docs/ca``. "
+"Per a l’anglès o el castellà, canvieu els dos codis d’idioma. Extraieu els missatges amb "
+"el constructor gettext i actualitzeu els fitxers PO de ``doc/locale``. Mantingueu els "
+"blocs de codi i les destinacions de les referències coherents en tots els idiomes."
+
+msgid "Built-in plot functions"
+msgstr "Funcions de dibuix disponibles"
+
+msgid "Bus"
+msgstr "Nus"
+
+msgid "CIGRE Networks"
+msgstr "Xarxes CIGRE"
+
+msgid "Change Log"
+msgstr "Historial de canvis"
+
+msgid ""
+"Check whether the bus is in service, whether its switches are closed and whether it has a"
+" path to an external grid. A successful calculation may leave disconnected buses without "
+"results. For a connected network that fails to converge, check the transformer ratio, the"
+" impedance units and the reactive power limits."
+msgstr ""
+"Comproveu si el nus està en servei, si els interruptors estan tancats i si hi ha un camí "
+"fins a una xarxa externa. El càlcul pot convergir i deixar sense resultats els nusos "
+"desconnectats. Si una xarxa connectada no convergeix, reviseu la relació de "
+"transformació, les unitats de la impedància i els límits de potència reactiva."
+
+msgid "Choosing a calculation"
+msgstr "Elecció del càlcul"
+
+msgid ""
+"Considering the voltage angles might lead to non-convergence of the power flow in flat "
+"start. That is why in \"auto\" mode, init defaults to \"dc\" if calculate_voltage_angles "
+"is True or \"flat\" otherwise"
+msgstr ""
+"Amb un inici pla, els desfasaments poden dificultar la convergència. Per aquest motiu, el"
+" mode «auto» utilitza la inicialització DC quan es calculen els angles."
+
+msgid ""
+"Contains a dict with the following parameters: _is_elements: If True in service elements "
+"are not filtered again and are taken from the last result in net[\"_is_elements\"] ppc: "
+"If True the ppc is taken from net[\"_ppc\"] and gets updated instead of reconstructed "
+"entirely Ybus: If True the admittance matrix (Ybus, Yf, Yt) is taken from "
+"ppc[\"internal\"] and not reconstructed"
+msgstr ""
+"Les claus del diccionari controlen quines dades es reutilitzen. _is_elements conserva la "
+"selecció d’elements en servei de net[\"_is_elements\"]. ppc actualitza el cas existent de"
+" net[\"_ppc\"]. Ybus recupera les matrius Ybus, Yf i Yt del diccionari intern."
+
+msgid "Converter"
+msgstr "Conversió de models"
+
+msgid "Costs and dispatch"
+msgstr "Costos i repartiment de la generació"
+
+msgid "Create & Draw Traces"
+msgstr "Creació i dibuix de traçats"
+
+msgid "Create Collections"
+msgstr "Creació de col·leccions"
+
+msgid "Create Colormaps"
+msgstr "Creació de mapes de colors"
+
+msgid "Create Function"
+msgstr "Funció de creació"
+
+msgid "Create networkx graph"
+msgstr "Creació d’un graf de NetworkX"
+
+msgid "Current Source Elements"
+msgstr "Elements que actuen com a fonts de corrent"
+
+msgid "DC Line"
+msgstr "Línia de corrent continu"
+
+msgid "DC Power flow"
+msgstr "Flux de potència en corrent continu"
+
+msgid "Datastructure and Elements"
+msgstr "Estructura de dades i elements"
+
+msgid ""
+"Define piecewise linear costs as consecutive intervals with a marginal price for each "
+"interval. Use a polynomial to add fixed, linear and quadratic terms. The implementation "
+"supports a separate cost for reactive power. Mixing quadratic and piecewise linear terms "
+"in one network raises an error."
+msgstr ""
+"Definiu els costos lineals a trams mitjançant intervals consecutius amb un preu marginal "
+"per interval. Un polinomi permet combinar termes fixos, lineals i quadràtics. Es pot "
+"establir un cost separat per a la potència reactiva. Combinar termes quadràtics i lineals"
+" a trams en una mateixa xarxa provoca un error."
+
+msgid "Development and verification"
+msgstr "Desenvolupament i verificació"
+
+msgid "Diagnostic Function"
+msgstr "Funció de diagnosi"
+
+msgid "Dickert LV Networks"
+msgstr "Xarxes de baixa tensió de Dickert"
+
+msgid "Draw Collections"
+msgstr "Dibuix de col·leccions"
+
+msgid "EXAMPLE:"
+msgstr "EXEMPLE"
+
+msgid "Electric Model"
+msgstr "Model elèctric"
+
+msgid "Electrical terminology"
+msgstr "Terminologia elèctrica"
+
+msgid "Empty Network"
+msgstr "Xarxa buida"
+
+msgid "Example Networks"
+msgstr "Xarxes d’exemple"
+
+msgid "Examples"
+msgstr "Exemples"
+
+msgid "Extended Ward"
+msgstr "Equivalent de Ward ampliat"
+
+msgid "External Grid"
+msgstr "Xarxa externa"
+
+msgid "False otherwise"
+msgstr "False en els altres casos."
+
+msgid ""
+"For fault currents, configure the external grid short-circuit power and impedance ratio "
+"and follow :doc:`shortcircuit`. For switching studies, build a graph with :doc:`topology`"
+" and identify buses disconnected from a source. Specify transformer taps and line lengths"
+" in the units of the :doc:`elements` reference."
+msgstr ""
+"Per calcular corrents de defecte, configureu la potència de curtcircuit i la relació "
+"d’impedàncies de la xarxa externa i seguiu :doc:`shortcircuit`. Per estudiar maniobres, "
+"construïu un graf amb :doc:`topology` i identifiqueu els nusos desconnectats de "
+"l’alimentació. Indiqueu les preses dels transformadors i les longituds de les línies en "
+"les unitats de la referència :doc:`elements`."
+
+msgid "Generator"
+msgstr "Generador"
+
+msgid "Generic Coordinates"
+msgstr "Coordenades genèriques"
+
+msgid "How do I reproduce a discrepancy?"
+msgstr "Com puc reproduir una discrepància?"
+
+msgid "INPUT:"
+msgstr "ENTRADA"
+
+msgid ""
+"If Newton iteration fails, inspect inputs with ``pp.diagnostic(net)``, check the voltage "
+"levels and initialisation, and confirm each energised island has a reference. Use the "
+"same network and parameters when comparing solver algorithms. See :doc:`networks` for "
+"radial and meshed examples."
+msgstr ""
+"Si el mètode de Newton no convergeix, reviseu les entrades amb ``pp.diagnostic(net)``, "
+"comproveu els nivells de tensió i la inicialització, i verifiqueu que cada illa en tensió"
+" tingui una referència. Compareu els algoritmes amb la mateixa xarxa i els mateixos "
+"paràmetres. Trobareu exemples de xarxes radials i mallades a :doc:`networks`."
+
+msgid ""
+"If True, an extra connectivity test based on SciPy Compressed Sparse Graph Routines is "
+"perfomed. If check finds unsupplied buses, they are set out of service in the ppc"
+msgstr ""
+"Si s’activa, les rutines de grafs dispersos de SciPy identifiquen les barres sense "
+"alimentació. Aquestes barres queden fora de servei en el cas de PYPOWER."
+
+msgid ""
+"If True, the reactive power limits in net.gen.max_q_mvar/min_q_mvar are respected in the "
+"loadflow. This is done by running a second loadflow if reactive power limits are violated"
+" at any generator, so that the runtime for the loadflow will increase if reactive power "
+"has to be curtailed."
+msgstr ""
+"Si un generador supera un límit de net.gen.min_q_mvar o net.gen.max_q_mvar, s’ajusta la "
+"potència reactiva i es torna a resoldre el flux. Aquest procés pot augmentar el temps de "
+"càlcul."
+
+msgid ""
+"If True, voltage angles of ext_grids and transformer shifts are considered in the "
+"loadflow calculation. Considering the voltage angles is only necessary in meshed networks"
+" that are usually found in higher voltage levels. calculate_voltage_angles in \"auto\" "
+"mode defaults to:"
+msgstr ""
+"Si s’activa, el càlcul incorpora els angles de les xarxes externes i els desfasaments "
+"dels transformadors. El mode «auto» selecciona el valor a partir del nivell de tensió."
+
+msgid ""
+"If set to True, the numba JIT compiler is used to generate matrices for the powerflow, "
+"which leads to significant speed improvements."
+msgstr ""
+"Quan s’activa, Numba compila les rutines de construcció de matrius. El cost inicial de "
+"compilació es pot amortitzar en càlculs repetits."
+
+msgid ""
+"If you are interested in the pypower casefile that pandapower is using for power flow, "
+"you can find it in net[\"_ppc\"]. However all necessary informations are written into the"
+" pandpower format net, so the pandapower user should not usually have to deal with "
+"pypower."
+msgstr ""
+"El cas intern de PYPOWER es pot consultar a net[\"_ppc\"]. Les taules de resultats de "
+"pandapower contenen les magnituds necessàries per interpretar el flux de potència."
+
+msgid ""
+"If you want to directly connect to buses without voltage drop, use a :ref:`bus-bus "
+"switch<switch_model>`."
+msgstr ""
+"Per connectar dues barres sense caiguda de tensió, utilitzeu un :ref:`interruptor de "
+"barra<switch_model>`."
+
+msgid "Impedance"
+msgstr "Impedància"
+
+msgid "In \"auto\" mode, the default value depends on the power flow solver:"
+msgstr "En mode «auto», cada algoritme té un límit d’iteracions predeterminat."
+
+msgid "Initial Short-Circuit Current"
+msgstr "Corrent inicial de curtcircuit"
+
+msgid "Input Parameters"
+msgstr "Paràmetres d’entrada"
+
+msgid "Input:"
+msgstr "Entrada"
+
+msgid "Installation"
+msgstr "Instal·lació"
+
+msgid ""
+"JSON is suitable for exchanging element tables and public results. This example preserves"
+" the original bus index, network name and MVA base. Recalculate the restored network "
+"before relying on previously saved results."
+msgstr ""
+"El format JSON permet intercanviar taules d’elements i resultats públics. En aquest "
+"exemple es conserven l’índex original de la barra, el nom de la xarxa i la potència base "
+"en MVA. Torneu a calcular la xarxa recuperada abans de fer servir els resultats desats."
+
+msgid "Kerber Networks"
+msgstr "Xarxes de Kerber"
+
+msgid "Known Problems and Caveats"
+msgstr "Problemes coneguts i limitacions"
+
+msgid "License"
+msgstr "Llicència"
+
+msgid "Line"
+msgstr "Línia"
+
+msgid "Load"
+msgstr "Càrrega"
+
+msgid "Manage Standard Types"
+msgstr "Gestió dels tipus estàndard"
+
+msgid "Matplotlib Network Plots"
+msgstr "Representació de xarxes amb Matplotlib"
+
+msgid "Maximum active power"
+msgstr "Potència activa màxima"
+
+msgid "Maximum reactive power"
+msgstr "Potència reactiva màxima"
+
+msgid "Measurement"
+msgstr "Mesura"
+
+msgid "Minimum active power"
+msgstr "Potència activa mínima"
+
+msgid "Minimum reactive power"
+msgstr "Potència reactiva mínima"
+
+msgid "Modelling a distribution feeder"
+msgstr "Modelització d’una línia de distribució"
+
+msgid "Network Elements"
+msgstr "Elements de xarxa"
+
+msgid "Networks"
+msgstr "Xarxes"
+
+msgid "Newton and BFSW solvers support reactive power limits."
+msgstr "Els mètodes Newton i BFSW disposen de control de límits de potència reactiva."
+
+msgid "OPTIONAL:"
+msgstr "PARÀMETRES OPCIONALS"
+
+msgid "OUTPUT:"
+msgstr "RESULTAT"
+
+msgid "Operating limits"
+msgstr "Límits d’explotació"
+
+msgid "Operation and maintenance"
+msgstr "Explotació i manteniment"
+
+msgid "Optimal Power Flow"
+msgstr "Flux òptim de potència"
+
+msgid ""
+"Optimal power flow (OPF) finds a feasible dispatch that minimises the sum of the element "
+"costs. An AC solution enforces active and reactive power balance, voltage bounds and "
+"branch loading limits. A DC solution uses a linear active-power balance and fixed voltage"
+" magnitudes."
+msgstr ""
+"El flux òptim de potència (OPF) troba un repartiment viable de la generació que minimitza"
+" la suma dels costos dels elements. En corrent altern s’imposen el balanç de potència "
+"activa i reactiva, els límits de tensió i els de càrrega de les branques. En corrent "
+"continu s’utilitza un balanç lineal de potència activa i es fixen els mòduls de tensió."
+
+msgid ""
+"Optimal power flow chooses a feasible dispatch that minimises the specified costs. Enter "
+"the operating limits of each controllable element before solving. Check the resulting bus"
+" voltages, generator dispatch, branch loading and total cost."
+msgstr ""
+"El flux òptim de potència determina un despatx factible que minimitza els costos "
+"especificats. Introduïu els límits de funcionament de cada element controlable abans de "
+"resoldre el problema. Comproveu les tensions de barra, el despatx dels generadors, la "
+"càrrega de les branques i el cost total."
+
+msgid "Optimisation problem"
+msgstr "Problema d’optimització"
+
+msgid "Optimization with PYPOWER"
+msgstr "Optimització amb PYPOWER"
+
+msgid "Optimization with PowerModels.jl"
+msgstr "Optimització amb PowerModels.jl"
+
+msgid "Peak Short-Circuit Current"
+msgstr "Corrent de cresta de curtcircuit"
+
+msgid "Plotly Network Plots"
+msgstr "Representació de xarxes amb Plotly"
+
+msgid "Plotting Networks"
+msgstr "Representació de xarxes"
+
+msgid "Power Flow"
+msgstr "Flux de potència"
+
+msgid "Power System Test Cases"
+msgstr "Casos de prova de sistemes elèctrics"
+
+msgid "Result Parameters"
+msgstr "Paràmetres de resultat"
+
+msgid ""
+"Run ``tox -e legacy,py311`` from the checkout with Docker and a local Python 3.11 "
+"interpreter available. To inspect performance, run ``OPENBLAS_NUM_THREADS=1 python "
+"tools/benchmark.py case118`` with the package installed. Compare cold imports separately "
+"from solver time. The migration ledger records measured versions and outstanding "
+"qualification work."
+msgstr ""
+"Executeu ``tox -e legacy,py311`` des del repositori amb Docker i un intèrpret local de "
+"Python 3.11. Per mesurar el rendiment, executeu ``OPENBLAS_NUM_THREADS=1 python "
+"tools/benchmark.py case118`` amb el paquet instal·lat. Mesureu per separat el temps de la"
+" primera importació i el del càlcul. El registre de migració recull les versions "
+"verificades i les validacions pendents."
+
+msgid "Run a Power Flow"
+msgstr "Càlcul d’un flux de potència"
+
+msgid ""
+"Run the release workflow manually for a dry run. A release requires a matching version "
+"and tag, clean artifact installations, passing tests and at least 90 percent coverage. "
+"The changelog records changes to the distribution. The migration ledger records "
+"qualification results and known limitations."
+msgstr ""
+"Executeu manualment el flux de publicació per fer una simulació. Per publicar, la versió "
+"ha de coincidir amb l’etiqueta, els paquets s’han d’instal·lar en entorns nets, les "
+"proves han de passar i la cobertura ha d’arribar al 90 per cent. L’historial de canvis "
+"descriu les novetats de la distribució. El registre de migració recull els resultats de "
+"la validació i les limitacions conegudes."
+
+msgid "Running a Short-Circuit Calculation"
+msgstr "Execució d’un càlcul de curtcircuit"
+
+msgid "Runs a power flow"
+msgstr "Executa un flux de potència."
+
+msgid "Save and Load Networks"
+msgstr "Desar i carregar xarxes"
+
+msgid ""
+"Save the network before running the calculation. Record the package revision, Python and "
+"dependency versions, solver, MVA base, transformer model, switch states, tolerance and "
+"use of Numba. Compare bus results by index and include both the unit and the reference "
+"value. Report security issues privately to the maintainers."
+msgstr ""
+"Deseu la xarxa abans de fer el càlcul. Anoteu la revisió del paquet, les versions de "
+"Python i de les dependències, l’algorisme, la potència base en MVA, el model del "
+"transformador, l’estat dels interruptors, la tolerància i si feu servir Numba. Compareu "
+"els resultats dels nusos pel seu índex i indiqueu la unitat i el valor de referència. "
+"Comuniqueu en privat els problemes de seguretat a l’equip de manteniment."
+
+msgid "Saving and maintaining networks"
+msgstr "Desament i manteniment de xarxes"
+
+msgid ""
+"Set the lower and upper limits on each controllable element. Use MW for active power and "
+"MVAr for reactive power. Positive generator output supplies the network. Positive load "
+"consumes power. Specify the current limit of a line in kA and its allowed loading as a "
+"percentage of the rated current."
+msgstr ""
+"Establiu els límits inferior i superior de cada element regulable. Expresseu la potència "
+"activa en MW i la reactiva en MVAr. La potència positiva d’un generador correspon a una "
+"injecció a la xarxa i la d’una càrrega, a un consum. Indiqueu la intensitat admissible "
+"d’una línia en kA i el límit de càrrega com a percentatge de la intensitat nominal."
+
+msgid "Short-Circuit"
+msgstr "Curtcircuit"
+
+msgid "Short-Circuit Currents"
+msgstr "Corrents de curtcircuit"
+
+msgid "Shunt"
+msgstr "Element en derivació"
+
+msgid "Simple Plotting"
+msgstr "Representació bàsica"
+
+msgid "Simple pandapower Test Networks"
+msgstr "Xarxes de prova senzilles de pandapower"
+
+msgid "Standard Type Libraries"
+msgstr "Catàlegs de tipus estàndard"
+
+msgid "State Estimation"
+msgstr "Estimació d’estat"
+
+msgid "Static Generator"
+msgstr "Generador estàtic"
+
+msgid "Storage"
+msgstr "Emmagatzematge"
+
+msgid "Support and releases"
+msgstr "Suport i publicació de versions"
+
+msgid "Switch"
+msgstr "Interruptor"
+
+msgid "Synthetic Voltage Control LV Networks"
+msgstr "Xarxes sintètiques de baixa tensió per estudiar el control de tensió"
+
+msgid ""
+"The GISCE distribution uses the import name ``pandapower``. Keep the upstream "
+"distribution in a separate environment. Python 2.7 reached the end of upstream support in"
+" 2020. Isolate legacy workers and use trusted input files. Each supported interpreter has"
+" its own dependency constraints and test reports."
+msgstr ""
+"La distribució de GISCE s’importa amb el nom ``pandapower``. Instal·leu la distribució "
+"original en un entorn separat. El suport oficial de Python 2.7 va acabar el 2020. Aïlleu "
+"els processos que encara el necessitin i utilitzeu fitxers d’entrada de confiança. Cada "
+"intèrpret admès té les seves restriccions de dependències i els seus informes de proves."
+
+msgid ""
+"The ZIP model splits nominal complex power into impedance, current and constant-power "
+"shares. The three shares scale with squared voltage magnitude, voltage magnitude and "
+"unity, respectively. The current share follows the bus voltage angle and preserves its "
+"power factor. To compare with a fixed current phasor, evaluate its complex power at the "
+"actual complex bus voltage."
+msgstr ""
+"El model ZIP divideix la potència complexa nominal en tres parts: impedància, corrent i "
+"potència constant. La primera varia amb el quadrat del mòdul de la tensió, la segona amb "
+"el mòdul i la tercera es manté constant. La component de corrent segueix l’angle de "
+"tensió de la barra i conserva el factor de potència. Per comparar-la amb un fasor de "
+"corrent fix, avalueu la potència complexa d’aquest fasor amb la tensió complexa real de "
+"la barra."
+
+msgid ""
+"The difference between the external grid injection and 0.015 MW accounts for network "
+"losses. Read line loading from ``res_line.loading_percent`` and transformer loading from "
+"``res_trafo.loading_percent``. Check open switches and islands before interpreting "
+"missing voltages."
+msgstr ""
+"La diferència entre la potència injectada per la xarxa externa i els 0,015 MW correspon a"
+" les pèrdues. Consulteu el percentatge de càrrega de les línies a "
+"``res_line.loading_percent`` i el dels transformadors a ``res_trafo.loading_percent``. Si"
+" falten valors de tensió, comproveu si hi ha interruptors oberts o illes sense "
+"alimentació."
+
+msgid ""
+"The example supplies a fixed 10 MW demand from a local generator and an external grid. "
+"The cheaper generator reaches its 6 MW limit. The slack supplies the remaining 4 MW. Both"
+" sources are on the same bus so there are no branch losses."
+msgstr ""
+"En aquest exemple, un generador local i una xarxa externa alimenten una demanda fixa de "
+"10 MW. El generador més econòmic arriba al límit de 6 MW i la xarxa externa aporta els 4 "
+"MW restants. Les dues fonts estan connectades al mateix nus i, per tant, no hi ha pèrdues"
+" a les branques."
+
+msgid ""
+"The external grid sets the voltage reference. A transformer supplies a low-voltage line "
+"with a load and a static generator at its far end. Positive load power denotes "
+"consumption and positive generator power denotes injection. Bus voltages are expressed "
+"relative to the nominal voltage."
+msgstr ""
+"La xarxa externa fixa la tensió de referència. Un transformador alimenta una línia de "
+"baixa tensió amb una càrrega i un generador estàtic a l’extrem. Una potència positiva "
+"indica consum en una càrrega i injecció en un generador. Les tensions dels nusos "
+"s’expressen en relació amb la tensió nominal."
+
+msgid "The following algorithms are available:"
+msgstr "Es poden seleccionar els algoritmes següents."
+
+msgid ""
+"The network voltage level is defined as the maximum rated voltage of any bus in the "
+"network that is connected to a line."
+msgstr ""
+"El nivell de tensió correspon a la tensió nominal més alta entre les barres connectades a"
+" una línia."
+
+msgid ""
+"The public creation functions populate element tables such as ``net.trafo``. The "
+"converter builds the bus, branch and generator arrays used by the solver. The result "
+"mapper writes voltages and powers back to tables such as ``net.res_bus``, using the "
+"original element indices. Run the calculation again after editing a table."
+msgstr ""
+"Les funcions públiques de creació omplen taules d’elements com ara ``net.trafo``. El "
+"convertidor crea les matrius de nusos, branques i generadors que utilitza el mètode de "
+"càlcul. Les tensions i les potències calculades es desen en taules com ara "
+"``net.res_bus``, amb els índexs originals dels elements. Torneu a executar el càlcul "
+"després de modificar una taula."
+
+msgid "The short-circuit impedance is calculated as:"
+msgstr "La impedància de curtcircuit es calcula amb l’expressió següent."
+
+msgid "Thermal Short-Circuit Current"
+msgstr "Corrent tèrmic equivalent de curtcircuit"
+
+msgid ""
+"This calculation uses an equivalent voltage source at the fault location. The external "
+"grid short-circuit power and its resistance-to-reactance ratio define the source "
+"impedance. The calculated initial symmetrical current is reported in kA in "
+"``net.res_bus_sc.ikss_ka``."
+msgstr ""
+"El càlcul utilitza una font de tensió equivalent al punt de falta. La potència de "
+"curtcircuit de la xarxa externa i la relació entre resistència i reactància determinen la"
+" impedància de la font. El corrent simètric inicial calculat s’expressa en kA a "
+"``net.res_bus_sc.ikss_ka``."
+
+msgid ""
+"This fork maintains the balanced network model from pandapower 2.0.1. Its public module "
+"is called ``pandapower``. Install the GISCE distribution in a dedicated environment "
+"because both distributions provide this module."
+msgstr ""
+"Aquest fork manté el model de xarxa equilibrada de pandapower 2.0.1. El mòdul públic "
+"s’anomena ``pandapower``. Instal·leu la distribució de GISCE en un entorn propi, ja que "
+"totes dues distribucions proporcionen el mateix mòdul."
+
+msgid ""
+"This is due to the fact that the power flow is based on admittances, which would be "
+"infinite for an impedance of zero. The same problem might occur with impedances very "
+"close to zero."
+msgstr ""
+"El càlcul utilitza admitàncies. Una impedància nul·la correspondria a una admitància "
+"infinita. Les impedàncies molt petites també poden causar problemes numèrics."
+
+msgid "Three Winding Transformer"
+msgstr "Transformador de tres debanats"
+
+msgid ""
+"To run an AC power flow with DC power flow initialization, use the AC power flow with "
+"init=\"dc\"."
+msgstr ""
+"Per inicialitzar un flux AC amb els resultats del flux DC, executeu el flux AC amb "
+"init=\"dc\"."
+
+msgid "Toolbox"
+msgstr "Funcions auxiliars"
+
+msgid "Topological Searches"
+msgstr "Cerques topològiques"
+
+msgid "Transformer"
+msgstr "Transformador"
+
+msgid ""
+"Transformer loading can be calculated relative to the rated current or the rated power. "
+"In both cases the overall transformer loading is defined as the maximum loading on the "
+"two sides of the transformer."
+msgstr ""
+"Es calcula la càrrega de cada costat respecte del corrent nominal o de la potència "
+"nominal. El valor més elevat dels dos costats determina la càrrega del transformador."
+
+msgid "Transforming network geodata from any projection to lat/long"
+msgstr "Transformació de les coordenades projectades de la xarxa a latitud i longitud"
+
+msgid "True, if the network voltage level is above 70 kV"
+msgstr "True si el nivell de tensió supera els 70 kV."
+
+msgid "Unit System and Conventions"
+msgstr "Sistema d’unitats i convencions"
+
+msgid "Update to pandapower 2.0"
+msgstr "Migració a pandapower 2.0"
+
+msgid ""
+"Use :doc:`powerflow` for AC or DC steady-state calculations and :doc:`opf` to optimise "
+"dispatch with explicit costs and operating limits. DC load flow estimates active power "
+"and voltage angles. Use the AC model to study reactive power and voltage magnitudes."
+msgstr ""
+"Consulteu :doc:`powerflow` per al règim permanent amb models AC o DC i :doc:`opf` per "
+"optimitzar el despatx amb costos i límits d’operació explícits. El flux DC estima la "
+"potència activa i els angles de tensió. Per estudiar la potència reactiva i els mòduls de"
+" tensió, utilitzeu el model AC."
+
+msgid ""
+"Use CPython 2.7.18 with virtualenv or CPython 3.11 with venv. From the repository root "
+"run the matching installation command inside the activated environment."
+msgstr ""
+"Utilitzeu CPython 2.7.18 amb virtualenv o CPython 3.11 amb venv. Activeu l’entorn i "
+"executeu l’ordre d’instal·lació corresponent des de l’arrel del repositori."
+
+msgid ""
+"Use NetworkX to study electrical connectivity. Each in-service bus becomes a graph node. "
+"Lines, transformers and closed bus switches connect the nodes. Parallel circuits can have"
+" the same end nodes and different edge keys."
+msgstr ""
+"NetworkX permet estudiar la connectivitat elèctrica. Cada barra en servei es representa "
+"amb un node del graf. Les línies, els transformadors i els interruptors de barra tancats "
+"connecten els nodes. Dos circuits en paral·lel poden compartir els nodes dels extrems i "
+"tenir claus d’aresta diferents."
+
+msgid ""
+"Use ``fault=\"3ph\"`` for a balanced three-phase fault or ``fault=\"2ph\"`` for a line-"
+"to-line fault. Maximum single-phase ground faults use ``fault=\"1ph\"`` and require zero-"
+"sequence data. The solver raises ``NotImplementedError`` for minimum single-phase faults."
+" Branch fault-current results are experimental, particularly for transformers."
+msgstr ""
+"Feu servir ``fault=\"3ph\"`` per a un curtcircuit trifàsic equilibrat i ``fault=\"2ph\"``"
+" per a un curtcircuit entre dues fases. Per calcular el corrent màxim d’una falta "
+"monofàsica a terra, feu servir ``fault=\"1ph\"`` i especifiqueu les dades de seqüència "
+"zero. El càlcul del corrent mínim d’una falta monofàsica genera l’excepció "
+"``NotImplementedError``. Els resultats de corrent de falta a les branques són "
+"experimentals, especialment en transformadors."
+
+msgid ""
+"Use the JSON reader for legacy GISCE files and preserve a copy before conversion. Network"
+" format version 2.0.1 uses MW and MVAr. The distribution version is tracked separately. "
+"Only load pickle files and legacy object serialisations from trusted producers. See "
+":doc:`file_io` for supported formats."
+msgstr ""
+"Per obrir fitxers antics de GISCE, utilitzeu el lector JSON i conserveu-ne una còpia "
+"abans de la conversió. El format de xarxa 2.0.1 utilitza MW i MVAr. La distribució té una"
+" versió pròpia. Carregueu fitxers pickle i objectes serialitzats antics només si coneixeu"
+" i confieu en l’origen. Consulteu els formats admesos a :doc:`file_io`."
+
+msgid ""
+"Use the extra ``excel`` for spreadsheets, ``plot`` for Matplotlib and ``test`` for the "
+"test suite. To install a specific revision from Git, replace the final dot with "
+"``git+https://github.com/gisce/pandapower.git@COMMIT`` and supply the full commit hash."
+msgstr ""
+"Afegiu l’extra ``excel`` per treballar amb fulls de càlcul, ``plot`` per utilitzar "
+"Matplotlib i ``test`` per executar les proves. Per instal·lar una revisió concreta des de"
+" Git, substituïu el punt final per ``git+https://github.com/gisce/pandapower.git@COMMIT``"
+" i indiqueu-hi l’identificador complet del commit."
+
+msgid ""
+"Use the functions below for distance, connectivity and supply studies. Distances use the "
+"edge weights in the converted graph. A closed ideal bus switch adds no line length."
+msgstr ""
+"Les funcions següents serveixen per estudiar distàncies, connexions i continuïtat del "
+"subministrament. Les distàncies es calculen a partir dels pesos de les arestes del graf. "
+"Un interruptor de barra ideal tancat no afegeix longitud de línia."
+
+msgid "Using the GISCE distribution"
+msgstr "Ús de la distribució de GISCE"
+
+msgid "Voltage Source Elements"
+msgstr "Elements que actuen com a fonts de tensió"
+
+msgid "Voltage-dependent loads"
+msgstr "Càrregues dependents de la tensió"
+
+msgid "Where are the inputs and results?"
+msgstr "On són les dades d’entrada i els resultats?"
+
+msgid "Why is a bus voltage missing?"
+msgstr "Per què falta la tensió d’un nus?"
+
+msgid "Zero Impedance Branches"
+msgstr "Branques d’impedància nul·la"
+
+msgid "Zero impedance branches occur for:"
+msgstr "Comproveu els casos següents."
+
+msgid "a float with which all voltage angles are initialized"
+msgstr "Un valor de tipus float fixa l’angle inicial de totes les barres."
+
+msgid "a float with which all voltage magnitudes are initialized"
+msgstr "Un valor de tipus float fixa el mòdul inicial de totes les barres."
+
+msgid ""
+"a pandas Series with a voltage angle value for each bus (indexes have to match the "
+"indexes in net.bus)"
+msgstr "Una Series de pandas aporta un angle per barra amb índexs coincidents amb net.bus."
+
+msgid ""
+"a pandas Series with a voltage magnitude value for each bus (indexes have to match the "
+"indexes in net.bus)"
+msgstr "Una Series de pandas aporta un mòdul per barra amb índexs coincidents amb net.bus."
+
+msgid ""
+"an iterable with a voltage angle value for each bus (length and order has to match with "
+"the buses in net.bus)"
+msgstr ""
+"Un iterable aporta un angle per barra en el mateix ordre i amb la mateixa longitud que "
+"net.bus."
+
+msgid ""
+"an iterable with a voltage magnitude value for each bus (length and order has to match "
+"with the buses in net.bus)"
+msgstr ""
+"Un iterable aporta un mòdul per barra en el mateix ordre i amb la mateixa longitud que "
+"net.bus."
+
+msgid "index of connected bus"
+msgstr "índex del nus de connexió"
+
+msgid ""
+"line temperature. If True, net.line must contain a column \"temperature_degree_celsius\"."
+" The temperature dependency coefficient alpha must be provided in the net.line.alpha "
+"column, otherwise the default value of 0.004 is used"
+msgstr ""
+"temperatura del conductor. Si s’activa, cal que net.line contingui la columna "
+"«temperature_degree_celsius». El coeficient de temperatura prové de net.line.alpha i pren"
+" el valor 0,004 per defecte."
+
+msgid "lines with length_km = 0"
+msgstr "Línies amb length_km = 0."
+
+msgid "lines with r_ohm_per_km = 0 and x_ohm_per_km = 0"
+msgstr "Línies amb r_ohm_per_km = 0 i x_ohm_per_km = 0."
+
+msgid "naming conventions:"
+msgstr "Convencions de nomenclatura"
+
+msgid "pandapower provides an AC and linearized (DC) powerflow."
+msgstr "pandapower permet calcular el flux AC i l’aproximació lineal DC."
+
+msgid "pandapower uses PYPOWER to solve the DC power flow problem:"
+msgstr "pandapower utilitza PYPOWER per resoldre el flux DC."
+
+msgid "pandapower uses PYPOWER to solve the power flow problem:"
+msgstr "pandapower utilitza PYPOWER per resoldre el flux de potència."
+
+msgid "specifies if the generator is in service."
+msgstr "indica si el generador està en servei."
+
+msgid "transformers with vk_percent=0"
+msgstr "Transformadors amb vk_percent = 0."
+
+msgid "**read as**"
+msgstr "**interpretació**"
+
+msgid ""
+"A suffix identifies the unit of a quantity. The prefixes ``min_`` and ``max_`` denote "
+"its lower and upper bounds. Use the same conventions when adding a parameter."
+msgstr ""
+"El sufix indica la unitat de la magnitud. Els prefixos ``min_`` i ``max_`` n’indiquen "
+"els límits inferior i superior. Seguiu el mateix conveni quan afegiu un paràmetre."
+
+msgid ""
+"At each line or transformer terminal, a positive value denotes power entering the "
+"branch. Adding the active powers at both terminals gives the branch losses. In this "
+"single-bus example the external grid supplies the difference between a load and a static"
+" generator."
+msgstr ""
+"A cada terminal d’una línia o d’un transformador, un valor positiu indica potència que "
+"entra a la branca. La suma de les potències actives als dos terminals dona les pèrdues "
+"de la branca. En aquest exemple d’una sola barra, la xarxa externa aporta la diferència "
+"entre el consum de la càrrega i la producció del generador estàtic."
+
+msgid "Balanced three-phase quantities"
+msgstr "Magnituds trifàsiques en règim equilibrat"
+
+msgid ""
+"Each bus uses its nominal line-to-line voltage ``net.bus.vn_kv`` as its voltage base. "
+"For a 20 kV bus, 0.98 pu corresponds to 19.6 kV. The system apparent power base "
+"``net.sn_mva`` defaults to 1 MVA. Specify the original base when importing per-unit "
+"impedances."
+msgstr ""
+"La base de tensió de cada barra és la seva tensió nominal entre fases, "
+"``net.bus.vn_kv``. En una barra de 20 kV, 0,98 pu equival a 19,6 kV. La base de potència"
+" aparent de la xarxa, ``net.sn_mva``, és d’1 MVA per defecte. Si importeu impedàncies "
+"per unitat, indiqueu la base original."
+
+msgid ""
+"For ``gen``, ``sgen`` and ``ext_grid``, positive P and Q indicate injection into the "
+"network. For ``load``, ``shunt``, ``ward``, ``xward``, ``storage`` and the net demand in"
+" ``res_bus``, positive P and Q indicate absorption. For example, charging storage "
+"consumes active power."
+msgstr ""
+"Per a ``gen``, ``sgen`` i ``ext_grid``, P i Q positives indiquen injecció a la xarxa. "
+"Per a ``load``, ``shunt``, ``ward``, ``xward``, ``storage`` i la demanda neta de "
+"``res_bus``, P i Q positives indiquen absorció. Per exemple, un sistema d’emmagatzematge"
+" consumeix potència activa mentre es carrega."
+
+msgid "Frequency"
+msgstr "Freqüència"
+
+msgid "Parameter names"
+msgstr "Noms dels paràmetres"
+
+msgid "Per-unit values"
+msgstr "Valors per unitat"
+
+msgid "Power signs"
+msgstr "Signe de les potències"
+
+msgid ""
+"The network defaults to 50 Hz. Line charging susceptance depends on frequency and "
+"capacitance. Series reactance is supplied in ohms per kilometre. Choose reactances "
+"appropriate to the modelled frequency. Frequency also enters the short-circuit peak "
+"factor :math:`\\kappa`."
+msgstr ""
+"La freqüència predeterminada és de 50 Hz. La susceptància capacitiva de la línia depèn "
+"de la freqüència i de la capacitat. La reactància sèrie s’introdueix en ohms per "
+"quilòmetre. Trieu reactàncies adequades a la freqüència del model. La freqüència també "
+"intervé en el factor de pic :math:`\\kappa` del corrent de curtcircuit."
+
+#, python-brace-format
+msgid ""
+"Voltages are line-to-line RMS values. Currents are RMS line currents. Active power in "
+"MW, reactive power in Mvar and apparent power in MVA are totals for all three phases. "
+"Their magnitudes satisfy :math:`|S| = \\sqrt{3}\\,V_{LL}\\,|I|`. Transformer iron losses"
+" are entered in kW as ``pfe_kw``."
+msgstr ""
+"Les tensions són valors eficaços entre fases i els corrents són valors eficaços de "
+"línia. La potència activa en MW, la reactiva en Mvar i l’aparent en MVA són totals de "
+"les tres fases. Els mòduls compleixen :math:`|S| = \\sqrt{3}\\,V_{LL}\\,|I|`. Les "
+"pèrdues al ferro dels transformadors s’introdueixen en kW amb ``pfe_kw``."
+
+msgid "Asynchronous Motor"
+msgstr "Motor asíncron"
+
+msgid ""
+"In the equivalent voltage source method, a single source is applied at the fault "
+"location. Each upstream source contributes its internal impedance to the network "
+"admittance matrix. Loads and ordinary shunts are omitted from this fault model."
+msgstr ""
+"En el mètode de la font de tensió equivalent, s’aplica una única font al punt de "
+"defecte. Cada font d’alimentació contribueix a la matriu d’admitàncies de la xarxa amb "
+"la seva impedància interna. El model de defecte prescindeix de les càrregues i dels "
+"elements en derivació ordinaris."
+
+msgid ""
+"Model converter-fed generators, such as photovoltaic inverters, as static generators "
+"with ``current_source=True``. Set the nameplate apparent power ``sn_mva`` and the ratio "
+"``k`` of short-circuit current to rated current. An asynchronous motor uses its "
+"impedance model."
+msgstr ""
+"Modeleu els generadors connectats mitjançant convertidors, com els inversors "
+"fotovoltaics, com a generadors estàtics amb ``current_source=True``. Indiqueu la "
+"potència aparent nominal ``sn_mva`` i el quocient ``k`` entre el corrent de curtcircuit "
+"i el corrent nominal. Els motors asíncrons utilitzen el model d’impedància."
+
+msgid ""
+"Represent an induction motor with a static generator of ``type=\"motor\"``. Supply its "
+"rating in MVA, the locked-rotor to rated current ratio ``k`` and the resistance-to-"
+"reactance ratio ``rx``. Its admittance adds to the admittances of other machines "
+"connected at the same bus. For a 0.5 MVA motor at 0.4 kV with k = 7, the impedance "
+"magnitude is approximately 0.0457 ohms."
+msgstr ""
+"Representeu un motor d’inducció amb un generador estàtic de ``type=\"motor\"``. Indiqueu"
+" la potència nominal en MVA, la relació ``k`` entre el corrent amb el rotor blocat i el "
+"corrent nominal, i la relació resistència/reactància ``rx``. La seva admitància se suma "
+"a les de les altres màquines connectades a la mateixa barra. Per a un motor de 0,5 MVA a"
+" 0,4 kV amb k = 7, el mòdul de la impedància és d’uns 0,0457 ohms."
+
+msgid ""
+"Select the fault level and R/X ratio for the calculation case from the external grid "
+"table. Use ``s_sc_max_mva`` and ``rx_max`` for the maximum current, or ``s_sc_min_mva`` "
+"and ``rx_min`` for the minimum. With line-to-line voltage in kV and fault level in MVA, "
+"the following expressions give ohms."
+msgstr ""
+"Seleccioneu la potència de curtcircuit i la relació R/X a la taula de la xarxa externa. "
+"Per al corrent màxim, utilitzeu ``s_sc_max_mva`` i ``rx_max``. Per al mínim, "
+"``s_sc_min_mva`` i ``rx_min``. Amb la tensió entre fases en kV i la potència de "
+"curtcircuit en MVA, les expressions següents donen el resultat en ohms."
+
+msgid ""
+"Specify the machine rating ``sn_mva``, rated voltage ``vn_kv``, subtransient reactance "
+"``xdss_pu`` and power factor ``cos_phi`` in the generator table. The calculation uses "
+"the internal resistance ``rdss_pu`` when supplied. Otherwise it estimates resistance "
+"from the reactance, rated voltage and machine rating."
+msgstr ""
+"Indiqueu a la taula de generadors la potència nominal ``sn_mva``, la tensió nominal "
+"``vn_kv``, la reactància subtransitòria ``xdss_pu`` i el factor de potència ``cos_phi``."
+" El càlcul utilitza la resistència interna ``rdss_pu`` si està especificada. Si falta, "
+"l’estima a partir de la reactància, la tensió nominal i la potència nominal de la "
+"màquina."
+
+msgid "Synchronous Generator"
+msgstr "Generador síncron"
+
+msgid ""
+"This expression gives generator impedance per unit on the system base. The angle is "
+"obtained from the rated power factor."
+msgstr ""
+"Aquesta expressió dona la impedància del generador per unitat sobre la base del sistema."
+" L’angle s’obté a partir del factor de potència nominal."
+
+msgid ""
+"With rated power in MVA and nominal line-to-line bus voltage in kV, the source current "
+"is in kA. Its contribution at a different fault bus depends on the transfer impedance "
+"between the two buses."
+msgstr ""
+"Amb la potència nominal en MVA i la tensió nominal entre fases de la barra en kV, el "
+"corrent de la font s’obté en kA. La seva contribució a un defecte en una altra barra "
+"depèn de la impedància de transferència entre les dues barres."
+
+msgid "Branches are represented by a single short circuit impedance:"
+msgstr "En el càlcul de curtcircuit, cada branca es representa amb una impedància sèrie."
+
+msgid ""
+"For the short-circuit calculation, the loss parameters are neglected and the transformer"
+" correction factor is applied for the equivalent two-winding transformers as follows:"
+msgstr ""
+"El càlcul de curtcircuit prescindeix de les pèrdues en buit i aplica els factors de "
+"correcció a les tensions de curtcircuit de cada parell de debanats."
+
+msgid ""
+"Note that the correction factor has to be applied to the transformers before the wye-"
+"delta and not on the resulting two-winding transformers."
+msgstr ""
+"Apliqueu els factors als valors entre parells de debanats abans de calcular les "
+"impedàncies de l’estrella equivalent."
+
+msgid "Shunt admittances are neglected for all branch elements."
+msgstr "El model prescindeix de les admitàncies transversals de totes les branques."
+
+msgid ""
+"The conversion from one two to three two winding transformer parameter is described "
+":ref:`here<trafo3w_model>`."
+msgstr ""
+"La :ref:`conversió del model de tres debanats <trafo3w_model>` descriu com es calculen "
+"els paràmetres equivalents."
+
+msgid ""
+"The end temperature in degree after a fault has to be defined with the parameter "
+"endtemp\\_degree in the line table."
+msgstr ""
+"Indiqueu la temperatura final del conductor després del defecte, en graus Celsius, a "
+"``net.line.endtemp_degree``."
+
+msgid ""
+"The impedance element is a generic element that is not desribed in the standard. It is "
+"considered in the short-circuit calculation just as in the power flow as described "
+":ref:`here <impedance_model>`."
+msgstr ""
+"L’element genèric d’impedància utilitza el mateix :ref:`model elèctric "
+"<impedance_model>` que en el flux de potència. La norma no defineix un model específic "
+"per a aquest element."
+
+msgid ""
+"The ratio of the transformer is considered to be the nominal ratio, the tap changer "
+"positions are not considered according to the standard."
+msgstr ""
+"El càlcul utilitza la relació de transformació nominal i prescindeix de la posició del "
+"canviador de preses."
+
+msgid "Three Winding Transformers are modelled by three two-winding transformers:"
+msgstr ""
+"Un transformador de tres debanats es representa amb tres transformadors equivalents de "
+"dos debanats."
+
+msgid "Three equivalent windings connected to a common star point"
+msgstr "Tres debanats equivalents connectats a un punt d’estrella comú"
+
+msgid "Three-Winding Transformer"
+msgstr "Transformador de tres debanats"
+
+msgid "Two-Winding Transformer"
+msgstr "Transformador de dos debanats"
+
+#, python-brace-format
+msgid ""
+"where :math:`c_{max}` is the :ref:`voltage correction factor <c>` on the low voltage "
+"side of the transformer and :math:`x_T` is the per-unit transformer reactance on its own"
+" rating."
+msgstr ""
+"Aquí :math:`c_{max}` és el :ref:`factor de tensió <c>` al costat de baixa tensió del "
+"transformador i :math:`x_T` és la reactància per unitat referida als valors nominals del"
+" transformador."
+
+msgid "where the correction factor :math:`K_T` is defined in the standard as:"
+msgstr ""
+"El factor de correcció del transformador, :math:`K_T`, es calcula amb l’expressió "
+"següent."
+
+msgid "where the correction factor for the short-circuit resistance  :math:`K_L` is defined as:"
+msgstr "La resistència de la línia incorpora el factor de correcció :math:`K_L`."
+
+msgid "*\"CHP\"* - combined heating and power system"
+msgstr "*\"CHP\"* – sistema de cogeneració"
+
+msgid "*\"PV\"* - photovoltaic system"
+msgstr "*\"PV\"* – sistema fotovoltaic"
+
+msgid "*\"WP\"* - wind power system"
+msgstr "*\"WP\"* – sistema eòlic"
+
+msgid "*\"b\"* - busbar"
+msgstr "*\"b\"* – barra col·lectora"
+
+msgid "*\"cs\"* - underground cable system"
+msgstr "*\"cs\"* – cable subterrani"
+
+msgid "*\"m\"* - muff"
+msgstr "*\"m\"* – maniguet d’unió"
+
+msgid "*\"n\"* - node"
+msgstr "*\"n\"* – node"
+
+msgid "*\"ol\"* - overhead line"
+msgstr "*\"ol\"* – línia aèria"
+
+msgid ":ref:`Unit Systems and Conventions <conventions>`"
+msgstr ":ref:`Sistema d’unitats i convenis <conventions>`"
+
+msgid "Active power transmitted from 'from_bus' to 'to_bus'"
+msgstr "Potència activa transmesa de from_bus a to_bus"
+
+msgid ""
+"Bus power values are given in the consumer system. Therefore a bus with positive p_mw "
+"value consumes power while a bus with negative active power supplies power."
+msgstr ""
+"Els resultats de barra segueixen el conveni de consum. Un valor positiu de p_mw indica "
+"consum net i un valor negatiu indica injecció neta."
+
+msgid ""
+"Bus voltage limits can not be set for slack buses and will be ignored by the optimal "
+"power flow."
+msgstr ""
+"A les barres de referència, el flux òptim utilitza la consigna de tensió de la xarxa "
+"externa. Els límits de tensió de la barra no hi intervenen."
+
+msgid "Current at from bus [kA]"
+msgstr "Corrent al terminal d’origen [kA]"
+
+msgid "Current at to bus [kA]"
+msgstr "Corrent al terminal de destinació [kA]"
+
+msgid ""
+"Defining a line with length zero leads to a division by zero in the power flow and is "
+"therefore not allowed. Lines with a very low impedance might lead to convergence "
+"problems in the power flow for the same reason. If you want to directly connect two "
+"buses, please use the switch element instead of a line with a small impedance!"
+msgstr ""
+"Una línia de longitud nul·la provoca una divisió per zero. Una impedància molt baixa "
+"també pot impedir la convergència del flux de potència. Per connectar directament dues "
+"barres, utilitzeu un interruptor entre barres."
+
+msgid "Index of bus where the dc line ends"
+msgstr "Índex de la barra de destinació de la línia de corrent continu"
+
+msgid "Index of bus where the dc line starts"
+msgstr "Índex de la barra d’origen de la línia de corrent continu"
+
+msgid "Index of bus where the line ends"
+msgstr "Índex de la barra de destinació de la línia"
+
+msgid "Index of bus where the line starts"
+msgstr "Índex de la barra d’origen de la línia"
+
+msgid ""
+"Lines can be either created from the standard type library (create_line) or with custom "
+"values (create_line_from_parameters)."
+msgstr ""
+"Podeu crear una línia a partir d’un tipus estàndard amb create_line o especificar-ne els"
+" paràmetres amb create_line_from_parameters."
+
+msgid ""
+"Loads are modelled as PQ-buses in the power flow calculation, with an option to use the "
+"so-called ZIP load model, where a load is represented as a composition of constant power"
+" (P), constant current (I) and constant impedance (Z):"
+msgstr ""
+"El flux de potència modela les càrregues com a injeccions PQ. El model ZIP permet "
+"repartir la càrrega entre potència constant (P), corrent constant (I) i impedància "
+"constant (Z)."
+
+msgid ""
+"Loads should always have a positive p_mw value, since all power values are given in the "
+"consumer system. If you want to model constant generation, use a Static Generator (sgen "
+"element) instead of a negative load."
+msgstr ""
+"Una càrrega utilitza el conveni de consum, amb p_mw positiva quan absorbeix potència. "
+"Modeleu la generació constant amb un generador estàtic (sgen)."
+
+msgid "Maximum active power [MW]"
+msgstr "Potència activa màxima [MW]"
+
+msgid "Maximum active power transmission"
+msgstr "Potència activa màxima transmesa"
+
+msgid "Maximum loading of the line"
+msgstr "Càrrega màxima de la línia"
+
+msgid "Maximum of i_from_ka and i_to_ka [kA]"
+msgstr "Valor màxim entre i_from_ka i i_to_ka [kA]"
+
+msgid "Maximum reactive power [MVar]"
+msgstr "Potència reactiva màxima [Mvar]"
+
+msgid "Maximum reactive power at from bus"
+msgstr "Potència reactiva màxima a l’origen"
+
+msgid "Maximum reactive power at to bus"
+msgstr "Potència reactiva màxima a la destinació"
+
+msgid "Maximum voltage"
+msgstr "Tensió màxima"
+
+msgid "Minimum active power [MW]"
+msgstr "Potència activa mínima [MW]"
+
+msgid "Minimum reactive power [MVar]"
+msgstr "Potència reactiva mínima [Mvar]"
+
+msgid "Minimum reactive power at from bus"
+msgstr "Potència reactiva mínima a l’origen"
+
+msgid "Minimum reactive power at to bus"
+msgstr "Potència reactiva mínima a la destinació"
+
+msgid "Minimum voltage"
+msgstr "Tensió mínima"
+
+msgid "Naming conventions:"
+msgstr "Convencions de nomenclatura"
+
+msgid ""
+"R/X ratio for short circuit impedance. Only relevant if type is specified as motor so "
+"that sgen is treated as asynchronous motor"
+msgstr "Relació R/X de la impedància de curtcircuit del motor asíncron (type=\"motor\")"
+
+msgid "Ratio of short-circuit current to rated current"
+msgstr "Quocient entre el corrent de curtcircuit i el corrent nominal"
+
+msgid "Relative transmission loss in percent of active power transmission"
+msgstr "Pèrdues relatives de transmissió, en percentatge de la potència activa transmesa"
+
+msgid "Short-Circuit end temperature of the line"
+msgstr "Temperatura del conductor al final del curtcircuit"
+
+msgid ""
+"States if load is controllable or not, load will not be used as a flexibilty if it is "
+"not controllable"
+msgstr "indica si l’optimitzador pot modificar la càrrega"
+
+msgid ""
+"States if sgen is controllable or not, sgen will not be used as a flexibilty if it is "
+"not controllable"
+msgstr "indica si l’optimitzador pot modificar la injecció del generador estàtic"
+
+msgid "Static Generators are modelled as PQ-buses in the power flow calculation:"
+msgstr "Els generadors estàtics es modelen amb injeccions PQ en el flux de potència."
+
+msgid ""
+"Static generators should always have a positive p_mw value, since all power values are "
+"given in the generator convention. If you want to model constant power consumption, it "
+"is recommended to use a load element instead of a static generator with negative active "
+"power value. If you want to model a voltage controlled generator, use the generator "
+"element."
+msgstr ""
+"El generador estàtic utilitza el conveni de generació. Una p_mw positiva representa "
+"injecció de potència activa. Utilitzeu una càrrega per modelar un consum constant i un "
+"generador regulat en tensió per modelar una barra PV."
+
+msgid "The PQ-Values are calculated from the parameter table values as:"
+msgstr "Les potències activa i reactiva es calculen a partir dels paràmetres de la taula."
+
+msgid ""
+"The apparent power value sn_mva is provided as additional information for usage in "
+"controller or other applications based on panadapower. It is not considered in the power"
+" flow!"
+msgstr ""
+"La potència aparent nominal sn_mva és informació addicional per als controladors i "
+"altres aplicacions. El flux de potència pren les potències activa i reactiva de la "
+"càrrega."
+
+msgid "The load power values are then defines as:"
+msgstr "Les potències de la càrrega s’obtenen amb les expressions següents."
+
+msgid "The power flow bus results are defined as:"
+msgstr "Els resultats del flux de potència a les barres es calculen amb les expressions següents."
+
+msgid "The power flow results in the net.res_line table are defined as:"
+msgstr ""
+"Els resultats del flux de potència a net.res_line es defineixen amb les expressions "
+"següents."
+
+#, python-brace-format
+msgid ""
+"The power values in the net.res_load table are equivalent to :math:`P_{load}` and "
+":math:`Q_{load}`."
+msgstr "Les potències de net.res_load corresponen a :math:`P_{load}` i :math:`Q_{load}`."
+
+#, python-brace-format
+msgid ""
+"The power values in the net.res_sgen table are equivalent to :math:`P_{sgen}` and "
+":math:`Q_{sgen}`."
+msgstr "Les potències de net.res_sgen corresponen a :math:`P_{sgen}` i :math:`Q_{sgen}`."
+
+msgid ""
+"The state estimation results are put into *net.res_bus_est* with the same definition as "
+"in *net.res_bus*."
+msgstr ""
+"Els resultats de l’estimació d’estat es desen a *net.res_bus_est*. Les magnituds tenen "
+"la mateixa definició que a *net.res_bus*."
+
+msgid ""
+"The state estimation results are put into *net.res_line_est* with the same definition as"
+" in *net.res_line*."
+msgstr ""
+"Els resultats de l’estimació d’estat es desen a *net.res_line_est* amb les mateixes "
+"definicions que a *net.res_line*."
+
+msgid "Total transmission loss in MW"
+msgstr "Pèrdues de transmissió en MW"
+
+msgid "Voltage setpoint at from bus"
+msgstr "Consigna de tensió a la barra d’origen"
+
+msgid "Voltage setpoint at to bus"
+msgstr "Consigna de tensió a la barra de destinació"
+
+msgid ""
+"What part of the load is considered constant with constant power, constant current or "
+"constant impedance is defined as follows:"
+msgstr "Les fraccions de la càrrega a potència, corrent i impedància constants es calculen així."
+
+msgid "active power flow into the line at \"from\" bus [MW]"
+msgstr "potència activa que entra a la línia pel terminal d’origen [MW]"
+
+msgid "active power flow into the line at \"to\" bus [MW]"
+msgstr "potència activa que entra a la línia pel terminal de destinació [MW]"
+
+msgid "active power flow into the line at 'from_bus' [MW]"
+msgstr "potència activa que entra a la línia pel terminal from_bus [MW]"
+
+msgid "active power flow into the line at 'to_bus' [MW]"
+msgstr "potència activa que entra a la línia pel terminal to_bus [MW]"
+
+msgid "active power losses of the line [MW]"
+msgstr "pèrdues de potència activa a la línia [MW]"
+
+msgid "active power of the load [MW]"
+msgstr "potència activa de la càrrega [MW]"
+
+msgid "active power of the static generator [MW]"
+msgstr "potència activa del generador estàtic [MW]"
+
+msgid "boolean"
+msgstr "booleà"
+
+msgid "can be used to group buses, for example network groups / regions"
+msgstr "permet agrupar les barres per xarxa o per regió"
+
+msgid "capacitance of the line [nano Farad per km]"
+msgstr "capacitat de la línia [nF/km]"
+
+msgid "derating factor (scaling) for max_i_ka"
+msgstr "factor de reducció de la intensitat admissible max_i_ka"
+
+msgid "dielectric conductance of the line [micro Siemens per km]"
+msgstr "conductància dielèctrica de la línia [µS/km]"
+
+msgid "float"
+msgstr "nombre de coma flotant"
+
+msgid "integer"
+msgstr "enter"
+
+msgid "length of the line [km]"
+msgstr "longitud de la línia [km]"
+
+msgid "line loading [%]"
+msgstr "càrrega de la línia [%]"
+
+msgid "maximal thermal current [kilo Ampere]"
+msgstr "corrent tèrmic màxim admissible [kA]"
+
+msgid "name of the bus"
+msgstr "nom de la barra"
+
+msgid "name of the generator"
+msgstr "nom del generador"
+
+msgid "name of the line"
+msgstr "nom de la línia"
+
+msgid "name of the load"
+msgstr "nom de la càrrega"
+
+msgid "name of the static generator"
+msgstr "nom del generador estàtic"
+
+msgid "number of parallel line systems"
+msgstr "nombre de circuits de línia en paral·lel"
+
+msgid ""
+"pandapower assumes that nominal voltage of from bus and to bus are equal, which means "
+"pandapower does not support lines that connect different voltage levels. If you want to "
+"connect different voltage levels, either use a transformer or an impedance element."
+msgstr ""
+"Els dos extrems d’una línia han de tenir la mateixa tensió nominal. Per connectar "
+"nivells de tensió diferents, utilitzeu un transformador o un element d’impedància."
+
+msgid ""
+"percentage of p_mw and q_mvar that is associated to constant current load at rated "
+"voltage [:math:`\\%`]"
+msgstr "percentatge de p_mw i q_mvar que correspon a corrent constant a la tensió nominal [%]"
+
+msgid ""
+"percentage of p_mw and q_mvar that is associated to constant impedance load at rated "
+"voltage [:math:`\\%`]"
+msgstr "percentatge de p_mw i q_mvar que correspon a impedància constant a la tensió nominal [%]"
+
+msgid "rated power of the load [MVA]"
+msgstr "potència aparent nominal de la càrrega [MVA]"
+
+msgid "rated power of the static generator [MVA]"
+msgstr "potència aparent nominal del generador estàtic [MVA]"
+
+msgid "rated voltage of the bus [kV]"
+msgstr "tensió nominal entre fases de la barra [kV]"
+
+msgid "reactance of the line [Ohm per km]"
+msgstr "reactància sèrie de la línia [Ω/km]"
+
+msgid "reactive power consumption of the line [MVar]"
+msgstr "consum de potència reactiva de la línia [Mvar]"
+
+msgid "reactive power flow into the line at \"from\" bus [MVar]"
+msgstr "potència reactiva que entra a la línia pel terminal d’origen [Mvar]"
+
+msgid "reactive power flow into the line at \"to\" bus [MVar]"
+msgstr "potència reactiva que entra a la línia pel terminal de destinació [Mvar]"
+
+msgid "reactive power flow into the line at 'from_bus' [Mvar]"
+msgstr "potència reactiva que entra a la línia pel terminal from_bus [Mvar]"
+
+msgid "reactive power flow into the line at 'to_bus' [Mvar]"
+msgstr "potència reactiva que entra a la línia pel terminal to_bus [Mvar]"
+
+msgid "reactive power of the load [MVar]"
+msgstr "potència reactiva de la càrrega [Mvar]"
+
+msgid "reactive power of the static generator [MVar]"
+msgstr "potència reactiva del generador estàtic [Mvar]"
+
+msgid "resistance of the line [Ohm per km]"
+msgstr "resistència de la línia [Ω/km]"
+
+msgid "resulting active power demand [MW]"
+msgstr "demanda neta de potència activa [MW]"
+
+msgid "resulting active power demand after scaling [MW]"
+msgstr "demanda de potència activa amb el factor d’escala aplicat [MW]"
+
+msgid "resulting active power demand after scaling and after considering voltage dependence [MW]"
+msgstr ""
+"demanda de potència activa després d’aplicar el factor d’escala i la dependència de la "
+"tensió [MW]"
+
+msgid "resulting reactive power demand [Mvar]"
+msgstr "demanda neta de potència reactiva [Mvar]"
+
+msgid "resulting reactive power demand after scaling [MVar]"
+msgstr "demanda de potència reactiva amb el factor d’escala aplicat [Mvar]"
+
+msgid ""
+"resulting reactive power demand after scaling and after considering voltage dependence "
+"[MVar]"
+msgstr ""
+"demanda de potència reactiva després d’aplicar el factor d’escala i la dependència de la"
+" tensió [Mvar]"
+
+msgid "scaling factor for active and reactive power"
+msgstr "factor d’escala de les potències activa i reactiva"
+
+msgid "scaling factor for the active and reactive power"
+msgstr "factor d’escala de les potències activa i reactiva"
+
+msgid "specifies if DC line is in service"
+msgstr "indica si la línia de corrent continu està en servei"
+
+msgid "specifies if the bus is in service."
+msgstr "indica si la barra està en servei"
+
+msgid "specifies if the line is in service."
+msgstr "indica si la línia està en servei"
+
+msgid "specifies if the load is in service."
+msgstr "indica si la càrrega està en servei"
+
+msgid ""
+"standard type which can be used to easily define line parameters with the pandapower "
+"standard type library"
+msgstr "tipus de la biblioteca estàndard que proporciona els paràmetres de la línia"
+
+msgid "string"
+msgstr "cadena de text"
+
+msgid "type of generator"
+msgstr "tipus de generador"
+
+msgid "type of line"
+msgstr "tipus de línia"
+
+msgid "type variable to classify buses"
+msgstr "camp de classificació de la barra"
+
+msgid "voltage angle [degree]"
+msgstr "angle de la tensió [graus]"
+
+msgid "voltage angle at 'from_bus' [degree]"
+msgstr "angle de la tensió a la barra d’origen [graus]"
+
+msgid "voltage angle at 'to_bus' [degree]"
+msgstr "angle de la tensió a la barra de destinació [graus]"
+
+msgid "voltage magnitude [p.u]"
+msgstr "mòdul de la tensió [pu]"
+
+msgid "voltage magnitude at 'from_bus' [p.u]"
+msgstr "mòdul de la tensió a la barra d’origen [pu]"
+
+msgid "voltage magnitude at 'to_bus' [p.u]"
+msgstr "mòdul de la tensió a la barra de destinació [pu]"
+
+msgid ""
+"This minimum-current example models the external grids as the only sources. Their "
+"specified fault level is 100 MVA at 110 kV. Converter fault contributions are disabled. "
+"The line resistance uses a final conductor temperature of 80 °C."
+msgstr ""
+"Aquest exemple de corrent mínim considera que les xarxes externes són les úniques fonts."
+" Tenen una potència de curtcircuit de 100 MVA a 110 kV. S’han desactivat les aportacions"
+" dels convertidors. La resistència de les línies es calcula amb una temperatura final "
+"del conductor de 80 °C."
+
+msgid ""
+"Single-phase calculations in this fork provide maximum initial bus currents. Minimum "
+"single-phase current, single-phase branch currents, peak current and thermal current "
+"require a different calculation. Requesting those combinations raises an explicit error."
+msgstr ""
+"Per als defectes monofàsics, aquesta versió calcula el corrent inicial màxim a les "
+"barres. El corrent mínim, els corrents de branca, el corrent de pic i el corrent tèrmic "
+"monofàsics requereixen un altre càlcul. Si se sol·licita alguna d’aquestes combinacions,"
+" la funció retorna un error explícit."
+
+msgid ""
+"Call :func:`pandapower.diagnostic` when a network fails to converge or when reviewing "
+"imported element tables. It runs independent checks and returns findings keyed by check "
+"name. Some checks run a power flow and update result tables. Use a copy if you need to "
+"keep the results of an earlier operating point."
+msgstr ""
+"Feu servir :func:`pandapower.diagnostic` quan una xarxa no convergeix o quan reviseu "
+"taules d’elements importades. Executa comprovacions independents i retorna els resultats"
+" agrupats pel nom de cada comprovació. Algunes comprovacions executen un flux de "
+"potència i actualitzen les taules de resultats. Treballeu amb una còpia si heu de "
+"conservar els resultats d’un punt de funcionament anterior."
+
+msgid "Check the model"
+msgstr "Comprovació del model"
+
+msgid "Diagnosing power-flow failures"
+msgstr "Diagnòstic dels errors de convergència"
+
+#, python-format
+msgid ""
+"If the power flow fails, the overload check retries with load or generation scaling set "
+"to 0.001 by default (0.1% of the specified power). A separate check retries with all "
+"switches closed. A successful retry helps locate the cause. Confirm the real switching "
+"state and operating powers before changing the model."
+msgstr ""
+"Si el flux de potència falla, la comprovació de sobrecàrrega el torna a executar amb un "
+"factor d’escala per a la càrrega o la generació de 0,001 per defecte (el 0,1 % de la "
+"potència especificada). Una altra comprovació ho torna a provar amb tots els "
+"interruptors tancats. Si un dels intents convergeix, el resultat ajuda a localitzar la "
+"causa. Confirmeu l’estat real dels interruptors i les potències de funcionament abans de"
+" modificar el model."
+
+msgid ""
+"In this example a 20 kV bus supplies a load but the model lacks an external grid. The "
+"dictionary identifies the missing reference. Adding the known supply at that bus makes "
+"this one-bus model solvable."
+msgstr ""
+"En aquest exemple, una barra de 20 kV alimenta una càrrega, però falta la xarxa externa "
+"al model. El diccionari indica que hi falta la referència. En afegir el punt "
+"d’alimentació conegut en aquesta barra, es pot resoldre el model d’una sola barra."
+
+msgid "Inspect the findings"
+msgstr "Consulta dels resultats"
+
+msgid "Report options"
+msgstr "Opcions de l’informe"
+
+msgid ""
+"Start with bus references, in-service islands and the switch configuration. Check the "
+"nominal voltages on lines and transformer windings, voltage controllers sharing a bus, "
+"and the signs of load and generator powers. Compare element parameters with their "
+"standard types and inspect branches with very small resistance or reactance."
+msgstr ""
+"Comenceu per les referències a les barres, les illes en servei i la posició dels "
+"interruptors. Reviseu les tensions nominals de les línies i dels debanats dels "
+"transformadors, els reguladors de tensió que comparteixen barra i el signe de les "
+"potències de les càrregues i els generadors. Compareu els paràmetres dels elements amb "
+"els dels tipus estàndard i examineu les branques amb resistència o reactància molt "
+"petites."
+
+msgid ""
+"Use ``report_style=\"detailed\"`` for element-level explanations, ``\"compact\"`` for a "
+"summary, or ``None`` to collect findings without printing a report. With "
+"``warnings_only=True``, the report focuses on checks that found a problem."
+msgstr ""
+"Utilitzeu ``report_style=\"detailed\"`` per obtenir explicacions per element, "
+"``\"compact\"`` per a un resum o ``None`` per recollir els resultats sense imprimir cap "
+"informe. Amb ``warnings_only=True``, l’informe se centra en les comprovacions que han "
+"detectat problemes."
+
+msgid ""
+"Use the element indices in a finding to look up the original rows. With a detailed or "
+"compact report, also inspect the log for checks that raised an exception. A missing "
+"dictionary key alone cannot distinguish a successful check from one that raised an "
+"exception."
+msgstr ""
+"Utilitzeu els índexs d’elements que apareixen al resultat per localitzar les files "
+"originals. Si demaneu un informe detallat o compacte, consulteu també el registre per "
+"saber quines comprovacions han llançat una excepció. L’absència d’una clau al diccionari"
+" pot indicar tant que la comprovació ha anat bé com que ha llançat una excepció."
+
+msgid "Absolute tolerance when comparing accelerated and unaccelerated results."
+msgstr "Tolerància absoluta per comparar els resultats obtinguts amb acceleració i sense."
+
+msgid "Allowed relative deviation between equipment and bus rated voltages."
+msgstr "Desviació relativa admissible entre les tensions nominals de l’equip i de la barra."
+
+msgid "Choose ``\"detailed\"``, ``\"compact\"`` or ``None``."
+msgstr "Trieu ``\"detailed\"``, ``\"compact\"`` o ``None``."
+
+msgid "Findings by check name, or ``None`` when ``return_result_dict=False``."
+msgstr ""
+"Incidències agrupades pel nom de la comprovació, o ``None`` quan "
+"``return_result_dict=False``."
+
+msgid "Limit the report to findings and checks that raised an exception."
+msgstr ""
+"Limita l’informe a les incidències detectades i a les comprovacions que han llançat una "
+"excepció."
+
+msgid "Load or generation scaling to try after a failed power flow."
+msgstr "Factor d’escala de càrrega o de generació que es prova quan falla el flux de potència."
+
+msgid "Lower reactance threshold for impedance elements, per unit."
+msgstr "Llindar inferior de reactància per als elements d’impedància, en valors per unitat."
+
+msgid "Lower reactance threshold for lines and extended Ward equivalents, in ohms."
+msgstr "Llindar inferior de reactància per a línies i equivalents de Ward estesos, en ohms."
+
+msgid "Lower resistance threshold for impedance elements, per unit."
+msgstr "Llindar inferior de resistència per als elements d’impedància, en valors per unitat."
+
+msgid "Lower resistance threshold for lines and extended Ward equivalents, in ohms."
+msgstr "Llindar inferior de resistència per a línies i equivalents de Ward estesos, en ohms."
+
+msgid "Network to inspect. Diagnostic power flows update its result tables."
+msgstr ""
+"Xarxa que es vol inspeccionar. Els fluxos de potència del diagnòstic n’actualitzen les "
+"taules de resultats."
+
+msgid "Return a dictionary of findings keyed by check name."
+msgstr "Retorna un diccionari amb les incidències agrupades pel nom de cada comprovació."
+
+msgid "Run network checks and optionally write a diagnostic report."
+msgstr "Executa les comprovacions de la xarxa i, si s’indica, escriu un informe de diagnòstic."
+
+msgid ""
+"At a branch terminal, measure P, Q or RMS line current (``i``, kA). Power entering the "
+"element at the measured terminal is positive. Specify ``from`` or ``to`` for a line, "
+"``hv`` or ``lv`` for a transformer, and ``hv``, ``mv`` or ``lv`` for a three-winding "
+"transformer. The terminal bus index is also accepted. Each winding uses its own rated "
+"bus voltage."
+msgstr ""
+"En un terminal de branca es poden mesurar P, Q o el valor eficaç del corrent de línia "
+"(``i``, kA). La potència que entra a l’element pel terminal on es mesura és positiva. "
+"Indiqueu ``from`` o ``to`` per a una línia, ``hv`` o ``lv`` per a un transformador i "
+"``hv``, ``mv`` o ``lv`` per a un transformador de tres debanats. També s’accepta l’índex"
+" de la barra del terminal. Per a cada debanat s’utilitza la tensió nominal de la seva "
+"barra."
+
+msgid ""
+"At a bus, measure voltage magnitude (``v``, pu), active injection (``p``, MW) or "
+"reactive injection (``q``, MVAr). Power injected into the network is positive. The "
+"public bus result tables use the consumption convention, so a bus injection meter has "
+"the opposite sign to ``res_bus.p_mw`` or ``res_bus.q_mvar``."
+msgstr ""
+"En una barra es pot mesurar el mòdul de la tensió (``v``, pu), la injecció de potència "
+"activa (``p``, MW) o la de reactiva (``q``, MVAr). La potència injectada a la xarxa és "
+"positiva. Les taules de resultats de barra utilitzen el conveni de consum. Per tant, una"
+" mesura d’injecció té el signe oposat al de ``res_bus.p_mw`` o ``res_bus.q_mvar``."
+
+msgid "Checking bad data"
+msgstr "Detecció de mesures errònies"
+
+msgid ""
+"Estimate voltage magnitudes and phase angles from the network model and SCADA readings. "
+"Weighted least squares fits the available measurements, giving more weight to "
+"instruments with smaller standard deviations. The estimated state is written to "
+"``res_bus_est``; branch results are also available for lines and transformers."
+msgstr ""
+"Estimeu els mòduls i els angles de fase de les tensions a partir del model de xarxa i de"
+" les mesures del SCADA. L’ajust per mínims quadrats ponderats dona més pes als "
+"instruments amb una desviació estàndard més petita. Trobareu l’estat estimat a "
+"``res_bus_est`` i els resultats de les línies i els transformadors a les seves taules "
+"corresponents."
+
+msgid ""
+"For :math:`n` active buses and :math:`k` fixed reference angles, the estimator has "
+":math:`2n-k` voltage variables. At least that many independent scalar measurements are "
+"needed for ordinary weighted least squares. Their placement matters. An unmetered island"
+" can be unobservable even when the total count is sufficient."
+msgstr ""
+"Per a :math:`n` barres en servei i :math:`k` angles de referència fixats, l’estimador té"
+" :math:`2n-k` variables de tensió. El mètode ordinari de mínims quadrats ponderats "
+"requereix almenys aquest nombre de mesures escalars independents. La seva ubicació és "
+"determinant. Una illa sense mesures pot ser inobservable encara que el recompte global "
+"sigui suficient."
+
+msgid "Further reading"
+msgstr "Bibliografia"
+
+msgid "Meter types and signs"
+msgstr "Tipus de mesures i convenis de signes"
+
+msgid "Observability and uncertainty"
+msgstr "Observabilitat i incertesa"
+
+#, python-format
+msgid ""
+"Provide a finite, positive standard deviation in the physical unit of each meter. For "
+"example, a voltage uncertainty of 0.4% of nominal voltage corresponds to "
+"``std_dev=0.004`` pu. A current uncertainty of 4 A corresponds to ``std_dev=0.004`` kA. "
+"Use the instrument specification and additional uncertainty in the telemetry chain to "
+"select the value."
+msgstr ""
+"Indiqueu una desviació estàndard finita i positiva en la unitat física de cada mesura. "
+"Per exemple, una incertesa de tensió del 0,4 % de la tensió nominal correspon a "
+"``std_dev=0.004`` pu. Una incertesa de corrent de 4 A correspon a ``std_dev=0.004`` kA. "
+"Trieu el valor a partir de les especificacions de l’instrument i de la incertesa "
+"addicional que introdueix la cadena de telemesura."
+
+msgid "Run an estimate"
+msgstr "Execució d’una estimació"
+
+msgid ""
+"The chi-squared test evaluates the weighted residual of the complete measurement set. A "
+"large residual can indicate a bad reading or a topology error. The largest normalized "
+"residual test attempts to identify and remove individual suspect measurements. It is "
+"more difficult to isolate several interacting errors. Save the original meter table "
+"before testing removal."
+msgstr ""
+"La prova de khi quadrat avalua el residu ponderat del conjunt de mesures. Un residu "
+"elevat pot indicar una lectura errònia o un error de topologia. La prova del residu "
+"normalitzat màxim intenta identificar i eliminar mesures sospitoses individuals. És més "
+"difícil aïllar diversos errors que interactuen. Deseu la taula de mesures original abans"
+" de provar l’eliminació."
+
+msgid ""
+"This example produces exact readings from a known operating point. It then recovers the "
+"voltage and line loading from the meter table on a 25 MVA system base. Real SCADA "
+"readings will have nonzero residuals."
+msgstr ""
+"Aquest exemple genera mesures exactes a partir d’un punt de funcionament conegut. A "
+"continuació recupera la tensió i la càrrega de la línia a partir de la taula de mesures "
+"amb una potència base de 25 MVA. Amb mesures reals del SCADA, els residus seran "
+"diferents de zero."
+
+msgid ""
+"An ideal closed bus switch fixes the same voltage on both sides. For active and reactive"
+" power separately, the estimator combines independent readings of the same bus by "
+"inverse variance. When every member has an injection meter, their total constrains the "
+"voltage estimate and the balance correction is allocated in proportion to the meter "
+"variances. A single unmetered member receives the remaining injection. With multiple "
+"unmetered members, their individual results are NaN. A combined residual cannot identify"
+" a faulty individual meter for automatic removal."
+msgstr ""
+"Un interruptor ideal tancat imposa la mateixa tensió a les dues barres. Per a la "
+"potència activa i la reactiva per separat, l’estimador combina les mesures independents "
+"d’una mateixa barra ponderant-les per l’invers de la variància. Si totes les barres del "
+"grup tenen mesura d’injecció, la suma condiciona l’estimació de tensions i la correcció "
+"del balanç es reparteix proporcionalment a les variàncies. Si només hi ha una barra "
+"sense mesura, se li assigna la injecció restant. Si n’hi ha més d’una, els seus "
+"resultats individuals són NaN. Un residu combinat no permet identificar un instrument "
+"concret per eliminar-ne automàticament la lectura."
+
+msgid "Branch terminal name or bus index. Leave empty for a bus measurement."
+msgstr "Nom del terminal de branca o índex de barra. Per a una mesura de barra, deixeu-lo buit."
+
+msgid ""
+"Choose ``wls`` or ``wls_with_zero_constraint`` to enforce zero injections as equality "
+"constraints."
+msgstr ""
+"Trieu ``wls`` o bé ``wls_with_zero_constraint`` per imposar les injeccions nul·les com a"
+" restriccions d’igualtat."
+
+msgid "Create a meter reading for state estimation."
+msgstr "Crea una mesura per a l’estimació d’estat."
+
+msgid "Estimate bus voltages and branch flows by weighted least squares."
+msgstr "Estima les tensions de barra i els fluxos de branca per mínims quadrats ponderats."
+
+msgid "False-alarm probability for the test."
+msgstr "Probabilitat de falsa alarma de la prova."
+
+msgid "Finite, positive standard deviation in the same unit as the reading."
+msgstr "Desviació estàndard finita i positiva en la mateixa unitat que la mesura."
+
+msgid ""
+"Fuse ideal bus switches with ``all``, specify buses to keep fused, or use ``None`` to "
+"model separately metered buses with auxiliary elements."
+msgstr ""
+"Fusioneu les barres unides per interruptors ideals amb ``all``, indiqueu les barres que "
+"cal mantenir fusionades o feu servir ``None`` per modelar amb elements auxiliars les "
+"barres que es mesuren per separat."
+
+msgid ""
+"Identify suspect measurements by their largest normalized residual and repeat the "
+"estimate after removing a reading."
+msgstr ""
+"Identifica mesures sospitoses mitjançant el residu normalitzat màxim i repeteix "
+"l’estimació després d’eliminar una lectura."
+
+msgid ""
+"Include the reference angle and transformer phase shifts in the initial voltage "
+"calculation."
+msgstr ""
+"Inclou l’angle de referència i els desfasaments dels transformadors en el càlcul de la "
+"tensió inicial."
+
+msgid "Index of the measured bus, line or transformer in its element table."
+msgstr "Índex de la barra, la línia o el transformador mesurat dins de la taula corresponent."
+
+msgid "Index of the new or updated measurement."
+msgstr "Índex de la mesura creada o actualitzada."
+
+msgid "Maximum number of estimator iterations."
+msgstr "Nombre màxim d’iteracions de l’estimador."
+
+msgid "Metered table: ``bus``, ``line``, ``trafo`` or ``trafo3w``."
+msgstr "Taula de l’element mesurat: ``bus``, ``line``, ``trafo`` o ``trafo3w``."
+
+msgid "Network and meter table."
+msgstr "Xarxa i taula de mesures."
+
+msgid "Optional index for the new meter."
+msgstr "Índex opcional de la mesura nova."
+
+msgid "Optional meter name."
+msgstr "Nom opcional de la mesura."
+
+msgid "Physical reading in pu, MW, MVAr or kA. Generation is a positive bus injection."
+msgstr "Valor mesurat en pu, MW, MVAr o kA. La generació és una injecció positiva a la barra."
+
+msgid "Replace an existing reading at the same element and side for the same quantity."
+msgstr "Substitueix una lectura existent de la mateixa magnitud al mateix element i terminal."
+
+msgid ""
+"Select auxiliary buses (``aux_bus``), detect unloaded unmetered buses (``auto``), pass "
+"bus indices, or disable zero injections with ``None``."
+msgstr ""
+"Seleccioneu les barres auxiliars (``aux_bus``), detecteu les barres sense càrrega ni "
+"mesures d’injecció (``auto``), indiqueu índexs de barres o desactiveu les injeccions "
+"nul·les amb ``None``."
+
+msgid ""
+"Start from a flat voltage profile, previous results or the slack voltage using ``flat``,"
+" ``results`` or ``slack``."
+msgstr ""
+"Inicieu el càlcul amb un perfil de tensió pla, els resultats anteriors o la tensió de "
+"referència mitjançant ``flat``, ``results`` o ``slack``."
+
+msgid "Stopping threshold for the largest change in the state vector between iterations."
+msgstr "Llindar d’aturada per al canvi màxim del vector d’estat entre iteracions."
+
+msgid "Test whether the weighted residual exceeds its chi-squared threshold."
+msgstr "Comprova si el residu ponderat supera el llindar de la prova de khi quadrat."
+
+msgid "The measurement set has no redundant observations."
+msgstr "El conjunt de mesures no conté observacions redundants."
+
+msgid "Threshold for the largest normalized residual."
+msgstr "Llindar per al residu normalitzat màxim."
+
+msgid ""
+"True when the remaining residuals pass the test. The operation can modify the meter "
+"table."
+msgstr ""
+"Retorna True quan els residus restants superen la prova. L’operació pot modificar la "
+"taula de mesures."
+
+msgid "True when the test detects bad data."
+msgstr "Retorna True quan la prova detecta mesures errònies."
+
+msgid "Use ``v``, ``p``, ``q`` or ``i`` for voltage, active power, reactive power or current."
+msgstr ""
+"Utilitzeu ``v``, ``p``, ``q`` o ``i`` per a tensió, potència activa, potència reactiva o"
+" corrent."
+
+msgid "Whether the estimator converged."
+msgstr "Indica si l’estimador ha convergit."

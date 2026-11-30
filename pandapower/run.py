@@ -4,7 +4,7 @@
 # and Energy System Technology (IEE), Kassel. All rights reserved.
 
 
-import inspect
+from six import get_function_code, get_function_defaults
 
 from pandapower.auxiliary import _check_bus_index_and_print_warning_if_high, \
     _check_gen_index_and_print_warning_if_high, _init_runpp_options, _init_rundcopp_options, _init_rundcpp_options, \
@@ -110,7 +110,7 @@ def runpp(net, algorithm='nr', calculate_voltage_angles="auto", init="auto",
 
                 - 10 for "nr"
                 - 100 for "bfsw"
-                - 1000 for "gs"
+                - 10000 for "gs"
                 - 30 for "fdbx"
                 - 30 for "fdxb"
 
@@ -136,7 +136,7 @@ def runpp(net, algorithm='nr', calculate_voltage_angles="auto", init="auto",
             violated at any generator, so that the runtime for the loadflow will increase if reactive
             power has to be curtailed.
 
-            Note: enforce_q_lims only works if algorithm="nr"!
+            Newton and BFSW solvers support reactive power limits.
 
 
         **check_connectivity** (bool, True) - Perform an extra connectivity test after the conversion from pandapower to PYPOWER
@@ -152,7 +152,7 @@ def runpp(net, algorithm='nr', calculate_voltage_angles="auto", init="auto",
             column, otherwise the default value of 0.004 is used
 
 
-        **KWARGS:
+        **KWARGS:**
 
         **numba** (bool, True) - Activation of numba JIT compiler in the newton solver
 
@@ -161,7 +161,7 @@ def runpp(net, algorithm='nr', calculate_voltage_angles="auto", init="auto",
 
         **switch_rx_ratio** (float, 2) - rx_ratio of bus-bus-switches. If impedance is zero, buses connected by a closed bus-bus switch are fused to model an ideal bus. Otherwise, they are modelled as branches with resistance defined as z_ohm column in switch table and this parameter 
 
-        **delta_q** - Reactive power tolerance for option "enforce_q_lims" in kvar - helps convergence in some cases.
+        **delta_q** - margin applied to reactive power limits in MVAr.
 
         **trafo3w_losses** - defines where open loop losses of three-winding transformers are considered. Valid options are "hv", "mv", "lv" for HV/MV/LV side or "star" for the star point.
 
@@ -270,6 +270,7 @@ def runopp(net, verbose=False, calculate_voltage_angles=False, check_connectivit
     net.sgen.controllable if a static generator is controllable. If False,
     the active and reactive power are assigned as in a normal power flow. If True, the following
     flexibilities apply:
+
         - net.sgen.min_p_mw / net.sgen.max_p_mw
         - net.sgen.min_q_mvar / net.sgen.max_q_mvar
         - net.load.min_p_mw / net.load.max_p_mw
@@ -347,6 +348,7 @@ def rundcopp(net, verbose=False, check_connectivity=True, suppress_warnings=True
     net.sgen.controllable / net.gen.controllable signals if a generator is controllable. If False,
     the active and reactive power are assigned as in a normal power flow. If yes, the following
     flexibilities apply:
+
         - net.sgen.min_p_mw / net.sgen.max_p_mw
         - net.gen.min_p_mw / net.gen.max_p_mw
         - net.load.min_p_mw / net.load.max_p_mw
@@ -392,11 +394,10 @@ def _passed_runpp_parameters(local_parameters):
     net = local_parameters.pop("net")
     if not ("user_pf_options" in net.keys() and len(net.user_pf_options) > 0):
         return None
-    try:
-        default_parameters = {k: v.default for k, v in inspect.signature(runpp).parameters.items()}
-    except:
-        args, varargs, keywords, defaults = inspect.getfullargspec(runpp)
-        default_parameters = dict(zip(args[-len(defaults):], defaults))
+    code = get_function_code(runpp)
+    defaults = get_function_defaults(runpp)
+    names = code.co_varnames[:code.co_argcount]
+    default_parameters = dict(zip(names[-len(defaults):], defaults))
     default_parameters.update({"init": "auto"})
 
     passed_parameters = {

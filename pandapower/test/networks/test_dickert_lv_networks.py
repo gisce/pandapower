@@ -38,3 +38,23 @@ def test_dickert_lv_networks():
 
 if __name__ == '__main__':
     pytest.main(['-x', "test_dickert_lv_networks.py"])
+
+
+def test_dickert_coincident_demand_and_branch_positions():
+    import numpy as np
+
+    net = pn.create_dickert_lv_network("middle", "C&OHL", "multiple", "average")
+    # Three feeders with 13 residential connections each. The aggregated
+    # apparent demand per feeder is 13*10 kVA times the coincidence factor.
+    total_mva = 3 * 13 * .010 * (.1 + .9 / np.sqrt(13))
+    np.testing.assert_allclose(net.load.p_mw.sum(), .95 * total_mva, atol=1e-13, rtol=0)
+    np.testing.assert_allclose(net.load.q_mvar.sum(), np.sqrt(1 - .95**2) * total_mva,
+                               atol=1e-13, rtol=0)
+    for label, taps in (("Feeder B1", [(4, 9)]), ("Feeder B2", [(5, 8), (2, 9)])):
+        buses = list(net.bus.index[net.bus.zone == label])
+        branches = net.line[net.line.from_bus.isin(buses) & net.line.to_bus.isin(buses)]
+        lateral = [(buses.index(a), buses.index(b)) for a, b in
+                   zip(branches.from_bus, branches.to_bus) if buses.index(b) != buses.index(a) + 1]
+        assert sorted(lateral) == sorted(taps)
+    pp.runpp(net, numba=False)
+    assert net.res_bus.vm_pu.min() == pytest.approx(.960017576096459, abs=1e-9, rel=0)

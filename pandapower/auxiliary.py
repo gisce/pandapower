@@ -26,7 +26,7 @@
 # THE SOFTWARE.
 # (https://github.com/bcj/AttrDict/blob/master/LICENSE.txt)
 
-from collections import MutableMapping
+from six.moves.collections_abc import MutableMapping
 
 import numpy as np
 import numpy.core.numeric as ncn
@@ -41,7 +41,7 @@ from pandapower.pypower.idx_gen import PMIN, PMAX, QMIN, QMAX
 
 try:
     from numba import jit
-    from numba._version import version_version as numba_version
+    from numba import __version__ as numba_version
 except ImportError:
     from .pf.no_numba import jit
 
@@ -206,7 +206,7 @@ class pandapowerNet(ADict):
 
 
 def _preserve_dtypes(df, dtypes):
-    for item, dtype in list(dtypes.iteritems()):
+    for item, dtype in list(dtypes.items()):
         if df.dtypes.at[item] != dtype:
             try:
                 df[item] = df[item].astype(dtype)
@@ -274,7 +274,7 @@ def _get_values(source, selection, lookup):
     """
     v = np.zeros(len(selection))
     for i, k in enumerate(selection):
-        v[i] = source[lookup[np.int(k)]]
+        v[i] = source[lookup[int(k)]]
     return v
 
 
@@ -659,13 +659,9 @@ def _init_runpp_options(net, algorithm, calculate_voltage_angles, init,
     ac = True
     mode = "pf"
     if calculate_voltage_angles == "auto":
-        calculate_voltage_angles = False
-        is_hv_bus = np.where(net.bus.vn_kv.values > 70)[0]
-        if any(is_hv_bus) > 0:
-            line_buses = set(net.line.from_bus.values) & set(net.line.to_bus.values)
-            hv_buses = net.bus.index[is_hv_bus]
-            if any(a in line_buses for a in hv_buses):
-                calculate_voltage_angles = True
+        line_buses = set(net.line.from_bus.values) | set(net.line.to_bus.values)
+        hv_buses = net.bus.index[net.bus.vn_kv.values > 70]
+        calculate_voltage_angles = any(bus in line_buses for bus in hv_buses)
 
     default_max_iteration = {"nr": 10, "iwamoto_nr": 10, "bfsw": 100, "gs": 10000, "fdxb": 30, "fdbx": 30}
     if max_iteration == "auto":

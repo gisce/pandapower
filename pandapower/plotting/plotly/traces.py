@@ -28,14 +28,17 @@ try:
     from plotly.graph_objs.scattermapbox import Line as scmLine
     from plotly.graph_objs.scattermapbox import Marker as scmMarker
 except ImportError:
+    plotly_version = None
     logger.info("Failed to import plotly - interactive plotting will not be available")
 
 
 def version_check():
+    if plotly_version is None:
+        raise ImportError("Interactive plotting requires plotly")
     if version.parse(plotly_version) < version.parse("3.1.1"):
         raise UserWarning("Your plotly version {} is no longer supported.\r\n"
                           "Please upgrade your python-plotly installation, "
-                          "e.g., via pip install --upgrade plotly".format(__version__))
+                          "e.g., via pip install --upgrade plotly".format(plotly_version))
 
 def _in_ipynb():
     """
@@ -53,20 +56,13 @@ def sum_line_length(pts):
 
 
 def get_line_neutral(coord):
-    if len(coord) == 1:
-        return coord[0]
-    half_length = sum_line_length(coord) / 2.0
-    length = 0.0
-    ind = 0
-    while length < half_length:
-        ind += 1
-        length = sum_line_length(coord[:ind])
-
-    start_coord = coord[ind - 2]
-    end_coord = coord[ind - 1]
-    mid = [(a1 + a2) / 2.0 for a1, a2 in zip(start_coord, end_coord)]
-
-    return mid
+    remaining = sum_line_length(coord) / 2.0
+    for start, end in zip(coord[:-1], coord[1:]):
+        length = math.hypot(end[0] - start[0], end[1] - start[1])
+        if length and remaining <= length:
+            return [a + (b - a) * remaining / length for a, b in zip(start, end)]
+        remaining -= length
+    return list(coord[-1])
 
 
 def create_edge_center_trace(line_trace, size=1, patch_type="circle", color="white", infofunc=None,
@@ -100,17 +96,10 @@ def create_edge_center_trace(line_trace, size=1, patch_type="circle", color="whi
     center_trace = dict(type='scatter', text=[], mode='markers', hoverinfo='text', name=trace_name,
                         marker=dict(color=color, size=size, symbol=patch_type))
 
-    if not use_line_geodata:
-        center_trace['x'], center_trace['y'] = (line_trace[0]["x"][1::4], line_trace[0]["y"][1::4])
-    else:
-        x, y = [], []
-        for trace in line_trace:
-            coord = list(zip(trace["x"], trace["y"]))
-            mid_coord = get_line_neutral(coord)
-            x.append(mid_coord[0])
-            y.append(mid_coord[1])
-
-        center_trace['x'], center_trace['y'] = (x, y)
+    centers = [get_line_neutral(list(zip(trace["x"], trace["y"])))
+               for trace in line_trace if trace.get("mode") == "lines" and len(trace["x"])]
+    center_trace["x"] = [point[0] for point in centers]
+    center_trace["y"] = [point[1] for point in centers]
 
     center_trace['text'] = infofunc
 
@@ -194,8 +183,8 @@ def create_bus_trace(net, buses=None, size=5, patch_type="circle", color="blue",
 
         cmap_vals = net.res_bus.loc[bus_plot_index, colormap_column] if cmap_vals is None else cmap_vals
 
-        cmin = cmin if cmin else cmap_vals.min()
-        cmax = cmax if cmax else cmap_vals.max()
+        cmin = cmin if cmin is not None else cmap_vals.min()
+        cmax = cmax if cmax is not None else cmap_vals.max()
 
         bus_trace['marker'] = Marker(size=size,
                                      color=cmap_vals, cmin=cmin, cmax=cmax,
@@ -304,12 +293,12 @@ def create_line_trace(net, lines=None, use_line_geodata=True, respect_switches=F
     if respect_switches:
         no_go_lines = set(lines) & set(net.switch.element[(net.switch.et == "l") & (net.switch.closed == 0)])
 
-    lines_to_plot = net.line.loc[set(net.line.index) & (set(lines) - no_go_lines)]
+    lines_to_plot = net.line.loc[net.line.index.isin(lines) & ~net.line.index.isin(no_go_lines)]
     no_go_lines_to_plot = None
     use_line_geodata = use_line_geodata if net.line_geodata.shape[0] > 0 else False
 
     if use_line_geodata:
-        lines_to_plot = lines_to_plot.loc[set(lines_to_plot.index) & set(net.line_geodata.index)]
+        lines_to_plot = lines_to_plot.loc[lines_to_plot.index.isin(net.line_geodata.index)]
     else:
         lines_with_geodata = lines_to_plot.from_bus.isin(net.bus_geodata.index) & \
                              lines_to_plot.to_bus.isin(net.bus_geodata.index)
@@ -365,13 +354,13 @@ def create_line_trace(net, lines=None, use_line_geodata=True, respect_switches=F
 
     if show_colorbar and cmap is not None:
 
-        cmin = cmin if cmin else cmap_vals.min()
-        cmax = cmax if cmax else cmap_vals.max()
+        cmin = cmin if cmin is not None else cmap_vals.min()
+        cmax = cmax if cmax is not None else cmap_vals.max()
         try:
             # TODO for custom colormaps
-            cbar_cmap_name = 'Jet' if cmap is 'jet' else cmap
+            cbar_cmap_name = 'Jet' if cmap == 'jet' else cmap
             # workaround to get colorbar for lines (an unvisible node is added)
-            lines_cbar = dict(type='scatter', x=[net.bus_geodata.x[0]], y=[net.bus_geodata.y[0]], mode='markers',
+            lines_cbar = dict(type='scatter', x=[net.bus_geodata.x.iloc[0]], y=[net.bus_geodata.y.iloc[0]], mode='markers',
                               marker=Marker(size=0, cmin=cmin, cmax=cmax,
                                             color='rgb(255,255,255)',
                                             colorscale=cbar_cmap_name,
@@ -387,7 +376,7 @@ def create_line_trace(net, lines=None, use_line_geodata=True, respect_switches=F
             pass
 
     if len(no_go_lines) > 0:
-        no_go_lines_to_plot = net.line.loc[no_go_lines]
+        no_go_lines_to_plot = net.line.loc[net.line.index.isin(no_go_lines)]
         for idx, line in no_go_lines_to_plot.iterrows():
             line_color = color
             line_trace = dict(type='scatter',
@@ -585,7 +574,7 @@ def draw_traces(traces, on_map=False, map_style='basic', showlegend=True, figsiz
                  layout=Layout(
                      titlefont=dict(size=16),
                      showlegend=showlegend,
-                     autosize=True if aspectratio is 'auto' else False,
+                     autosize=True if aspectratio == 'auto' else False,
                      hovermode='closest',
                      margin=dict(b=5, l=5, r=5, t=5),
                      # annotations=[dict(
@@ -619,10 +608,10 @@ def draw_traces(traces, on_map=False, map_style='basic', showlegend=True, figsiz
                                        zoom=11)
 
     # default aspectratio: if on_map use auto, else use 'original'
-    aspectratio = 'original' if not on_map and aspectratio is 'auto' else aspectratio
+    aspectratio = 'original' if not on_map and aspectratio == 'auto' else aspectratio
 
-    if aspectratio is not 'auto':
-        if aspectratio is 'original':
+    if aspectratio != 'auto':
+        if aspectratio == 'original':
             # TODO improve this workaround for getting original aspectratio
             xs = []
             ys = []
@@ -633,7 +622,7 @@ def draw_traces(traces, on_map=False, map_style='basic', showlegend=True, figsiz
             y_dropna = pd.Series(ys).dropna()
             xrange = x_dropna.max() - x_dropna.min()
             yrange = y_dropna.max() - y_dropna.min()
-            ratio = xrange / yrange
+            ratio = xrange / yrange if xrange and yrange else 1.
             if ratio < 1:
                 aspectratio = (ratio, 1.)
             else:

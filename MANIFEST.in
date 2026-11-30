@@ -1,5 +1,3 @@
-include LICENSE AUTHORS README.rst requirements.txt CHANGELOG.rst .travis.yml
-global-include *.p 
-global-include *.mat
-global-include *.json
-global-include *.jl
+include LICENSE AUTHORS README*.rst CHANGELOG.rst CONTRIBUTING.rst SECURITY.md MIGRATION_STATUS.md
+recursive-include constraints *.txt
+recursive-include pandapower *.p *.mat *.json *.jl *.pfd *.mdb *.sin *.dia *.html

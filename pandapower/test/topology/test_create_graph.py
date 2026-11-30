@@ -253,6 +253,7 @@ def test_branch_impedance_unit():
         mg = create_nxgraph(net, branch_impedance_unit="p.u.")
     assert str(exception_info.value) == "branch impedance unit can be either 'ohm' or 'pu'"
 
+@pytest.mark.skipif(not graph_tool_available, reason="requires graph-tool")
 @pytest.mark.xfail(reason="This test fails, since graph_tool bus indices must be a range(0, n_buses). "
                           "If a bus is removed, graph-tool is not working.")
 def test_nogo_graph_tool():

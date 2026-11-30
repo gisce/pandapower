@@ -23,3 +23,12 @@ tutorials/.ipynb_checkpoints
 *.ini
 pandapower/plotting/plotly/mapbox_token.txt
 pandapower/plotting/plotly/temp-plot.html
+
+!tox.ini
+*.egg-info/
+.coverage
+.coverage.*
+.tox/
+reports/
+doc/locale/**/*.mo
+.ruff_cache/

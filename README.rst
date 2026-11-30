@@ -1,75 +1,69 @@
+GISCE pandapower
+================
 
-.. image:: https://www.pandapower.org/images/pp.svg
-   :target: https://www.pandapower.org
-   :alt: logo
+.. image:: https://github.com/gisce/pandapower/actions/workflows/ci.yml/badge.svg
+   :target: https://github.com/gisce/pandapower/actions/workflows/ci.yml
+   :alt: CI
 
-|
+.. image:: https://github.com/gisce/pandapower/actions/workflows/docs.yml/badge.svg
+   :target: https://github.com/gisce/pandapower/actions/workflows/docs.yml
+   :alt: Sphinx
 
-.. image:: https://badge.fury.io/py/pandapower.svg
-   :target: https://pypi.python.org/pypi/pandapower
-   :alt: PyPI
-   
-.. image:: https://img.shields.io/pypi/pyversions/pandapower.svg
-   :target: https://pypi.python.org/pypi/pandapower
-   :alt: versions
+.. image:: https://img.shields.io/badge/coverage-82.69%25-yellowgreen
+   :target: MIGRATION_STATUS.md
+   :alt: Branch-inclusive coverage
 
-.. image:: https://readthedocs.org/projects/pandapower/badge/
-   :target: http://pandapower.readthedocs.io/
-   :alt: docs
-    
-.. image:: https://travis-ci.org/e2nIEE/pandapower.svg?branch=master
-   :target: https://travis-ci.org/e2nIEE/pandapower/branches
-   :alt: travis
+.. image:: https://img.shields.io/github/v/tag/gisce/pandapower?filter=gisce-v*
+   :target: https://github.com/gisce/pandapower/tags
+   :alt: Git tags
 
-.. image:: https://codecov.io/gh/e2nIEE/pandapower/branch/develop/graph/badge.svg
-   :target: https://codecov.io/github/e2nIEE/pandapower?branch=master
-   :alt: codecov
-    
-.. image:: https://api.codacy.com/project/badge/Grade/5d749ed6772e47f6b84fb9afb83903d3
-   :target: https://app.codacy.com/project/lthurner/pandapower/dashboard
-   :alt: codacy
-    
-.. image:: https://img.shields.io/badge/License-BSD%203--Clause-blue.svg
-   :target: https://github.com/e2nIEE/pandapower/blob/master/LICENSE
+.. image:: https://img.shields.io/badge/license-BSD--3--Clause-blue
+   :target: https://github.com/gisce/pandapower/blob/develop/LICENSE
    :alt: BSD
- 
- 
 
- 
- 
+`English <README.rst>`__ · `Català <README.ca.rst>`__ · `Castellano <README.es.rst>`__
 
-  
-pandapower combines the data analysis library `pandas <http://pandas.pydata.org>`_ and the power flow solver `PYPOWER <https://pypi.python.org/pypi/PYPOWER>`_ to create an easy to use network calculation program
-aimed at automation of analysis and optimization in power systems.
+GISCE maintains this distribution for balanced electrical network studies on the pandapower 2.0.1 data model. Build networks with pandas tables, solve AC and DC power flows, optimise dispatch, estimate network state and calculate short-circuit currents.
 
-More information about pandapower can be found on www.pandapower.org:
+Based on work by the University of Kassel and Fraunhofer IEE. GISCE maintains legacy JSON conversion and qualifies its own dependency matrix.
 
-About pandapower:
+Installation
+------------
 
-- `Power System Modeling <https://www.pandapower.org/about/#modeling>`_
-- `Power System Analysis <https://www.pandapower.org/about/#analysis>`_
-- `Citing pandapower <https://www.pandapower.org/references/>`_
+Use a separate virtual environment. Both distributions install the same Python module. From this checkout select the constraints matching your interpreter.
 
-Getting Started:
+Verified CPython versions are 2.7.18, 3.10, 3.11, 3.12, 3.13 and 3.14 on Linux x86-64.
 
-- `Installation Notes <https://www.pandapower.org/start/>`_
-- `Minimal Example <https://www.pandapower.org/start/#intro>`_
-- `Interactive Tutorials <https://www.pandapower.org/start/#tutorials>`_
-- `Documentation <https://pandapower.readthedocs.io/>`_
+.. code-block:: console
 
-If you are interested in the newest pandapower developments, subscribe to our `mailing list <https://www.pandapower.org/contact/#list>`_!
+   # CPython 2.7.18
+   python -m pip install -c constraints/py27.txt .
+   # CPython 3.10
+   python -m pip install -c constraints/py310.txt .
+   # CPython 3.11
+   python -m pip install -c constraints/py311.txt .
 
-pandapower is a joint development of the research group Energy Management and Power System Operation, University of Kassel and the Department for Distribution System
-Operation at the Fraunhofer Institute for Energy Economics and Energy System Technology (IEE), Kassel.
+For Python 3.12 through 3.14, use the matching constraints/py312.txt, py313.txt or py314.txt. Install the optional acceleration, excel or interactive extras for Numba, spreadsheets or Plotly.
 
-.. image:: https://www.uni-kassel.de/eecs/fileadmin/datas/fb16/Fachgebiete/energiemanagement/e2n.png
-    :target: https://www.uni-kassel.de/eecs/en/fachgebiete/e2n/home.html
-    :width: 25em
+Example
+-------
 
-.. image:: https://www.uni-kassel.de/eecs/fileadmin/datas/fb16/Fachgebiete/energiemanagement/iee.png
-    :target: https://www.iee.fraunhofer.de/en.html
-    :width: 25em
+.. code-block:: python
 
-|
+   import pandapower as pp
+   import pandapower.networks as nw
 
-We welcome contributions to pandapower of any kind - if you want to contribute, please check out the `pandapower contribution guidelines <https://github.com/e2nIEE/pandapower/blob/develop/CONTRIBUTING.rst>`_.
+   net = nw.simple_four_bus_system()
+   pp.runpp(net, numba=False)
+   print(net.res_bus.vm_pu.min())
+
+The minimum bus voltage in this four-bus distribution network is 0.902000 pu.
+
+Development
+-----------
+
+Use tox with the target interpreters installed. The migration ledger records measured coverage, dependencies, open issues and benchmark conditions. Only load networks from trusted sources. Python 2.7.18 requires isolated legacy dependencies and receives no upstream security fixes.
+
+`MIGRATION_STATUS <MIGRATION_STATUS.md>`__ · `CONTRIBUTING <CONTRIBUTING.rst>`__ · `SECURITY <SECURITY.md>`__
+
+Sphinx · `Català <https://gisce.github.io/pandapower/ca/>`__ · `Castellano <https://gisce.github.io/pandapower/es/>`__ · `English <https://gisce.github.io/pandapower/en/>`__

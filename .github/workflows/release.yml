@@ -1,0 +1,101 @@
+name: Release
+on:
+  push:
+    tags: ['gisce-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python tools/prepare_release.py --tag "$GITHUB_REF_NAME"
+            git merge-base --is-ancestor HEAD origin/develop
+          else
+            python tools/prepare_release.py
+          fi
+  qualify:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      coverage_floor: 90
+  quality:
+    uses: ./.github/workflows/quality.yml
+  documentation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install -c constraints/py311.txt '.[docs,plot]'
+          sh tools/build_docs.sh
+  prepare:
+    needs: [qualify, quality, documentation]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: distributions
+          path: dist
+      - run: |
+          python tools/prepare_release.py --artifacts dist
+          cd dist
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-candidate
+          path: dist/
+  publish:
+    if: github.event_name == 'push'
+    needs: prepare
+    environment: release
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-candidate
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = false ]; then
+              mkdir "$RUNNER_TEMP/published"
+              gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/published"
+              (cd "$RUNNER_TEMP/published" && sha256sum -c SHA256SUMS)
+              cmp SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+              cmp RELEASE_NOTES.md "$RUNNER_TEMP/published/RELEASE_NOTES.md"
+              exit
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes --notes-file RELEASE_NOTES.md
+          fi
+          gh release upload "$GITHUB_REF_NAME" ./* --clobber
+          gh release edit "$GITHUB_REF_NAME" --draft=false

@@ -41,7 +41,7 @@ def _calc_ybus(ppc):
 
 def _calc_zbus(ppc):
     Ybus = ppc["internal"]["Ybus"]
-    sparsity = Ybus.nnz / Ybus.shape[0]**2
+    sparsity = float(Ybus.nnz) / Ybus.shape[0]**2
     if sparsity < 0.002:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")

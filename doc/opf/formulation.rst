@@ -1,167 +1,51 @@
 .. _opf:
 
 Optimisation problem
-======================
+====================
 
-The equation describes the basic formulation of the optimal power flow problem. The pandapower optimal power flow can be constrained by either, AC and DC loadflow equations. The branch constraints represent the maximum apparent power loading of transformers and the maximum line current loadings. The bus constraints can contain maximum and minimum voltage magnitude and angle. For the external grid, generators, loads, DC lines and static generators, the maximum and minimum active resp. reactive power can be considered as operational constraints for the optimal power flow. The constraints are defined element wise in the respective element tables.
+Optimal power flow (OPF) finds a feasible dispatch that minimises the sum of the element costs. An AC solution enforces active and reactive power balance, voltage bounds and branch loading limits. A DC solution uses a linear active-power balance and fixed voltage magnitudes.
 
-.. math::
-		& min & \sum_{i  \ \epsilon \ gen, sgen, load, extgrid }{f_{i}(P_i)} \\
-        & subject \ to \\
-        & & Loadflow \ equations \\
-        & & branch \ constraints  \\
-        & & bus \ constraints \\
-        & & operational \ power \ constraints \\
-        
-        
-**Generator Flexibilities / Operational power constraints**
+Operating limits
+----------------
 
-The active and reactive power generation of generators, loads, dc lines and static generators can be defined as a flexibility for the OPF.
+Set the lower and upper limits on each controllable element. Use MW for active power and MVAr for reactive power. Positive generator output supplies the network. Positive load consumes power. Specify the current limit of a line in kA and its allowed loading as a percentage of the rated current.
 
-.. tabularcolumns:: |p{0.40\linewidth}|p{0.4\linewidth}|
-.. csv-table:: 
+.. csv-table::
    :file: opf_flexibility.csv
    :delim: ;
 
-.. note::
-	Defining operational constraints is indispensable for the OPF, it will not start if contraints are not defined. 
-
-**Network Constraints**
-
-The network constraints contain constraints for bus voltages and branch flows:
-
-.. tabularcolumns:: |p{0.40\linewidth}|p{0.4\linewidth}|
-.. csv-table:: 
+.. csv-table::
    :file: opf_constraints.csv
    :delim: ;
-           
-The defaults are 100% loading for branch elements and +-0.1 p.u. for bus voltages.
-		   
-Cost functions
----------------
 
-The cost function is specified element wise and is organized in tables as well, which makes the parametrization user friendly. There are two options formulating a cost function for each element: 
-A piecewise linear function with $n$ data points.
+Costs and dispatch
+------------------
 
-.. math::
-        f_{pwl}(p) = f_{\alpha} +(p-p_{\alpha}) \frac{f_{\alpha + 1}-f_{\alpha}}{p_{\alpha + 1}-p_{\alpha}}  \ , \ (p_{\alpha},f_{\alpha}) \ =\begin{cases}
-                                                          (p_{0},f_{0}) \ , \ & p_{0} < p <p_{1}) \\
-                                                          ...\\
-                                                          (p_{n-1},f_{n-1}) \ , & \ p_{n-1} < p <p_{n})
-                                                          \end{cases} \\  \\
-        f_{pwl}(q) = f_{1} +(q-q_{1}) \frac{f_{2}-f_{1}}{q_{2}-q_{1}}  
-                                                        
-Piecewise linear cost functions can be specified using create_piecewise_linear_costs():
+A positive marginal cost penalises generation. A negative marginal cost favours production up to the specified maximum. For controllable demand, a negative cost per MW rewards consumption. Choose finite operating limits so the objective has a physical meaning.
 
+The example supplies a fixed 10 MW demand from a local generator and an external grid. The cheaper generator reaches its 6 MW limit. The slack supplies the remaining 4 MW. Both sources are on the same bus so there are no branch losses.
 
-.. autofunction:: pandapower.create_piecewise_linear_cost
+.. testcode::
 
+   import pandapower as pp
 
-The other option is to formulate a n-polynomial cost function:
+   net = pp.create_empty_network()
+   bus = pp.create_bus(net, vn_kv=20.)
+   grid = pp.create_ext_grid(net, bus, min_p_mw=0., max_p_mw=20.,
+                             min_q_mvar=-10., max_q_mvar=10.)
+   gen = pp.create_sgen(net, bus, p_mw=4., min_p_mw=0., max_p_mw=6.,
+                        min_q_mvar=0., max_q_mvar=0., controllable=True)
+   pp.create_load(net, bus, p_mw=10.)
+   pp.create_poly_cost(net, grid, "ext_grid", cp1_eur_per_mw=30.)
+   pp.create_poly_cost(net, gen, "sgen", cp1_eur_per_mw=10.)
+   pp.runopp(net, numba=False)
+   assert net.OPF_converged
+   assert abs(net.res_sgen.p_mw.at[gen] - 6.) < 1e-4
+   assert abs(net.res_cost - 180.) < 0.01
 
-.. math::
-        f_{pol}(p) = c_n p^n + ... + c_1 p + c_0 \\
-        f_{pol}(q) = c_2 q^2 + c_1 q + c_0
+Define piecewise linear costs as consecutive intervals with a marginal price for each interval. Use a polynomial to add fixed, linear and quadratic terms. The implementation supports a separate cost for reactive power. Mixing quadratic and piecewise linear terms in one network raises an error.
 
-Polynomial cost functions can be speciefied using create_polynomial_cost():
-        
-.. autofunction:: pandapower.create_polynomial_cost 
+.. autofunction:: pandapower.create_pwl_cost
 
-.. note::
-	Please note, that polynomial costs for reactive power can only be quadratic, linear or constant.
-	Piecewise linear cost funcions for reactive power are not working at the moment with 2 segments or more.
-	Loads can only have 2 data points in their piecewise linear cost function for active power.
+.. autofunction:: pandapower.create_poly_cost
 
-Active and reactive power costs are calculted seperately. The costs of all types are summed up to determine the overall costs for a grid state.
-
-Visualization of cost functions
---------------------------------
-
-**Minimizing Generation**
-
-The most common optimization goal is the minimization of the overall generator feed in. The according cost function would be formulated like this:
-
-.. code:: python
-	
-	pp.create_polynomial_cost(net, 0, 'sgen', np.array([-1, 0]))
-	pp.create_polynomial_cost(net, 0, 'gen', np.array([-1, 0]))
-	pp.create_polynomial_cost(net, 0, 'ext_grid', np.array([-1, 0]))
-	pp.create_piecewise_linear_cost(net, 0, "sgen", np.array([[net.sgen.min_p_mw.at[0], 1000], [0, 0]]))
-	pp.create_piecewise_linear_cost(net, 0, "gen", np.array([[net.gen.min_p_mw.at[0], 1000], [0, 0]]))
-	pp.create_piecewise_linear_cost(net, 0, "ext_grid", np.array([[-1e9, 1e9], [1e9, -1e9]]))
-
-	
-	
-It is a straight with a negative slope, so that it has the highest cost value at p_min_mw and is zero when the feed in is zero:
-
-.. image:: /pics/opf/minimizegeneration.png
-		:width: 20em
-		:alt: alternate Text
-		:align: center
-
-		
-**Maximizing generation**
-
-This cost function may be used, when the curtailment of renewables should be minimized, which at the same time means that the feed in of those renewables should be maximized. This can be realized by the following cost function definitions:
-		
-.. code:: python
-	
-	pp.create_polynomial_cost(net, 0, 'sgen', np.array([1, 0]))
-	pp.create_polynomial_cost(net, 0, 'gen', np.array([1, 0]))
-	pp.create_piecewise_linear_cost(net, 0, "sgen", np.array([[net.sgen.min_p_mw.at[0], -1000], [0, 0]]))
-	pp.create_piecewise_linear_cost(net, 0, "gen", np.array([[net.gen.min_p_mw.at[0], -1000], [0, 0]]))
-	pp.create_piecewise_linear_cost(net, 0, "ext_grid", np.array([[-1e9, -1e9], [1e9, 1e9]]))
-
-	
-It is a straight with a positive slope, so that the cost is zero at p_min_mw and is at its maximum when the generation equals zero.
-		
-		
-.. image:: /pics/opf/maximizegeneration.png
-		:width: 20em
-		:alt: alternate Text
-		:align: center
-
-
-**Maximize load**
-
-In case that the load should be maximized, the cost function could be defined like this:
-		
-.. code:: python
-	
-	pp.create_polynomial_cost(net, 0, 'load', np.array([-1, 0]))
-	pp.create_polynomial_cost(net, 0, 'storage', np.array([-1, 0]))
-	pp.create_piecewise_linear_cost(net, 0, "sgen", np.array([[0, 0], [net.load.max_p_mw.at[0], -1000]]))
-	pp.create_piecewise_linear_cost(net, 0, "gen", np.array([[net.storage.min_p_mw.at[0], 1000], [net.storage.max_p_mw.at[0], -1000]]))
-
-	
-	
-		
-.. image:: /pics/opf/maximizeload.png
-		:width: 20em
-		:alt: alternate Text
-		:align: center
-		
-**Minimizing load** 
-
-In case that the load should be minimized, the cost function could be defined like this:
-		
-.. code:: python
-	
-	pp.create_polynomial_cost(net, 0, 'load', np.array([1, 0]))
-	pp.create_polynomial_cost(net, 0, 'storage', np.array([1, 0]))
-	pp.create_piecewise_linear_cost(net, 0, "sgen", np.array([[0, 0], [net.load.max_p_mw.at[0], 1000]]))
-	pp.create_piecewise_linear_cost(net, 0, "gen", np.array([[net.storage.min_p_mw.at[0], -1000], [net.storage.max_p_mw.at[0], 1000]]))
-
-
-.. image:: /pics/opf/minimizeload.png
-		:width: 20em
-		:alt: alternate Text
-		:align: center
-
-**DC line behaviour**
-
-Please note, that the costs of the DC line transmission are always related to the power at the from_bus! 
-
-		
-You can always check your Optimization result by comparing your result (From res_sgen, res_load etc.).      
-      

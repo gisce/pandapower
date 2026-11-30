@@ -58,8 +58,7 @@ def connected_components(mg, notravbuses=set()):
 
 
      OPTIONAL:
-     **notravbuses** (set) - Indices of notravbuses: lines connected to these buses are
-                                       not being considered in the graph
+     **notravbuses** (set) - Indices of notravbuses: lines connected to these buses are excluded from the graph
 
      OUTPUT:
         **cc** (generator) - Returns a generator that yields all clusters of buses connected
@@ -98,9 +97,7 @@ def calc_distance_to_bus(net, bus, respect_switches=True, nogobuses=None,
 
 
      OPTIONAL:
-        **respect_switches** (boolean, True) - True: open line switches are being considered
-                                                     (no edge between nodes)
-                                               False: open line switches are being ignored
+        **respect_switches** (boolean, True) - True: open line switches are considered. If False, open line switches are ignored.
 
         **nogobuses** (integer/list, None) - nogobuses are not being considered
 
@@ -389,7 +386,7 @@ def determine_stubs(net, roots=None, mg=None, respect_switches=False):
     #    n1_buses = mg.nodes()
     _, n1_buses = get_2connected_buses(mg, roots)
     net.bus["on_stub"] = True
-    net.bus.loc[n1_buses, "on_stub"] = False
+    net.bus.loc[sorted(n1_buses), "on_stub"] = False
     net.line["is_stub"] = ~((net.line.from_bus.isin(n1_buses)) & (net.line.to_bus.isin(n1_buses)))
     stubs = set(net.bus.index) - set(n1_buses)
     return stubs
