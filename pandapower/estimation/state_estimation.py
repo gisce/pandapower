@@ -281,6 +281,9 @@ class StateEstimation(object):
         """
         if self.net is None:
             raise UserWarning("Component was not initialized with a network.")
+        sigma = self.net.measurement.std_dev.values
+        if not np.all(np.isfinite(sigma) & (sigma > 0)):
+            raise ValueError("Measurement standard deviations must be finite and positive")
         t0 = time()
 
         # change the configuration of the pp net to avoid auto fusing of buses connected
@@ -317,12 +320,9 @@ class StateEstimation(object):
         # store results for all elements
         # calculate bus power injections
         v_cpx = v_m * np.exp(1j * delta)
-        bus_powers_conj = np.zeros(len(v_cpx), dtype=np.complex128)
-        for i in range(len(v_cpx)):
-            bus_powers_conj[i] = np.dot(ppci['internal']['Y_bus'][i, :], v_cpx) * np.conjugate(v_cpx[i])
-
-        ppci["bus"][:, 2] = bus_powers_conj.real  # saved in per unit
-        ppci["bus"][:, 3] = - bus_powers_conj.imag  # saved in per unit
+        injection = v_cpx * np.conj(ppci['internal']['Y_bus'].dot(v_cpx)) * ppci["baseMVA"]
+        ppci["bus"][:, 2] = injection.real
+        ppci["bus"][:, 3] = injection.imag
         ppci["bus"][:, 7] = v_m
         ppci["bus"][:, 8] = delta * 180 / np.pi  # convert to degree
 

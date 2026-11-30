@@ -80,8 +80,8 @@ def _convert_to_generation_system(net):
                 del net[element]["max_%s" % suffix]
             for column, values in constraints.items():
                 net[element][column] = values
-    pq_measurements = net.measurement[net.measurement.measurement_type.isin(["p", "q"])].index
-    net.measurement.loc[pq_measurements, ["value", "std_dev"]] *= 1e-3
+    legacy_measurements = net.measurement.measurement_type.isin(["p", "q", "i"])
+    net.measurement.loc[legacy_measurements, ["value", "std_dev"]] *= 1e-3
         
 def _legacy_costs(net, legacy_units):
     costs = {}

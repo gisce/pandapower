@@ -4,7 +4,7 @@
 # and Energy System Technology (IEE), Kassel. All rights reserved.
 
 import numpy as np
-from scipy.sparse import csr_matrix, vstack, hstack
+from scipy.sparse import csr_matrix, diags, vstack, hstack
 from scipy.sparse.linalg import spsolve
 
 from pandapower.pypower.idx_bus import BUS_TYPE, VA, VM, bus_cols
@@ -42,12 +42,12 @@ class WLSEstimator(object):
         slack_buses = np.where(ppci["bus"][:, 1] == 3)[0]
 
         # Check if observability criterion is fulfilled and the state estimation is possible
-        if len(z) < 2 * n_active - 1:
+        if len(z) < 2 * n_active - len(slack_buses):
             self.logger.error("System is not observable (cancelling)")
             self.logger.error("Measurements available: %d. Measurements required: %d" %
-                              (len(z), 2 * n_active - 1))
+                              (len(z), 2 * n_active - len(slack_buses)))
             raise UserWarning("Measurements available: %d. Measurements required: %d" %
-                              (len(z), 2 * n_active - 1))
+                              (len(z), 2 * n_active - len(slack_buses)))
 
         # set the starting values for all active buses
         v_m = ppci["bus"][:, 7]
@@ -57,7 +57,7 @@ class WLSEstimator(object):
         non_slack_buses = np.arange(len(delta))[~delta_masked.mask]
 
         # invert covariance matrix
-        r_inv = csr_matrix(np.linalg.inv(np.diagflat(r_cov) ** 2))
+        r_inv = diags(1. / r_cov**2, format="csr")
         return slack_buses, non_slack_buses,  n_active, r_inv, v_m, delta_masked, delta, z
 
     def check_result(self, current_error, cur_it):
@@ -105,7 +105,7 @@ class WLSEstimator(object):
 
                 # update V/delta
                 delta[non_slack_buses] = E[:len(non_slack_buses)]
-                v_m = np.squeeze(E[len(non_slack_buses):])
+                v_m = E[len(non_slack_buses):]
 
                 # prepare next iteration
                 cur_it += 1
@@ -137,7 +137,7 @@ class WLSEstimatorZeroInjectionConstraints(WLSEstimator):
         # state vector built from delta, |V| and zero injections
         # Find pq bus with zero p,q and shunt admittance
         zero_injection_bus = np.argwhere(ppci["bus"][:, bus_cols+ZERO_INJ_FLAG] == True).ravel()
-        ppci["bus"][zero_injection_bus, [bus_cols+P, bus_cols+P_STD, bus_cols+Q, bus_cols+Q_STD]] = np.nan
+        ppci["bus"][np.ix_(zero_injection_bus, [bus_cols+P, bus_cols+P_STD, bus_cols+Q, bus_cols+Q_STD])] = np.nan
         # Withn pq buses with zero injection identify those who have also no p or q measurement
         p_zero_injections = zero_injection_bus
         q_zero_injections = zero_injection_bus
@@ -186,7 +186,7 @@ class WLSEstimatorZeroInjectionConstraints(WLSEstimator):
 
                 # update V/delta
                 delta[non_slack_buses] = E[:len(non_slack_buses)]
-                v_m = np.squeeze(E[len(non_slack_buses):len(non_slack_buses) + n_active])
+                v_m = E[len(non_slack_buses):len(non_slack_buses) + n_active]
 
                 # prepare next iteration
                 cur_it += 1

@@ -184,8 +184,55 @@ def test_3bus_with_out_of_service_bus():
     assert (np.nanmax(abs(diff_delta)) < 1e-4)
 
 
-def test_3bus_with_transformer():
-    np.random.seed(12)
+def _transformer_wls_reference(net):
+    from scipy.optimize import least_squares
+    from pandapower.pypower.idx_brch import F_BUS, T_BUS, BR_R, BR_X, BR_B, TAP, SHIFT
+
+    branch = net._ppc["branch"]
+    f, t = branch[:, F_BUS].real.astype(int), branch[:, T_BUS].real.astype(int)
+    ratio = branch[:, TAP].real.copy()
+    ratio[ratio == 0.] = 1.
+    tap = ratio * np.exp(1j * np.deg2rad(branch[:, SHIFT].real))
+    series = 1. / (branch[:, BR_R] + 1j * branch[:, BR_X])
+    charging = 0.5j * branch[:, BR_B]
+    meters = list(net.measurement.itertuples())
+
+    def residual(state):
+        v = state[3:] * np.exp(1j * np.r_[state[:3], 0.])
+        winding = v[f] / tap
+        current = (winding - v[t]) * series
+        sf = net.sn_mva * winding * np.conj(current + winding * charging)
+        st = net.sn_mva * v[t] * np.conj(-current + v[t] * charging)
+        sbus = np.zeros(4, dtype=complex)
+        np.add.at(sbus, f, sf)
+        np.add.at(sbus, t, st)
+        residuals = []
+        for meter in meters:
+            if meter.measurement_type == "v":
+                value = abs(v[meter.element])
+            else:
+                if meter.element_type == "bus":
+                    power = sbus[meter.element]
+                elif meter.element_type == "line":
+                    power = sf[meter.element]  # both line meters are on the from end
+                else:
+                    power = sf[3]  # the fourth branch is metered on the HV winding
+                value = power.real if meter.measurement_type == "p" else power.imag
+            residuals.append((value - meter.value) / meter.std_dev)
+        return residuals
+
+    initial = np.r_[np.deg2rad([-150.] * 3), np.ones(4)]
+    optimum = least_squares(residual, initial, ftol=1e-12, xtol=1e-12, gtol=1e-12)
+    assert optimum.success
+    return optimum.x[3:], np.rad2deg(np.r_[optimum.x[:3], 0.])
+
+
+@pytest.mark.parametrize("noisy", [False, True])
+def test_3bus_with_transformer(noisy):
+    random = np.random.RandomState(12)
+
+    def reading(value, deviation):
+        return random.normal(value, deviation) if noisy else value
 
     # 1. Create network
     net = pp.create_empty_network()
@@ -211,27 +258,27 @@ def test_3bus_with_transformer():
     pp.create_load(net, bus=1, p_mw=0.45, q_mvar=0.3)
     pp.create_load(net, bus=2, p_mw=0.35, q_mvar=0.2)
 
-    pp.runpp(net, calculate_voltage_angles=True)
+    pp.runpp(net, calculate_voltage_angles=True, trafo_model="t" if noisy else "pi")
 
-    pp.create_measurement(net, "v", "bus", r2(net.res_bus.vm_pu.iloc[0], .004), .004, element=0)
-    pp.create_measurement(net, "v", "bus", r2(net.res_bus.vm_pu.iloc[1], .004), .004, element=1)
-    pp.create_measurement(net, "v", "bus", r2(net.res_bus.vm_pu.iloc[3], .004), .004, element=3)
+    pp.create_measurement(net, "v", "bus", reading(net.res_bus.vm_pu.iloc[0], .004), .004, element=0)
+    pp.create_measurement(net, "v", "bus", reading(net.res_bus.vm_pu.iloc[1], .004), .004, element=1)
+    pp.create_measurement(net, "v", "bus", reading(net.res_bus.vm_pu.iloc[3], .004), .004, element=3)
 
-    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[1], .01), .01, element=1)
-    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[1], .01), .01, element=1)
+    pp.create_measurement(net, "p", "bus", -reading(net.res_bus.p_mw.iloc[1], .01), .01, element=1)
+    pp.create_measurement(net, "q", "bus", -reading(net.res_bus.q_mvar.iloc[1], .01), .01, element=1)
 
-    pp.create_measurement(net, "p", "bus", -r2(net.res_bus.p_mw.iloc[2], .01), .010, element=2)
-    pp.create_measurement(net, "q", "bus", -r2(net.res_bus.q_mvar.iloc[2], .01), .01, element=2)
+    pp.create_measurement(net, "p", "bus", -reading(net.res_bus.p_mw.iloc[2], .01), .010, element=2)
+    pp.create_measurement(net, "q", "bus", -reading(net.res_bus.q_mvar.iloc[2], .01), .01, element=2)
 
     pp.create_measurement(net, "p", "bus", 0., 0.001, element=0)
     pp.create_measurement(net, "q", "bus", 0., 0.001, element=0)
 
-    pp.create_measurement(net, "p", "line", r2(net.res_line.p_from_mw.iloc[0], .008), .008, 0, 0)
-    pp.create_measurement(net, "p", "line", r2(net.res_line.p_from_mw.iloc[1], .008), .008, 1, 0)
+    pp.create_measurement(net, "p", "line", reading(net.res_line.p_from_mw.iloc[0], .008), .008, 0, 0)
+    pp.create_measurement(net, "p", "line", reading(net.res_line.p_from_mw.iloc[1], .008), .008, 1, 0)
 
-    pp.create_measurement(net, "p", "trafo", r2(net.res_trafo.p_hv_mw.iloc[0], .01), .01,
+    pp.create_measurement(net, "p", "trafo", reading(net.res_trafo.p_hv_mw.iloc[0], .01), .01,
                           side="hv", element=0)  # transformer meas.
-    pp.create_measurement(net, "q", "trafo", r2(net.res_trafo.q_hv_mvar.iloc[0], .01), .01,
+    pp.create_measurement(net, "q", "trafo", reading(net.res_trafo.q_hv_mvar.iloc[0], .01), .01,
                           side=3, element=0)  # at hv side
 
     # 2. Do state estimation
@@ -239,8 +286,14 @@ def test_3bus_with_transformer():
     v_result = net.res_bus_est.vm_pu.values
     delta_result = net.res_bus_est.va_degree.values
 
-    diff_v = net.res_bus.vm_pu.values - v_result
-    diff_delta = net.res_bus.va_degree.values - delta_result
+    if noisy:
+        # Meter noise shifts the least-squares optimum away from the noise-free
+        # power flow. Compare to a separate finite-difference optimizer.
+        reference_v, reference_delta = _transformer_wls_reference(net)
+    else:
+        reference_v, reference_delta = net.res_bus.vm_pu.values, net.res_bus.va_degree.values
+    diff_v = reference_v - v_result
+    diff_delta = reference_delta - delta_result
 
     assert success
     assert (np.nanmax(abs(diff_v)) < 6e-4)
@@ -307,7 +360,7 @@ def test_3bus_with_i_line_measurements():
     pp.create_load(net, 2, p_mw=1.514220983, q_mvar=0.787528929)
     pp.runpp(net)
     pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu[0] * r(0.01), 0.01, 0)
-    pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu[2] * r(0.01), 0.01, 1)
+    pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu[2] * r(0.01), 0.01, 2)
     pp.create_measurement(net, "p", "bus", -net.res_bus.p_mw[0] * r(),
                           max(1.0e-3, abs(0.03 * net.res_bus.p_mw[0])), 0)
     pp.create_measurement(net, "q", "bus", -net.res_bus.q_mvar[0] * r(),
@@ -320,10 +373,10 @@ def test_3bus_with_i_line_measurements():
                           max(1.0e-3, abs(0.03 * net.res_line.p_from_mw[0])), element=0, side=0)
     pp.create_measurement(net, "q", "line", net.res_line.q_from_mvar[0] * r(),
                           max(1.0e-3, abs(0.03 * net.res_line.q_from_mvar[0])), element=0, side=0)
-    pp.create_measurement(net, "i", "line", net.res_line.i_from_ka[0] * 1e3 * r(),
-                          max(1.0, abs(30 * net.res_line.i_from_ka[0])), element=0, side=0)
-    pp.create_measurement(net, "i", "line", net.res_line.i_from_ka[1] * 1e3 * r(),
-                          max(1.0, abs(30 * net.res_line.i_from_ka[1])), element=1, side=0)
+    pp.create_measurement(net, "i", "line", net.res_line.i_from_ka[0] * r(),
+                          max(0.001, abs(0.03 * net.res_line.i_from_ka[0])), element=0, side=0)
+    pp.create_measurement(net, "i", "line", net.res_line.i_from_ka[1] * r(),
+                          max(0.001, abs(0.03 * net.res_line.i_from_ka[1])), element=1, side=0)
     success = estimate(net, init='flat')
 
     assert success
@@ -339,7 +392,7 @@ def test_3bus_with_pq_line_from_to_measurements():
     pp.create_load(net, 2, p_mw=1.514220983, q_mvar=0.787528929)
     pp.runpp(net)
     pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu[0] * r(0.01), 0.01, 0)
-    pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu[2] * r(0.01), 0.01, 1)
+    pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu[2] * r(0.01), 0.01, 2)
     pp.create_measurement(net, "p", "bus", -net.res_bus.p_mw[0] * r(),
                           max(1.0e-3, abs(0.03 * net.res_bus.p_mw[0])), 0)
     pp.create_measurement(net, "q", "bus", -net.res_bus.q_mvar[0] * r(),
@@ -372,7 +425,7 @@ def test_3bus_with_side_names():
     pp.create_load(net, 2, p_mw=1.514220983, q_mvar=0.787528929)
     pp.runpp(net)
     pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu[0] * r(0.01), 0.01, 0)
-    pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu[2] * r(0.01), 0.01, 1)
+    pp.create_measurement(net, "v", "bus", net.res_bus.vm_pu[2] * r(0.01), 0.01, 2)
     pp.create_measurement(net, "p", "bus", -net.res_bus.p_mw[0] * r(),
                           max(1.0e-3, abs(0.03 * net.res_bus.p_mw[0])), 0)
     pp.create_measurement(net, "q", "bus", -net.res_bus.q_mvar[0] * r(),

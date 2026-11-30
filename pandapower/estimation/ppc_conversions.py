@@ -14,7 +14,6 @@ from pandapower.pypower.idx_brch import branch_cols
 from pandapower.pypower.idx_bus import bus_cols
 from pandapower.pf.run_newton_raphson_pf import _run_dc_pf
 from pandapower.run import rundcpp
-from pandapower.build_branch import get_is_lines
 from pandapower.create import create_buses, create_line_from_parameters
 
 try:
@@ -148,45 +147,16 @@ def _add_measurements_to_ppc(net, ppci, zero_injection):
     :param ppci: generated ppci
     :return: ppc with added columns
     """
-    meas = net.measurement.copy(deep=False)
-    meas["side"] = meas.apply(lambda row:
-                              net['line']["{}_bus".format(row["side"])].loc[row["element"]] if
-                              row["side"] in ("from", "to") else
-                              net[row["element_type"]][row["side"]+'_bus'].loc[row["element"]] if
-                              row["side"] in ("hv", "mv", "lv") else row["side"], axis=1)
+    meas = net.measurement.copy()
+    powers = meas.measurement_type.isin(["p", "q"])
+    meas.loc[powers, ["value", "std_dev"]] = (
+        meas.loc[powers, ["value", "std_dev"]] / ppci["baseMVA"])
 
     map_bus = net["_pd2ppc_lookups"]["bus"]
     meas_bus = meas[(meas['element_type'] == 'bus')]
     if (map_bus[meas_bus['element'].values.astype(int)] >= ppci["bus"].shape[0]).any():
         std_logger.warning("Measurement defined in pp-grid does not exist in ppci! Will be deleted!")
         meas_bus = meas_bus[map_bus[meas_bus['element'].values.astype(int)] < ppci["bus"].shape[0]]
-
-    # mapping to dict instead of np array ensures good performance for large indices
-    # (e.g., 999999999 requires a large np array even if there are only 2 buses)
-    # downside is loop comprehension to access the map
-    map_line, map_trafo, map_trafo3w = None, None, None
-    branch_mask = ppci['internal']['branch_is']
-    if "line" in net["_pd2ppc_lookups"]["branch"]:
-        map_line = {line_ix: br_ix for line_ix, br_ix in
-                    zip(net.line.index, range(*net["_pd2ppc_lookups"]["branch"]["line"])) if branch_mask[br_ix]}
-
-    if "trafo" in net["_pd2ppc_lookups"]["branch"]:
-        trafo_ix_start, trafo_ix_end = net["_pd2ppc_lookups"]["branch"]["trafo"]
-        trafo_ix_offset = np.sum(~branch_mask[:trafo_ix_start])
-        trafo_ix_start, trafo_ix_end = trafo_ix_start - trafo_ix_offset, trafo_ix_end - trafo_ix_offset
-        map_trafo = {trafo_ix: br_ix for trafo_ix, br_ix in
-                     zip(net.trafo.index, range(trafo_ix_start, trafo_ix_end))
-                     if branch_mask[br_ix+trafo_ix_offset]}
-
-    if "trafo3w" in net["_pd2ppc_lookups"]["branch"]:
-        trafo3w_ix_start, trafo3w_ix_end = net["_pd2ppc_lookups"]["branch"]["trafo3w"]
-        trafo3w_ix_offset = np.sum(~branch_mask[:trafo3w_ix_start])
-        num_trafo3w = net.trafo3w.shape[0]
-        trafo3w_ix_start, trafo3w_ix_end = trafo3w_ix_start - trafo3w_ix_offset, trafo3w_ix_end - trafo3w_ix_offset
-        map_trafo3w = {trafo3w_ix: {'hv': br_ix, 'mv': br_ix+num_trafo3w, 'lv': br_ix+2*num_trafo3w}
-                        for trafo3w_ix, br_ix in
-                       zip(net.trafo3w.index, range(trafo3w_ix_start, trafo3w_ix_start+num_trafo3w))
-                       if branch_mask[br_ix+trafo3w_ix_offset]}
 
     # set measurements for ppc format
     # add 9 columns to ppc[bus] for Vm, Vm std dev, P, P std dev, Q, Q std dev,
@@ -239,9 +209,9 @@ def _add_measurements_to_ppc(net, ppci, zero_injection):
     # of an open line switch. p/q are 0. and std dev is 1. (small value)
     new_in_line_buses = np.setdiff1d(np.arange(ppci["bus"].shape[0]), map_bus[map_bus >= 0])
     bus_append[new_in_line_buses, 2] = 0.
-    bus_append[new_in_line_buses, 3] = 1.
+    bus_append[new_in_line_buses, 3] = 1. / ppci["baseMVA"]
     bus_append[new_in_line_buses, 4] = 0.
-    bus_append[new_in_line_buses, 5] = 1.
+    bus_append[new_in_line_buses, 5] = 1. / ppci["baseMVA"]
 
     # add 15 columns to mpc[branch] for Im_from, Im_from std dev, Im_to, Im_to std dev,
     # P_from, P_from std dev, P_to, P_to std dev, Q_from, Q_from std dev,  Q_to, Q_to std dev,
@@ -249,192 +219,33 @@ def _add_measurements_to_ppc(net, ppci, zero_injection):
     branch_append = np.full((ppci["branch"].shape[0], branch_cols_se),
                             np.nan, dtype=ppci["branch"].dtype)
 
-    if map_line is not None:
-        i_measurements = meas[(meas.measurement_type == "i") & (meas.element_type == "line") &\
-                              meas.element.isin(map_line)]
-        if len(i_measurements):
-            meas_from = i_measurements[(i_measurements.side.values.astype(int) ==
-                                        net.line.from_bus[i_measurements.element]).values]
-            meas_to = i_measurements[(i_measurements.side.values.astype(int) ==
-                                      net.line.to_bus[i_measurements.element]).values]
-            ix_from = [map_line[l] for l in meas_from.element.values.astype(int)]
-            ix_to = [map_line[l] for l in meas_to.element.values.astype(int)]
-            i_ka_to_pu_from = (net.bus.vn_kv[meas_from.side]).values * 1e3
-            i_ka_to_pu_to = (net.bus.vn_kv[meas_to.side]).values * 1e3
-            branch_append[ix_from, IM_FROM] = meas_from.value.values * i_ka_to_pu_from
-            branch_append[ix_from, IM_FROM_STD] = meas_from.std_dev.values * i_ka_to_pu_from
-            branch_append[ix_from, IM_FROM_IDX] = meas_from.index.values
-            branch_append[ix_to, IM_TO] = meas_to.value.values * i_ka_to_pu_to
-            branch_append[ix_to, IM_TO_STD] = meas_to.std_dev.values * i_ka_to_pu_to
-            branch_append[ix_to, IM_TO_IDX] = meas_to.index.values
-
-        p_measurements = meas[(meas.measurement_type == "p") & (meas.element_type == "line") &
-                              meas.element.isin(map_line)]
-        if len(p_measurements):
-            meas_from = p_measurements[(p_measurements.side.values.astype(int) ==
-                                        net.line.from_bus[p_measurements.element]).values]
-            meas_to = p_measurements[(p_measurements.side.values.astype(int) ==
-                                      net.line.to_bus[p_measurements.element]).values]
-            ix_from = [map_line[l] for l in meas_from.element.values.astype(int)]
-            ix_to = [map_line[l] for l in meas_to.element.values.astype(int)]
-            branch_append[ix_from, P_FROM] = meas_from.value.values
-            branch_append[ix_from, P_FROM_STD] = meas_from.std_dev.values
-            branch_append[ix_from, P_FROM_IDX] = meas_from.index.values
-            branch_append[ix_to, P_TO] = meas_to.value.values
-            branch_append[ix_to, P_TO_STD] = meas_to.std_dev.values
-            branch_append[ix_to, P_TO_IDX] = meas_to.index.values
-
-        q_measurements = meas[(meas.measurement_type == "q") & (meas.element_type == "line") &
-                              meas.element.isin(map_line)]
-        if len(q_measurements):
-            meas_from = q_measurements[(q_measurements.side.values.astype(int) ==
-                                        net.line.from_bus[q_measurements.element]).values]
-            meas_to = q_measurements[(q_measurements.side.values.astype(int) ==
-                                      net.line.to_bus[q_measurements.element]).values]
-            ix_from = [map_line[l] for l in meas_from.element.values.astype(int)]
-            ix_to = [map_line[l] for l in meas_to.element.values.astype(int)]
-            branch_append[ix_from, Q_FROM] = meas_from.value.values
-            branch_append[ix_from, Q_FROM_STD] = meas_from.std_dev.values
-            branch_append[ix_from, Q_FROM_IDX] = meas_from.index.values
-            branch_append[ix_to, Q_TO] = meas_to.value.values
-            branch_append[ix_to, Q_TO_STD] = meas_to.std_dev.values
-            branch_append[ix_to, Q_TO_IDX] = meas_to.index.values
-
-    # TODO review in 2019 -> is this a use case? create test with switches on lines
-    # determine number of lines in ppci["branch"]
-    # out of service lines and lines with open switches at both ends are not in the ppci
-    # _is_elements = net["_is_elements"]
-    # if "line" not in _is_elements:
-    #     get_is_lines(net)
-    # lines_is = _is_elements['line']
-    # bus_is_idx = _is_elements['bus_is_idx']
-    # slidx = (net["switch"]["closed"].values == 0) \
-    #         & (net["switch"]["et"].values == "l") \
-    #         & (np.in1d(net["switch"]["element"].values, lines_is.index)) \
-    #         & (np.in1d(net["switch"]["bus"].values, bus_is_idx))
-    # ppci_lines = len(lines_is) - np.count_nonzero(slidx)
-
-    if map_trafo is not None:
-        i_tr_measurements = meas[(meas.measurement_type == "i") & (meas.element_type == "trafo") &
-                                 meas.element.isin(map_trafo)]
-        if len(i_tr_measurements):
-            meas_from = i_tr_measurements[(i_tr_measurements.side.values.astype(int) ==
-                                           net.trafo.hv_bus[i_tr_measurements.element]).values]
-            meas_to = i_tr_measurements[(i_tr_measurements.side.values.astype(int) ==
-                                         net.trafo.lv_bus[i_tr_measurements.element]).values]
-            ix_from = [map_trafo[t] for t in meas_from.element.values.astype(int)]
-            ix_to = [map_trafo[t] for t in meas_to.element.values.astype(int)]
-            i_ka_to_pu_from = (net.bus.vn_kv[meas_from.side]).values * 1e3
-            i_ka_to_pu_to = (net.bus.vn_kv[meas_to.side]).values * 1e3
-            branch_append[ix_from, IM_FROM] = meas_from.value.values * i_ka_to_pu_from
-            branch_append[ix_from, IM_FROM_STD] = meas_from.std_dev.values * i_ka_to_pu_from
-            branch_append[ix_from, IM_FROM_IDX] = meas_from.index.values
-            branch_append[ix_to, IM_TO] = meas_to.value.values * i_ka_to_pu_to
-            branch_append[ix_to, IM_TO_STD] = meas_to.std_dev.values * i_ka_to_pu_to
-            branch_append[ix_to, IM_TO_IDX] = meas_to.index.values
-
-        p_tr_measurements = meas[(meas.measurement_type == "p") & (meas.element_type == "trafo") &
-                                 meas.element.isin(map_trafo)]
-        if len(p_tr_measurements):
-            meas_from = p_tr_measurements[(p_tr_measurements.side.values.astype(int) ==
-                                           net.trafo.hv_bus[p_tr_measurements.element]).values]
-            meas_to = p_tr_measurements[(p_tr_measurements.side.values.astype(int) ==
-                                         net.trafo.lv_bus[p_tr_measurements.element]).values]
-            ix_from = [map_trafo[t] for t in meas_from.element.values.astype(int)]
-            ix_to = [map_trafo[t] for t in meas_to.element.values.astype(int)]
-            branch_append[ix_from, P_FROM] = meas_from.value.values
-            branch_append[ix_from, P_FROM_STD] = meas_from.std_dev.values
-            branch_append[ix_from, P_FROM_IDX] = meas_from.index.values
-            branch_append[ix_to, P_TO] = meas_to.value.values
-            branch_append[ix_to, P_TO_STD] = meas_to.std_dev.values
-            branch_append[ix_to, P_TO_IDX] = meas_to.index.values
-
-        q_tr_measurements = meas[(meas.measurement_type == "q") & (meas.element_type == "trafo") &
-                                 meas.element.isin(map_trafo)]
-        if len(q_tr_measurements):
-            meas_from = q_tr_measurements[(q_tr_measurements.side.values.astype(int) ==
-                                           net.trafo.hv_bus[q_tr_measurements.element]).values]
-            meas_to = q_tr_measurements[(q_tr_measurements.side.values.astype(int) ==
-                                         net.trafo.lv_bus[q_tr_measurements.element]).values]
-            ix_from = [map_trafo[t] for t in meas_from.element.values.astype(int)]
-            ix_to = [map_trafo[t] for t in meas_to.element.values.astype(int)]
-            branch_append[ix_from, Q_FROM] = meas_from.value.values
-            branch_append[ix_from, Q_FROM_STD] = meas_from.std_dev.values
-            branch_append[ix_from, Q_FROM_IDX] = meas_from.index.values
-            branch_append[ix_to, Q_TO] = meas_to.value.values
-            branch_append[ix_to, Q_TO_STD] = meas_to.std_dev.values
-            branch_append[ix_to, Q_TO_IDX] = meas_to.index.values
-
-    # Add measurements for trafo3w
-    if map_trafo3w is not None:
-        i_tr3w_measurements = meas[(meas.measurement_type == "i") & (meas.element_type == "trafo3w") &
-                                   meas.element.isin(map_trafo3w)]
-        if len(i_tr3w_measurements):
-            meas_hv = i_tr3w_measurements[(i_tr3w_measurements.side.values.astype(int) ==
-                                           net.trafo3w.hv_bus[i_tr3w_measurements.element]).values]
-            meas_mv = i_tr3w_measurements[(i_tr3w_measurements.side.values.astype(int) ==
-                                           net.trafo3w.mv_bus[i_tr3w_measurements.element]).values]
-            meas_lv = i_tr3w_measurements[(i_tr3w_measurements.side.values.astype(int) ==
-                                           net.trafo3w.lv_bus[i_tr3w_measurements.element]).values]
-            ix_hv = [map_trafo3w[t]['hv'] for t in meas_hv.element.values.astype(int)]
-            ix_mv = [map_trafo3w[t]['mv'] for t in meas_mv.element.values.astype(int)]
-            ix_lv = [map_trafo3w[t]['lv'] for t in meas_lv.element.values.astype(int)]
-            i_ka_to_pu_hv = (net.bus.vn_kv[meas_hv.side]).values
-            i_ka_to_pu_mv = (net.bus.vn_kv[meas_mv.side]).values
-            i_ka_to_pu_lv = (net.bus.vn_kv[meas_lv.side]).values
-            branch_append[ix_hv, IM_FROM] = meas_hv.value.values * i_ka_to_pu_hv
-            branch_append[ix_hv, IM_FROM_STD] = meas_hv.std_dev.values * i_ka_to_pu_hv
-            branch_append[ix_hv, IM_FROM_IDX] = meas_hv.index.values
-            branch_append[ix_mv, IM_TO] = meas_mv.value.values * i_ka_to_pu_mv
-            branch_append[ix_mv, IM_TO_STD] = meas_mv.std_dev.values * i_ka_to_pu_mv
-            branch_append[ix_mv, IM_TO_IDX] = meas_mv.index.values
-            branch_append[ix_lv, IM_TO] = meas_lv.value.values * i_ka_to_pu_lv
-            branch_append[ix_lv, IM_TO_STD] = meas_lv.std_dev.values * i_ka_to_pu_lv
-            branch_append[ix_lv, IM_TO_IDX] = meas_lv.index.values
-
-        p_tr3w_measurements = meas[(meas.measurement_type == "p") & (meas.element_type == "trafo3w") &
-                                   meas.element.isin(map_trafo3w)]
-        if len(p_tr3w_measurements):
-            meas_hv = p_tr3w_measurements[(p_tr3w_measurements.side.values.astype(int) ==
-                                           net.trafo3w.hv_bus[p_tr3w_measurements.element]).values]
-            meas_mv = p_tr3w_measurements[(p_tr3w_measurements.side.values.astype(int) ==
-                                           net.trafo3w.mv_bus[p_tr3w_measurements.element]).values]
-            meas_lv = p_tr3w_measurements[(p_tr3w_measurements.side.values.astype(int) ==
-                                           net.trafo3w.lv_bus[p_tr3w_measurements.element]).values]
-            ix_hv = [map_trafo3w[t]['hv'] for t in meas_hv.element.values.astype(int)]
-            ix_mv = [map_trafo3w[t]['mv'] for t in meas_mv.element.values.astype(int)]
-            ix_lv = [map_trafo3w[t]['lv'] for t in meas_lv.element.values.astype(int)]
-            branch_append[ix_hv, P_FROM] = meas_hv.value.values
-            branch_append[ix_hv, P_FROM_STD] = meas_hv.std_dev.values
-            branch_append[ix_hv, P_FROM_IDX] = meas_hv.index.values
-            branch_append[ix_mv, P_TO] = meas_mv.value.values
-            branch_append[ix_mv, P_TO_STD] = meas_mv.std_dev.values
-            branch_append[ix_mv, P_TO_IDX] = meas_mv.index.values
-            branch_append[ix_lv, P_TO] = meas_lv.value.values
-            branch_append[ix_lv, P_TO_STD] = meas_lv.std_dev.values
-            branch_append[ix_lv, P_TO_IDX] = meas_lv.index.values
-
-        q_tr3w_measurements = meas[(meas.measurement_type == "q") & (meas.element_type == "trafo3w") &
-                                   meas.element.isin(map_trafo3w)]
-        if len(q_tr3w_measurements):
-            meas_hv = q_tr3w_measurements[(q_tr3w_measurements.side.values.astype(int) ==
-                                           net.trafo3w.hv_bus[q_tr3w_measurements.element]).values]
-            meas_mv = q_tr3w_measurements[(q_tr3w_measurements.side.values.astype(int) ==
-                                           net.trafo3w.mv_bus[q_tr3w_measurements.element]).values]
-            meas_lv = q_tr3w_measurements[(q_tr3w_measurements.side.values.astype(int) ==
-                                           net.trafo3w.lv_bus[q_tr3w_measurements.element]).values]
-            ix_hv = [map_trafo3w[t]['hv'] for t in meas_hv.element.values.astype(int)]
-            ix_mv = [map_trafo3w[t]['mv'] for t in meas_mv.element.values.astype(int)]
-            ix_lv = [map_trafo3w[t]['lv'] for t in meas_lv.element.values.astype(int)]
-            branch_append[ix_hv, Q_FROM] = meas_hv.value.values
-            branch_append[ix_hv, Q_FROM_STD] = meas_hv.std_dev.values
-            branch_append[ix_hv, Q_FROM_IDX] = meas_hv.index.values
-            branch_append[ix_mv, Q_TO] = meas_mv.value.values
-            branch_append[ix_mv, Q_TO_STD] = meas_mv.std_dev.values
-            branch_append[ix_mv, Q_TO_IDX] = meas_mv.index.values
-            branch_append[ix_lv, Q_TO] = meas_lv.value.values
-            branch_append[ix_lv, Q_TO_STD] = meas_lv.std_dev.values
-            branch_append[ix_lv, Q_TO_IDX] = meas_lv.index.values
+    # Convert external branch positions to rows of the in-service solver matrix.
+    # Each three-winding transformer contributes three consecutive winding blocks.
+    in_service = ppci["internal"]["branch_is"]
+    internal_row = np.cumsum(in_service) - 1
+    terminals = {"line": (("from", 0, True), ("to", 0, False)),
+                 "trafo": (("hv", 0, True), ("lv", 0, False)),
+                 "trafo3w": (("hv", 0, True), ("mv", 1, False), ("lv", 2, False))}
+    columns = {"i": ((IM_FROM, IM_FROM_STD, IM_FROM_IDX), (IM_TO, IM_TO_STD, IM_TO_IDX)),
+               "p": ((P_FROM, P_FROM_STD, P_FROM_IDX), (P_TO, P_TO_STD, P_TO_IDX)),
+               "q": ((Q_FROM, Q_FROM_STD, Q_FROM_IDX), (Q_TO, Q_TO_STD, Q_TO_IDX))}
+    for meter in meas[meas.element_type.isin(terminals.keys())].itertuples():
+        kind, et = meter.measurement_type, meter.element_type
+        table = net[et]
+        if kind not in columns or meter.element not in table.index:
+            continue
+        start = net["_pd2ppc_lookups"]["branch"][et][0]
+        for name, block, from_end in terminals[et]:
+            bus = table.at[meter.element, name + "_bus"]
+            if meter.side != name and meter.side != bus:
+                continue
+            external = start + block * len(table) + table.index.get_loc(meter.element)
+            if in_service[external]:
+                factor = np.sqrt(3.) * net.bus.at[bus, "vn_kv"] / ppci["baseMVA"] if kind == "i" else 1.
+                fields = columns[kind][0 if from_end else 1]
+                branch_append[internal_row[external], list(fields)] = (
+                    meter.value * factor, meter.std_dev * factor, meter.Index)
+            break
 
     ppci["bus"] = np.hstack((ppci["bus"], bus_append))
     ppci["branch"] = np.hstack((ppci["branch"], branch_append))
@@ -472,9 +283,9 @@ def _add_zero_injection(net, ppci, bus_append, zero_injection):
 
         zero_inj_bus = np.argwhere(bus_append[:, ZERO_INJ_FLAG]).ravel()
         bus_append[zero_inj_bus, P] = 0
-        bus_append[zero_inj_bus, P_STD] = 1
+        bus_append[zero_inj_bus, P_STD] = 1. / ppci["baseMVA"]
         bus_append[zero_inj_bus, Q] = 0
-        bus_append[zero_inj_bus, Q_STD] = 1
+        bus_append[zero_inj_bus, Q_STD] = 1. / ppci["baseMVA"]
     return bus_append
 
 
